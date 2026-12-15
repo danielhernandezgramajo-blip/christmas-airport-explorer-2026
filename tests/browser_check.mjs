@@ -82,6 +82,21 @@ check('empty filter result explains itself', (await page.locator('#count').inner
 await page.click('#filters button[type=reset]');
 await page.waitForTimeout(50);
 
+// A reset during the zoom animation must still return to the world view
+const inView = () => page.evaluate(() => {
+  const m = document.querySelector('#map').getBoundingClientRect();
+  return [...document.querySelectorAll('.group, .pin')].filter((e) => {
+    const r = e.getBoundingClientRect();
+    return r.left < m.right && r.right > m.left && r.top < m.bottom && r.bottom > m.top;
+  }).length;
+});
+await page.waitForTimeout(900);
+const worldView = await inView();
+await page.selectOption('#f-region', 'Europe');
+await page.click('#filters button[type=reset]');
+await page.waitForTimeout(900);
+check('reset during a zoom returns to the world view', worldView > 15 && await inView() === worldView, `${worldView} then ${await inView()}`);
+
 // Map, rankings, comparison
 await page.evaluate(() => scrollTo(0, 0));
 const groups = await page.locator('.group').count();

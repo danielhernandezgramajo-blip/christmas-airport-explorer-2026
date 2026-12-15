@@ -47,6 +47,7 @@ function unwrapFeature({ geometry: g }) {
 async function buildMap() {
   map = L.map('map', { minZoom: 1, maxZoom: 9, zoomSnap: 0.5, worldCopyJump: false, maxBounds: [[-75, -200], [86, 200]], maxBoundsViscosity: 0.8 });
   map.attributionControl.setPrefix(false).addAttribution('Map: Natural Earth. Coordinates: OurAirports');
+  watchZoom();
   fitWorld();
   cluster = L.markerClusterGroup({
     maxClusterRadius: 34, showCoverageOnHover: false, spiderfyOnMaxZoom: true,
@@ -72,7 +73,22 @@ async function buildMap() {
     L.geoJSON(land, { interactive: false, renderer: L.canvas({ padding: 0.5 }), style: { fillColor: '#1c3052', fillOpacity: 1, color: '#35507c', weight: 0.7 } }).addTo(map);
   } catch { /* markers still work without the outline map */ }
 }
-const fitWorld = () => map.fitBounds([[-42, -125], [62, 152]], { animate: false });
+const fitWorld = () => moveMap(() => map.fitBounds([[-42, -125], [62, 152]], { animate: false }));
+
+// Leaflet finishes a running zoom animation even if the view is changed meanwhile, so wait for it. The latest move wins.
+let zooming = false, nextMove = null;
+function moveMap(move) {
+  if (zooming) nextMove = move; else move();
+}
+function watchZoom() {
+  map.on('zoomanim', () => { zooming = true; });
+  map.on('zoomend', () => {
+    zooming = false;
+    const move = nextMove;
+    nextMove = null;
+    if (move) setTimeout(() => moveMap(move));
+  });
+}
 
 /* ---------- Filters and search ---------- */
 function visible() {
@@ -106,7 +122,7 @@ function setupFilters() {
     if (e.target.id === 'f-region') fillCountries();
     applyFilters();
     const shown = visible();
-    if (shown.length && shown.length < airports.length) map.fitBounds(L.latLngBounds(shown.map((a) => [a.lat, a.lon])).pad(0.25), { maxZoom: 5 });
+    if (shown.length && shown.length < airports.length) moveMap(() => map.fitBounds(L.latLngBounds(shown.map((a) => [a.lat, a.lon])).pad(0.25), { maxZoom: 5 }));
     else fitWorld();
   });
   $('filters').addEventListener('reset', () => setTimeout(() => { fillCountries(); applyFilters(); fitWorld(); }));
@@ -233,7 +249,7 @@ function select(code, { focus = false, move = true } = {}) {
   $('close-panel').onclick = () => { selected = null; pins.get(code).setIcon(pinIcon(a)); history.replaceState(null, '', location.pathname + location.search); welcome(); };
   history.replaceState(null, '', `#airport=${code}`);
   if (!visible().includes(a)) { $('filters').reset(); fillCountries(); applyFilters(); }
-  if (move) map.setView([a.lat, a.lon], Math.max(map.getZoom(), 5), { animate: !matchMedia('(prefers-reduced-motion: reduce)').matches });
+  if (move) moveMap(() => map.setView([a.lat, a.lon], Math.max(map.getZoom(), 5), { animate: !matchMedia('(prefers-reduced-motion: reduce)').matches }));
   if (focus) {
     $('panel').focus({ preventScroll: true });
     (innerWidth <= 1000 ? $('panel') : $('map-section')).scrollIntoView({ block: 'start' });
