@@ -14,9 +14,9 @@ id=$(gh api user --jq .id)
 
 # Use GitHub's private address so that your own email is not published in the commit.
 git config user.email "${id}+${user}@users.noreply.github.com"
-sed -i.bak "s|YOUR-USERNAME|${user}|g" README.md docs/LINKEDIN_POST.md
-rm -f README.md.bak docs/LINKEDIN_POST.md.bak
-git add README.md docs/LINKEDIN_POST.md
+sed -i.bak "s|YOUR-USERNAME|${user}|g" README.md
+rm -f README.md.bak
+git add README.md
 git commit --quiet --amend --no-edit --reset-author
 
 gh repo create "$repo" --public --source=. --remote=origin --push \
