@@ -1,4 +1,4 @@
-# Methodology
+# HolidayFlight methodology
 
 Snapshot date: 15 December 2026.
 
@@ -10,36 +10,51 @@ The site keeps these apart because they measure different things.
 |---|---|
 | Actual traffic | Passengers in 2025, daily European flights, US passengers screened |
 | Scheduled seats | Departing seats at US airports in December 2025, as reported by carriers. December 2026 seats are not shown |
-| Forecast demand | Festive forecasts from airport operators, and Hopper's outlook for the US |
+| Forecast demand | Holiday forecasts from airport operators, and Hopper's outlook for the US |
 | Immigration waits | Recorded at 14 US airports, 15 December 2025 to 5 January 2026 |
 | Arrival delays | Recorded at four UK airports, December 2025 and January 2026. At US airports, only the share of domestic flights on time |
 | Security waits | Unavailable. The site links to official live pages where they exist |
 | Airport and airline advice | Arrival times, connection times and deadlines, each with its source |
 | Estimated congestion | Not produced. There was no evidence to support a worldwide method |
 
-## Connection rating
+## Connections
 
-`time left = layover − arrival delay − immigration − gate deadline`
+`time left = layover − chosen delay − recorded US immigration wait − gate buffer`
 
-The logic is in `site/assets/planner.js`. It produces three what-if cases. They are not predictions, and no probability is calculated.
+The logic is in `site/assets/planner.js`. It gives the time available. It does not estimate the time needed, and no probability is calculated.
 
-| Case | Delay | Immigration, where recorded |
+| Result | When it appears |
+|---|---|
+| Not enough time | Nothing is left before the gate buffer, even with an on-time landing |
+| Very short connection | The average immigration wait alone uses all the time |
+| Shorter than advised | Below connection guidance published for Gatwick or Schiphol |
+| Risky on separate tickets | Layover, after the average immigration wait, is below the arrival advice for a new trip |
+| Little room for delays | Landing an hour late, with the slower wait, leaves nothing |
+| Self-transfer: confirm each step | Separate tickets that pass the checks above |
+| Possible, with steps to confirm | One ticket that passes the checks above |
+| Room for delays, with steps to confirm | Landing two hours late, with the slower wait, still leaves an hour. The hour is a display rule, not a required time |
+
+- **No reassuring result.** An earlier version let a traveller's own allowance produce "Comfortable" or "Reasonable". That was misleading, because the allowance covered steps nobody had measured. The allowance and both labels were removed.
+- **Unknown steps.** Leaving the plane, passport control outside the US, bags, security and walking are named in the result. They are never counted as zero, and never given an estimate.
+- **Immigration.** US Customs and Border Protection counts passengers in waiting-time bands, by the hour their flight landed. The average is the published average for US citizens or for everyone else, weighted by passengers. The slower wait is the top of the band holding the 90th percentile of all passengers. Hours with fewer than 1,000 passengers use all hours. The slider keeps the scheduled landing hour. These are records of last season, not forecasts for a 2026 date.
+- **Gate buffer.** An illustrative 15 minutes for domestic and 30 minutes for international flights. Travellers can replace it. American Airlines is cited as one example, not as an airport rule.
+- **US arrivals.** Passengers normally collect checked bags and pass security again, even when bags are tagged through. If an old link says otherwise, the result explains the conflict. Flights from preclearance airports ask whether immigration is done before departure. Routes in the One Stop Security and remote baggage screening pilots show those steps as "May apply", because only some passengers qualify. They are listed in `data/curated/us_transfer_exceptions.csv`.
+- **Passport control elsewhere.** The Schengen area, the Common Travel Area and staying airside are considered before the country of each airport. Where the answer is not certain, the step shows as "May apply".
+- **Arrival advice.** Used for connections only on separate tickets, where the traveller checks in again. It is not a minimum connection time.
+
+### Check of the JFK example
+
+Recalculated from the source file on 15 December 2026, for flights that landed between 15:00 and 15:59 from 15 December 2025 to 5 January 2026:
+
+| Figure | Value | Covers |
 |---|---|---|
-| Lands on time | 0 min | Band holding the median |
-| 30 min late | 30 min | Band holding the 75th percentile |
-| 1 hour late | 60 min | Band holding the 90th percentile |
+| Passengers counted in the bands | 63,015 | All passports, all terminals |
+| Average wait | 45 min | Non-US citizens |
+| Average wait | 11 min | US citizens |
+| Waited over 30 min | 30.7% | All passports |
+| Waited over 60 min | 14.0% | All passports |
 
-- **Immigration.** US Customs and Border Protection publishes passenger counts in waiting-time bands. The planner adds the counts for the arrival hour and uses the upper edge of the band. Exact percentiles cannot be recovered from bands, so none are shown. Hours with fewer than 1,000 passengers use the figure for all hours. The bands mix US citizens and visitors, so for visitors the recorded visitor average is used when it is higher.
-- **Gate deadline.** 15 minutes before domestic and 30 minutes before international departures, which is American Airlines' rule. Users can enter their own.
-- **One ticket.** The time left is compared with published connection guidance (Gatwick, Schiphol), then with the user's own allowance, then with the advice for starting a trip at that airport. If none settles it, the result is "Not rated yet".
-- **Separate tickets.** The passenger checks in again, so the layover is compared with the advised arrival time for a new trip.
-- **Baggage.** At US airports, passengers arriving from abroad collect checked bags and recheck them. Chicago O'Hare and the Port of Seattle document this. Some routes are exempt under a Customs and Border Protection programme.
-- **Missing passport data.** Outside the US no passport waits are published, so those connections cannot be rated "Comfortable".
-- **No published time.** Leaving the aircraft, security, walking and baggage never carry a number.
-
-The full rules are in the table on the [Analytics page](https://danielhernandezgramajo-blip.github.io/christmas-airport-explorer-2026/analytics.html#methodology).
-
-UK arrival delays combine the Civil Aviation Authority's percentage bands, weighted by flights. They are shown as context and do not change the rating.
+UK arrival delays combine the Civil Aviation Authority's percentage bands, weighted by flights. They are shown as context and do not change the result.
 
 ## Arrival advice
 
@@ -47,11 +62,11 @@ Airport advice comes first, then airline advice for that airport, then general a
 
 ## Airports covered
 
-The list is the 50 busiest airports of 2025, plus ten added for traveller interest: Gatwick, Luton, Manchester, Dublin, Zurich, Geneva, Sydney, Mexico City, Tocumen and La Aurora. The ten have no global or regional rank, because airports between them and the top 50 are not in the dataset.
+The planners accept about 3,200 airports with scheduled flights, from OurAirports, so any origin or destination can be named. Detailed data exists for 60. Those 60 are the 50 busiest airports of 2025, plus ten added for traveller interest: Gatwick, Luton, Manchester, Dublin, Zurich, Geneva, Sydney, Mexico City, Tocumen and La Aurora. The ten have no global or regional rank, because airports between them and the top 50 are not in the dataset.
 
 ## Calculations
 
-- **Marker size.** Marker area is proportional to 2025 passengers. Very small markers have a minimum size so that they stay visible. Colour shows only whether a 2026 festive forecast was found.
+- **Marker size.** Marker area is proportional to 2025 passengers. Very small markers have a minimum size so that they stay visible. Colour shows only whether a 2026 holiday forecast was found.
 - **Regional rank.** Position within the region among the global top 50.
 - **Peak-day difference.** `peak-day passengers ÷ (2025 passengers ÷ 365) − 1`. Both figures count passengers. Airports that forecast flights, or give no daily figure, are left out. Where an operator says "more than" or "up to", the stated number is used and the wording is shown.
 - **US screening comparison.** Each day in 2026 is compared with the day 364 days earlier, so weekdays match. The change covers only days already published for 2026.
@@ -63,9 +78,9 @@ Monthly or seasonal totals are never split into daily estimates.
 
 ## Validation
 
-`scripts/build_data.py` stops if coordinates are out of range, a source is missing, or published ranks disagree with passenger totals. `tests/test_data.py` then checks coordinates against reference positions, recalculates derived figures, confirms that missing values are stored as null, and confirms that no OAG figures are present. `tests/browser_check.mjs` checks search, filters, all 60 panels, keyboard use, WCAG 2.2 AA rules that can be tested automatically, and narrow screens.
+`scripts/build_data.py` stops if coordinates are out of range, a source is missing, or published ranks disagree with passenger totals. `tests/test_data.py` then checks coordinates against reference positions, recalculates derived figures, confirms that missing values are stored as null, and confirms that no OAG figures are present. `tests/browser_check.mjs` checks twelve sample journeys, the delay slider, older shared links, search, filters, all 60 panels, keyboard use, WCAG 2.2 AA rules that can be tested automatically, and narrow screens.
 
-`tests/planner_check.mjs` checks the planner: overnight and invalid layovers, domestic and international rules, single and separate tickets, deadlines, missing data, links, and that a shorter layover never gets a better rating.
+`tests/planner_check.mjs` checks the planner: overnight and invalid layovers, domestic and international rules, single and separate tickets, deadlines, missing data, links, and that a shorter layover never gets a better result.
 
 Automated accessibility checks find only some problems. The site has not been tested with screen reader users.
 

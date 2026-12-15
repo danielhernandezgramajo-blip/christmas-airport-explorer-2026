@@ -3,36 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Analytics: Christmas Travel Planner 2026</title>
-<meta name="description" content="Rankings, comparisons, charts, methodology and sources behind the Christmas Travel Planner 2026.">
+<title>Data and method: HolidayFlight</title>
+<meta name="description" content="Rankings, comparisons, charts, methodology and sources behind HolidayFlight.">
 <meta name="author" content="Daniel Hernandez">
-<meta name="theme-color" content="#081224">
+<meta name="theme-color" content="#0a1f44">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_GB">
-<meta property="og:site_name" content="Christmas Travel Planner 2026">
-<meta property="og:title" content="Flying home for Christmas? Christmas Travel Planner 2026">
-<meta property="og:description" content="Check your connection and plan your airport arrival, using published advice and last Christmas's recorded waits.">
+<meta property="og:site_name" content="HolidayFlight">
+<meta property="og:title" content="Flying home for the holidays? HolidayFlight">
+<meta property="og:description" content="Less airport stress. More time with the people who matter. Check your connection and see when to arrive.">
 <meta property="og:url" content="__SITE_URL__/analytics.html">
 <meta property="og:image" content="__SITE_URL__/assets/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Christmas Travel Planner 2026: check your connection, plan your departure, explore 60 airports">
+<meta property="og:image:alt" content="HolidayFlight. Flying home for the holidays? A boarding pass from London to Miami through New York.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/b612-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-  <a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l1.8 9.2L23 12l-9.2 1.8L12 23l-1.8-9.2L1 12l9.2-1.8z"/></svg><span>Christmas Travel Planner <small>2026</small></span></a>
-  <nav aria-label="Main">
-    <a href="./#connection">Connection</a><a href="./#departure">Departure</a><a href="./#airports">Airports</a><a href="analytics.html" aria-current="page">Analytics</a>
-  </nav>
+  <a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.2L21.5 3l-5.6 18-4.2-7z"/><path class="fold" d="M21.500 3L11.700 14"/></svg>HolidayFlight</a>
+  <nav aria-label="Main"><a href="./#airports">Airports</a><a href="analytics.html" aria-current="page">Data</a></nav>
 </header>
 
 <main id="main">
-<section class="hero slim"><h1>Analytics</h1><p class="lede">The data behind the planner: peak days, rankings, comparisons, method and sources.</p>
+<section class="hero slim"><h1>The data behind HolidayFlight</h1><p class="lede">Busy days, rankings, comparisons, method and sources.</p>
   <p class="jump"><a href="#calendar">Peak days</a><a href="#rankings">Rankings</a><a href="#us">This year and last</a><a href="#compare">Compare airports</a><a href="#methodology">Method</a><a href="#sources">Sources</a></p></section>
 <section id="findings" class="wrap">
   <h2>What the data says</h2>
@@ -42,7 +40,7 @@
 <section id="calendar" class="wrap">
   <h2>Which days will be busiest?</h2>
   <p class="intro">Peak days published by airport operators for this season. Each forecast follows its operator's own method, so compare the dates, not the totals.</p>
-  <div class="scroll" tabindex="0" role="region" aria-label="Festive peak calendar, scrollable"><table id="cal"></table></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Holiday peak calendar, scrollable"><table id="cal"></table></div>
   <p class="key"><span><i class="cell peak"></i>Published peak day</span><span><i class="cell span"></i>Period covered by the forecast</span><span><i class="cell quiet"></i>Expected to be quiet</span></p>
   <p class="source" id="cal-source"></p>
 </section>
@@ -89,8 +87,8 @@
   <div class="pickers" id="pickers"></div>
   <div class="scroll" tabindex="0" role="region" aria-label="Airport comparison, scrollable"><table id="cmp"></table></div>
   <figure id="cmp-figure">
-    <figcaption><strong>Daily flights last Christmas</strong><span>Arrivals and departures, 15 December 2025 to 5 January 2026</span></figcaption>
-    <div class="canvas"><canvas id="cmp-chart" role="img" aria-label="Line chart of daily flights last Christmas for the selected airports"></canvas></div>
+    <figcaption><strong>Daily flights last season</strong><span>Arrivals and departures, 15 December 2025 to 5 January 2026</span></figcaption>
+    <div class="canvas"><canvas id="cmp-chart" role="img" aria-label="Line chart of daily flights last season for the selected airports"></canvas></div>
     <p class="note" id="cmp-note"></p>
     <p class="source" data-src="eurocontrol_traffic"></p>
   </figure>
@@ -98,29 +96,34 @@
 
 <section id="about" class="wrap prose">
   <h2>How it works</h2>
-  <h3 id="methodology">Connection rating</h3>
-  <p>The rating starts with your layover and subtracts a possible delay, recorded immigration waits and the time before the gate closes. It then compares what is left with published guidance. It is not a probability of missing your flight, because no open data could support one.</p>
-  <div class="scroll" tabindex="0" role="region" aria-label="Rating rules, scrollable"><table>
-    <thead><tr><th scope="col">Rating</th><th scope="col">One ticket</th><th scope="col">Separate tickets</th></tr></thead>
+  <h3 id="methodology">Connections</h3>
+  <p>HolidayFlight works out the time you have. It does not claim to know the time you need, because nobody publishes reliable figures for walking, security or bags. The result is not a probability of missing your flight.</p>
+  <p><strong>Time left = layover − the delay you choose − recorded US immigration wait, where one exists − gate buffer.</strong></p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Result rules, scrollable"><table>
+    <thead><tr><th scope="col">Result</th><th scope="col">When it appears</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Comfortable</th><td>Landing an hour late still leaves the published guidance, or your own allowance</td><td>Landing an hour late still leaves the advised arrival time for a new trip</td></tr>
-      <tr><th scope="row">Reasonable</th><td>Landing 30 minutes late still leaves it</td><td>Landing 30 minutes late still leaves it</td></tr>
-      <tr><th scope="row">Tight</th><td>Only an on-time landing leaves it, or an hour's delay uses all your time</td><td>Your layover meets the advice, but a 30-minute delay would not</td></tr>
-      <tr><th scope="row">High risk</th><td>A 30-minute delay uses all your time, or the layover is below published guidance</td><td>The layover is shorter than the advised arrival time</td></tr>
-      <tr><th scope="row">Not enough time</th><td colspan="2">Nothing is left before the gate closes, even with an on-time landing</td></tr>
-      <tr><th scope="row">Depends on your route</th><td>Time is left after an hour's delay, but no published figure says whether it is enough</td><td>No arrival advice was found</td></tr>
+      <tr><th scope="row">Not enough time</th><td>Nothing is left before the gate buffer, even with an on-time landing</td></tr>
+      <tr><th scope="row">Very short connection</th><td>Last season's average immigration wait alone would use all the time</td></tr>
+      <tr><th scope="row">Shorter than advised</th><td>The layover is below connection guidance published for Gatwick or Schiphol</td></tr>
+      <tr><th scope="row">Risky on separate tickets</th><td>The layover, after the average immigration wait, is shorter than the arrival advice for people starting a trip there</td></tr>
+      <tr><th scope="row">Little room for delays</th><td>Landing an hour late, with the slower immigration wait, leaves nothing</td></tr>
+      <tr><th scope="row">Self-transfer: confirm each step</th><td>Separate tickets that pass the checks above</td></tr>
+      <tr><th scope="row">Possible, with steps to confirm</th><td>One ticket that passes the checks above</td></tr>
+      <tr><th scope="row">Room for delays, with steps to confirm</th><td>Landing two hours late, with the slower wait, still leaves an hour. The hour is our display rule, not a required time</td></tr>
     </tbody></table></div>
+  <p>No result says a connection is safe. Steps without published times are named, never counted as zero and never given an estimate.</p>
   <dl>
-    <dt>Delays</dt><dd>30 and 60 minutes are what-if cases, the same for every airport. Recorded arrival delays appear beside them where they exist: four UK airports, and domestic arrivals at 14 US airports.</dd>
-    <dt>Immigration</dt><dd>US Customs and Border Protection counts of passengers in waiting-time bands, 15 December 2025 to 5 January 2026, by arrival hour. The three cases use the upper edge of the bands holding the median, 75th and 90th percentiles. For visitors, the recorded visitor average replaces a lower figure. If an hour has fewer than 1,000 passengers, the figure for all hours is used.</dd>
-    <dt>Gate</dt><dd>15 minutes before domestic and 30 minutes before international departures, which is American Airlines' rule. You can enter your own.</dd>
-    <dt>No published time</dt><dd>Security, walking, baggage and leaving the aircraft have no number. You can add your own allowance.</dd>
-    <dt>Arrival advice</dt><dd>Airport advice first, then airline advice for that airport, then general advice for the region. It already includes security.</dd>
+    <dt>Immigration</dt><dd>US Customs and Border Protection records for 15 December 2025 to 5 January 2026, grouped by the hour flights landed. The average is for visitors or US citizens. The slower wait is the top of the band that contains the 90th percentile of all passengers. Hours with fewer than 1,000 passengers use all hours. These are records, not forecasts for a 2026 date.</dd>
+    <dt>Gate buffer</dt><dd>An example: 15 minutes before domestic and 30 minutes before international flights. Airlines differ, so you can change it.</dd>
+    <dt>US bags and security</dt><dd>After an international arrival you normally collect checked bags and pass security again. Preclearance airports and a few pilot routes are exceptions. Pilot routes show as "may apply", because only some passengers qualify.</dd>
+    <dt>Passport control</dt><dd>Preclearance, the Schengen area, the Common Travel Area and staying in the transit area are considered before the country of each airport.</dd>
+    <dt>Arrival advice</dt><dd>Airport advice first, then airline advice for that airport, then general advice for the region. For connections it is compared only with separate tickets, where you check in again. It is not a minimum connection time.</dd>
+    <dt>Passport answers</dt><dd>Used in your browser only. They are never added to a link or an image.</dd>
   </dl>
   <h3>Airport data</h3>
   <dl>
     <dt>Airports covered</dt><dd>The 50 busiest airports of 2025, plus ten added for traveller interest: Gatwick, Luton, Manchester, Dublin, Zurich, Geneva, Sydney, Mexico City, Tocumen and La Aurora.</dd>
-    <dt>Festive forecasts</dt><dd>From airport operators, directly or through named press reports. Nothing has been modelled or extrapolated.</dd>
+    <dt>Holiday forecasts</dt><dd>From airport operators, directly or through named press reports. Nothing has been modelled or extrapolated.</dd>
     <dt>Peak-day difference</dt><dd>Forecast peak-day passengers divided by the airport's 2025 average day.</dd>
     <dt>Seat capacity</dt><dd>December 2025 departing seats at US airports, as reported to the US Bureau of Transportation Statistics.</dd>
     <dt>Departure delays</dt><dd>In Europe, average pre-departure delay per flight. In the United States, the share of flights leaving less than 15 minutes late. The two measures are not interchangeable.</dd>
@@ -130,7 +133,7 @@
   <h3 id="limitations">Limitations</h3>
   <ul>
     <li>Coverage differs by airport. US airports have the most data. Madrid, Tocumen and La Aurora have no open figures for waits or arrival delays.</li>
-    <li>Last Christmas does not predict this one. Weather and staffing change.</li>
+    <li>Last season does not predict this one. Weather and staffing change.</li>
     <li>Immigration figures for an hour combine all terminals and days.</li>
     <li>Minimum connection times belong to airlines and tickets. Published guidance was found for Gatwick and Schiphol only.</li>
     <li>No congestion score is shown. A busy airport does not necessarily have long queues.</li>
@@ -144,8 +147,8 @@
 </section>
 </main>
 <footer class="wrap">
-  <p>Created by <strong>Daniel Hernandez</strong>, MSc Applied Artificial Intelligence, University of Westminster. An independent project, not sponsored or endorsed by the university or any airport or airline.</p>
-  <p>A dated snapshot, not live information. Always follow your airline. <a href="analytics.html#methodology">Method</a>, <a href="analytics.html#sources">sources and licences</a>.</p>
+  <p><strong>An independent data project by Daniel Hernandez</strong>, MSc Applied Artificial Intelligence, University of Westminster. Not sponsored or endorsed by the university or any airport or airline.</p>
+  <p>A dated snapshot, not live information. Always follow your airline. <a href="analytics.html#methodology">Method</a>, <a href="analytics.html#sources">sources and licences</a>, <a href="https://github.com/danielhernandezgramajo-blip/christmas-airport-explorer-2026" target="_blank" rel="noopener">GitHub</a>.</p>
   <p>© 2026 Daniel Hernandez. Code under the MIT licence; data remains under each source's terms. Contains data from EUROCONTROL, the UK Civil Aviation Authority, US government agencies, Hopper, OurAirports and Wikipedia (CC BY-SA 4.0).</p>
 </footer>
 <noscript><p class="wrap">These charts need JavaScript.</p></noscript>

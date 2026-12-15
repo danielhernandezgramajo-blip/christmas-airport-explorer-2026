@@ -19,7 +19,7 @@ OAG publishes monthly rankings by scheduled seats, including December 2026. Its 
 
 | Source | Used for | Terms |
 |---|---|---|
-| [OurAirports: Open data downloads](https://ourairports.com/data/) | Coordinates, country codes | Public domain |
+| [OurAirports: Open data downloads](https://ourairports.com/data/) | Coordinates, country codes, and names of about 3,200 airports | Public domain |
 | [Natural Earth: 1:50m land and country boundaries (world-atlas)](https://www.naturalearthdata.com/) | Base map | Public domain |
 | [Wikipedia contributors: List of busiest airports by passenger traffic (2025)](https://en.wikipedia.org/wiki/List_of_busiest_airports_by_passenger_traffic) | 2025 passengers, change and rank for the global top 50; the list cites ACI and airport operators | CC BY-SA 4.0 |
 | [Wikipedia contributors: List of the busiest airports in Europe](https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_Europe) | 2025 passengers for Dublin, Zurich and Geneva | CC BY-SA 4.0 |
@@ -74,6 +74,12 @@ OAG publishes monthly rankings by scheduled seats, including December 2026. Its 
 | [Amsterdam Airport Schiphol: Christmas time at Schiphol](https://news.schiphol.com/christmas-time-at-schiphol-prepared-for-the-holidays-together/) | Schiphol arrival advice | Facts cited with link |
 | [Dallas Fort Worth International Airport: DFW prepares for busy winter holiday travel](https://www.dfwairport.com/dfwnewsroom/dfw-airport-prepares-for-busy-winter-holiday-travel/) | DFW arrival advice | Facts cited with link |
 | [JetBlue: Guatemala City airport information](https://www.jetblue.com/at-the-airport/airport-information/guatemala-city-guatemala) | La Aurora arrival advice and check-in deadline | Facts cited with link |
+| [US Customs and Border Protection: Preclearance](https://www.cbp.gov/travel/preclearance) | Airports where US entry checks can happen before departure | US Government work (public domain) |
+| [US Transportation Security Administration: One Stop Security pilot programme](https://content.govdelivery.com/accounts/USDHSTSA/bulletins/3efe470) | Heathrow routes that can skip US bag recheck and rescreening | US Government work (public domain) |
+| [United Airlines: One Stop Security on Sydney to San Francisco](https://www.morningstar.com/news/pr-newswire/20261203cg11417/united-becomes-first-us-airline-to-launch-tsas-one-stop-security-on-transpacific-flights) | Sydney to San Francisco exception | Facts cited with link |
+| [The Points Guy: Airports with One Stop Security](https://thepointsguy.com/airline/one-stop-security-airports/) | Other routes in the US bag and security pilots | Facts cited with link |
+| [European Commission: Schengen area](https://home-affairs.ec.europa.eu/policies/schengen/schengen-area_en) | List of Schengen countries | Reuse permitted with credit |
+| [Royal Netherlands Marechaussee: Transit at a Dutch airport](https://english.marechaussee.nl/topics/b/border-control-passengers/for-international-travellers/transit-at-a-dutch-airport) | Passport control on Schengen connections and the Entry/Exit System | Facts cited with link |
 
 ## Bundled software and fonts
 
@@ -84,6 +90,6 @@ OAG publishes monthly rankings by scheduled seats, including December 2026. Its 
 | Chart.js 4.4.9 | MIT |
 | topojson-client 3.1.0 | ISC |
 | world-atlas 2.0.2 | ISC, with public domain Natural Earth data |
-| B612 and B612 Mono | SIL Open Font License 1.1 |
+| Onest | SIL Open Font License 1.1 |
 
 Full notices are in `site/assets/vendor/LICENSES.txt` and `site/assets/fonts/OFL.txt`.

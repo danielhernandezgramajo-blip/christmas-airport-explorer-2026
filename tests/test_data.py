@@ -145,3 +145,31 @@ def test_planner_sources_exist_and_us_airports_are_covered():
     cells = [c for group in ("arrive", "deadlines") for a in PLANNER[group].values() for c in a.values()] + list(PLANNER["connect"].values())
     assert all(c["source"] in INSIGHTS["sources"] for c in cells)
     assert set(PLANNER["immigration"]) == {a["iata"] for a in AIRPORTS if a["country"] == "United States"}
+
+
+PLACES = json.loads((ROOT / "site/data/places.json").read_text(encoding="utf-8"))
+
+
+def test_places_cover_every_airport_on_the_map():
+    codes = [a[0] for a in PLACES["airports"]]
+    assert len(codes) == len(set(codes)) and set(BY_CODE) <= set(codes)
+    assert all(re.fullmatch("[A-Z]{3}", c) for c in codes)
+    for code, city, name, country in PLACES["airports"]:
+        assert city and name and country in PLACES["countries"], code
+
+
+def test_place_countries_agree_with_the_map():
+    for code, _, _, country in PLACES["airports"]:
+        if code in BY_CODE:
+            assert PLACES["countries"][country][0] == BY_CODE[code]["country"], code
+
+
+def test_transfer_exceptions_are_sourced():
+    codes = {a[0] for a in PLACES["airports"]}
+    for route, rule in PLANNER["exceptions"].items():
+        assert set(route.split("-")) <= codes and rule["source"] in INSIGHTS["sources"] and (rule["bags"] or rule["security"]), route
+
+
+def test_jfk_afternoon_matches_the_published_example():
+    cell = PLANNER["immigration"]["JFK"]["15"]
+    assert (cell["n"], cell["avg_non"], cell["over30"], cell["over60"]) == (63015, 45, 30.7, 14.0)

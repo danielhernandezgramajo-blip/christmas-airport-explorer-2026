@@ -3,127 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Christmas Travel Planner 2026</title>
-<meta name="description" content="Check your flight connection, plan when to arrive at the airport and see published peak days for Christmas 2026.">
+<title>HolidayFlight: check your connection and airport arrival time</title>
+<meta name="description" content="Less airport stress. More time with the people who matter. Check a flight connection and see when to arrive at the airport, for the Holiday Season 2026–27.">
 <meta name="author" content="Daniel Hernandez">
-<meta name="theme-color" content="#081224">
+<meta name="theme-color" content="#0a1f44">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_GB">
-<meta property="og:site_name" content="Christmas Travel Planner 2026">
-<meta property="og:title" content="Flying home for Christmas? Christmas Travel Planner 2026">
-<meta property="og:description" content="Check your connection and plan your airport arrival, using published advice and last Christmas's recorded waits.">
+<meta property="og:site_name" content="HolidayFlight">
+<meta property="og:title" content="Flying home for the holidays? HolidayFlight">
+<meta property="og:description" content="Less airport stress. More time with the people who matter. Check your connection and see when to arrive.">
 <meta property="og:url" content="__SITE_URL__/">
 <meta property="og:image" content="__SITE_URL__/assets/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Christmas Travel Planner 2026: check your connection, plan your departure, explore 60 airports">
+<meta property="og:image:alt" content="HolidayFlight. Flying home for the holidays? A boarding pass from London to Miami through New York.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/b612-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/vendor/leaflet.css">
 <link rel="stylesheet" href="assets/vendor/MarkerCluster.css">
 <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body>
+<body class="home">
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-  <a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l1.8 9.2L23 12l-9.2 1.8L12 23l-1.8-9.2L1 12l9.2-1.8z"/></svg><span>Christmas Travel Planner <small>2026</small></span></a>
-  <nav aria-label="Main">
-    <a href="#connection">Connection</a><a href="#departure">Departure</a><a href="#airports">Airports</a><a href="analytics.html">Analytics</a>
-  </nav>
+  <a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 13.2L21.5 3l-5.6 18-4.2-7z"/><path class="fold" d="M21.500 3L11.700 14"/></svg>HolidayFlight</a>
+  <nav aria-label="Main"><a href="#airports">Airports</a><a href="analytics.html">Data</a></nav>
 </header>
 
 <main id="main">
 <section class="hero" id="top">
-  <svg class="arc" viewBox="0 0 420 170" aria-hidden="true"><path d="M14 156C90 40 250 8 388 44"/><circle cx="14" cy="156" r="6"/><circle cx="178" cy="43" r="6"/><path class="star" d="M392 12l5 26 26 5-26 5-5 26-5-26-26-5 26-5z"/></svg>
-  <h1>Flying home for Christmas?</h1>
-  <p class="lede">Check your connection, plan your airport arrival and travel with greater confidence.</p>
-  <div class="choices">
-    <a class="choice main" href="#connection"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="3.5" cy="12" r="2"/><circle cx="12" cy="12" r="3.2"/><circle cx="20.5" cy="12" r="2"/><path d="M5.5 12h3.3M15.2 12h3.3"/></svg><b>Check my connection</b><span>Is there enough time?</span></a>
-    <a class="choice main" href="#departure"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><b>Plan my departure</b><span>When should I arrive?</span></a>
-    <a class="choice" href="#airports"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.5 7-11.5a7 7 0 10-14 0C5 14.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><b>Explore airports</b><span>How busy will it be?</span></a>
+  <div class="hero-in">
+    <div class="pitch">
+      <p class="season">Holiday Season 2026–27</p>
+      <h1>Flying home for the holidays?</h1>
+      <p class="lede">Less airport stress. More time with the people who matter.</p>
+    </div>
+    <div class="booker">
+      <div class="tabs" role="tablist" aria-label="What do you want to check?">
+        <button type="button" role="tab" id="tab-connection" aria-controls="connection" aria-selected="true">Check my connection</button>
+        <button type="button" role="tab" id="tab-departure" aria-controls="departure" aria-selected="false" tabindex="-1">When to arrive</button>
+      </div>
+
+      <section id="connection" role="tabpanel" aria-labelledby="tab-connection">
+        <form id="connection-form" novalidate>
+          <div class="route-fields">
+            <div class="field stop"><label for="c-from">From</label><input id="c-from" class="place" placeholder="City or airport"></div>
+            <div class="field stop"><label for="c-via">Change planes in</label><input id="c-via" class="place" placeholder="City or airport"></div>
+            <div class="field stop"><label for="c-to">To</label><input id="c-to" class="place" placeholder="City or airport"></div>
+          </div>
+          <div class="field"><label for="c-date">Travel date</label><input id="c-date" type="date" min="2026-12-01" max="2027-12-31"></div>
+          <fieldset class="seg"><legend class="sr">What do you know?</legend><label><input type="radio" name="mode" value="time" checked><span>Flight times</span></label><label><input type="radio" name="mode" value="duration"><span>Layover length</span></label></fieldset>
+          <div class="two-up" id="times">
+            <div class="field"><label for="c-arr">First flight lands</label><input id="c-arr" type="time"></div>
+            <div class="field"><label for="c-dep">Next flight leaves</label><input id="c-dep" type="time"></div>
+          </div>
+          <div class="two-up" id="length" hidden>
+            <div class="field"><label for="c-hours">Hours</label><input id="c-hours" type="number" min="0" max="48" inputmode="numeric"></div>
+            <div class="field"><label for="c-mins">Minutes</label><input id="c-mins" type="number" min="0" max="59" inputmode="numeric"></div>
+          </div>
+          <p class="problem" id="connection-error" role="alert" tabindex="-1" hidden></p>
+          <button class="btn go" type="submit">Check my connection</button>
+          <p class="hint"><button type="button" class="text" data-example="connection">See an example</button><span>Nothing you enter leaves your browser.</span></p>
+        </form>
+      </section>
+
+      <section id="departure" role="tabpanel" aria-labelledby="tab-departure" hidden>
+        <form id="departure-form" novalidate>
+          <div class="route-fields pair">
+            <div class="field stop"><label for="d-at">Leaving from</label><input id="d-at" class="place" placeholder="City or airport"></div>
+            <div class="field stop"><label for="d-to">Flying to</label><input id="d-to" class="place" placeholder="City or airport"></div>
+          </div>
+          <div class="two-up">
+            <div class="field"><label for="d-date">Date</label><input id="d-date" type="date" min="2026-12-01" max="2027-12-31"></div>
+            <div class="field"><label for="d-time">Flight leaves at</label><input id="d-time" type="time"></div>
+          </div>
+          <p class="problem" id="departure-error" role="alert" tabindex="-1" hidden></p>
+          <button class="btn go" type="submit">Find my arrival time</button>
+          <p class="hint"><button type="button" class="text" data-example="departure">See an example</button><span>Nothing you enter leaves your browser.</span></p>
+        </form>
+      </section>
+    </div>
   </div>
 </section>
 
-<section id="connection" class="wrap tool" aria-labelledby="connection-title">
-  <div class="tool-form">
-    <h2 id="connection-title">Check my connection</h2>
-    <form id="connection-form" novalidate>
-      <label class="wide">Connecting airport<input id="c-via" list="airport-list" placeholder="City, name or code" autocomplete="off" required></label>
-      <label>From <i>optional</i><input id="c-from" list="airport-list" placeholder="City or code" autocomplete="off"></label>
-      <label>To <i>optional</i><input id="c-to" list="airport-list" placeholder="City or code" autocomplete="off"></label>
-      <label class="wide">Connection type<select id="c-type"><option value="DD">Domestic to domestic</option><option value="DI">Domestic to international</option><option value="ID" selected>International to domestic</option><option value="II">International to international</option></select></label>
-      <label>Landing date<input id="c-date" type="date" min="2026-12-01" max="2027-12-31" required></label>
-      <label>Lands at<input id="c-arr" type="time" required></label>
-      <fieldset class="seg"><legend>I know my</legend><label><input type="radio" name="mode" value="time" checked><span>Next departure</span></label><label><input type="radio" name="mode" value="duration"><span>Layover length</span></label></fieldset>
-      <label class="wide" id="dep-field">Next flight departs<input id="c-dep" type="time"></label>
-      <div class="wide pairs" id="layover-field" role="group" aria-label="Layover length" hidden><label>Hours<input id="c-hours" type="number" min="0" max="48" inputmode="numeric"></label><label>Minutes<input id="c-mins" type="number" min="0" max="59" inputmode="numeric"></label></div>
-      <fieldset class="seg"><legend>Booked as</legend><label><input type="radio" name="ticket" value="single" checked><span>One ticket</span></label><label><input type="radio" name="ticket" value="separate"><span>Separate tickets</span></label></fieldset>
-      <fieldset class="seg"><legend>Luggage</legend><label><input type="radio" name="bags" value="none" checked><span>Hand luggage only</span></label><label><input type="radio" name="bags" value="checked"><span>Checked bags</span></label></fieldset>
-      <div class="wide" id="passport-field" hidden><fieldset class="seg"><legend>At US immigration</legend><label><input type="radio" name="passport" value="other" checked><span>Other passport</span></label><label><input type="radio" name="passport" value="us"><span>US citizen</span></label></fieldset></div>
-      <details class="wide more"><summary>More options</summary><div class="grid">
-        <label class="wide">Do you recheck your bags?<select id="c-recheck"><option value="unknown">I don't know</option><option value="no">No, tagged to the final destination</option><option value="yes">Yes, I collect and recheck them</option></select></label>
-        <label class="wide">Terminals<select id="c-terminals"><option value="unknown">I don't know</option><option value="same">Same terminal</option><option value="different">Different terminals</option></select></label>
-        <label>Gate closes <i>min before</i><input id="c-gate" type="number" min="0" max="120" inputmode="numeric" placeholder="Default"></label>
-        <label>My allowance <i>min</i><input id="c-own" type="number" min="0" max="600" inputmode="numeric" placeholder="None"></label>
-        <label class="wide tick" id="precleared-field" hidden><input id="c-precleared" type="checkbox">I cleared US immigration before departure, for example in Dublin or Toronto</label>
-      </div></details>
-      <p class="wide problem" id="connection-error" role="alert" tabindex="-1" hidden></p>
-      <button class="btn go wide" type="submit">Check my connection</button>
-      <p class="wide hint">Use local airport times. Nothing you enter leaves your browser.</p>
-    </form>
-  </div>
-  <div class="result empty" id="connection-result"><div><h3>Your connection appears here</h3><p>You will see the time left if your first flight is late, each step in the terminal and what to do next.</p><button type="button" class="btn alt" data-example="connection">Show an example</button></div></div>
-</section>
-
-<section id="departure" class="wrap tool" aria-labelledby="departure-title">
-  <div class="tool-form">
-    <h2 id="departure-title">Plan my departure</h2>
-    <form id="departure-form" novalidate>
-      <label class="wide">Departure airport<input id="d-at" list="airport-list" placeholder="City, name or code" autocomplete="off" required></label>
-      <label>Date<input id="d-date" type="date" min="2026-12-01" max="2027-12-31" required></label>
-      <label>Departs at<input id="d-time" type="time" required></label>
-      <label class="wide">Flight type<select id="d-type"></select></label>
-      <fieldset class="seg"><legend>Luggage</legend><label><input type="radio" name="dbags" value="none" checked><span>Hand luggage only</span></label><label><input type="radio" name="dbags" value="checked"><span>Checked bags</span></label></fieldset>
-      <label class="wide">Extra time, for assistance or children<select id="d-extra"><option value="0">None</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label>
-      <p class="wide problem" id="departure-error" role="alert" tabindex="-1" hidden></p>
-      <button class="btn go wide" type="submit">Plan my departure</button>
-    </form>
-  </div>
-  <div class="result empty" id="departure-result"><div><h3>Your arrival time appears here</h3><p>It comes from published airport or airline advice, with bag and gate deadlines where they could be verified.</p><button type="button" class="btn alt" data-example="departure">Show an example</button></div></div>
-</section>
+<section class="answer" id="connection-result" aria-label="Your connection" hidden></section>
+<section class="answer" id="departure-result" aria-label="Your arrival time" hidden></section>
 
 <section id="airports" aria-labelledby="airports-title">
   <div class="wrap map-head">
-    <div><h2 id="airports-title">Explore airports</h2><p class="intro">Select an airport for its peak days, advice and official links.</p></div>
+    <div><h2 id="airports-title">Look up an airport</h2><p class="intro">Busy days, arrival advice and official links for 60 airports.</p></div>
     <div class="search" role="search">
-      <label for="search">Find your airport</label>
-      <input id="search" type="text" placeholder="Airport, city or code" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="search-list" aria-autocomplete="list">
-      <ul id="search-list" role="listbox" aria-label="Matching airports" hidden></ul>
+      <label for="search" class="sr">Find an airport</label>
+      <input id="search" type="text" placeholder="Search airport, city or code">
     </div>
     <form class="filters" id="filters" aria-label="Map filters">
       <label>Region<select id="f-region"><option value="">All regions</option></select></label>
-      <label>Show<select id="f-data"><option value="">All airports</option><option value="peaks">Published peak days</option><option value="live">Live security waits</option><option value="immigration">Immigration waits</option><option value="delay">Punctuality</option></select></label>
+      <label>Show<select id="f-data"><option value="">All airports</option><option value="peaks">Published busy days</option><option value="live">Live security waits</option><option value="immigration">US immigration waits</option><option value="delay">Punctuality</option></select></label>
       <button type="reset">Reset</button>
       <output id="count" aria-live="polite"></output>
     </form>
   </div>
   <div class="stage">
     <div id="map" role="application" aria-label="Interactive world map of airports"></div>
-    <div class="legend"><span><i class="dot gold"></i>2026 festive forecast</span><span><i class="dot blue"></i>No forecast found</span><span>Larger markers had more passengers in 2025</span></div>
+    <div class="legend"><span><i class="dot gold"></i>Has a 2026 holiday forecast</span><span><i class="dot blue"></i>No forecast found</span></div>
     <aside id="panel" aria-label="Airport details" tabindex="-1"></aside>
   </div>
-  <p class="wrap more-data"><a href="analytics.html">See rankings, comparisons and charts</a></p>
 </section>
 </main>
-<datalist id="airport-list"></datalist>
 
 <footer class="wrap">
-  <p>Created by <strong>Daniel Hernandez</strong>, MSc Applied Artificial Intelligence, University of Westminster. An independent project, not sponsored or endorsed by the university or any airport or airline.</p>
-  <p>A dated snapshot, not live information. Always follow your airline. <a href="analytics.html#methodology">Method</a>, <a href="analytics.html#sources">sources and licences</a>.</p>
-  <p>© 2026 Daniel Hernandez. Code under the MIT licence; data remains under each source's terms. Contains data from EUROCONTROL, the UK Civil Aviation Authority, US government agencies, Hopper, OurAirports and Wikipedia (CC BY-SA 4.0).</p>
+  <p><strong>An independent data project by Daniel Hernandez</strong>, MSc Applied Artificial Intelligence, University of Westminster. Not sponsored or endorsed by the university, or by any airport or airline.</p>
+  <p>Past waits are records, not forecasts, and nothing here is live. Always follow your airline.</p>
+  <p class="foot-links"><a href="analytics.html#methodology">How it works</a><a href="analytics.html#sources">Sources and licences</a><a href="https://github.com/danielhernandezgramajo-blip/christmas-airport-explorer-2026" target="_blank" rel="noopener">GitHub</a></p>
+  <p>© 2026 Daniel Hernandez. Code under the MIT licence. Data stays under each source's terms, including EUROCONTROL, the UK Civil Aviation Authority, US government agencies, Hopper, OurAirports and Wikipedia (CC BY-SA 4.0).</p>
 </footer>
-<noscript><p class="wrap">This planner needs JavaScript.</p></noscript>
+<noscript><p class="wrap">HolidayFlight needs JavaScript.</p></noscript>
 <script src="assets/vendor/leaflet.js"></script>
 <script src="assets/vendor/leaflet.markercluster.js"></script>
 <script src="assets/vendor/topojson-client.min.js"></script>

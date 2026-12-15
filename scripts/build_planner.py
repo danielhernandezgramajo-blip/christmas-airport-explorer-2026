@@ -1,4 +1,5 @@
-"""Build site/data/planner.json: the evidence used by the connection and departure planners.
+"""Build site/data/planner.json: the evidence used by the connection and departure planners,
+and site/data/places.json: the airports people can name as an origin or destination.
 
 Waiting and delay figures stay in the bands their publishers use. Percentiles are reported
 as the band that contains them, because exact minutes cannot be recovered from banded counts.
@@ -7,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -113,16 +115,47 @@ def build_us_arrivals() -> dict:
     return {**result, "LAS": {"all": 77.9}}
 
 
+def build_exceptions() -> dict:
+    """Pilot routes on which some passengers keep their bags checked through, or skip a second security check."""
+    return {f"{row['from']}-{row['via']}": {"bags": row["skips_bags"] == "1", "security": row["skips_security"] == "1", "airlines": row["airlines"],
+                                            "source": row["source_id"]} for row in rows(CURATED / "us_transfer_exceptions.csv")}
+
+
+def build_places() -> dict:
+    """Airports with scheduled flights, so any origin or destination can be named. Public domain, from OurAirports."""
+    countries = {row["code"]: [row["name"], "Europe" if row["continent"] == "EU" or row["code"] in ("TR", "CY") else "Other"] for row in rows(RAW / "countries.csv")}
+    covered = {a["iata"]: a for a in json.loads((ROOT / "site/data/airports.json").read_text(encoding="utf-8"))}
+    found = {}
+    for row in rows(RAW / "ourairports.csv"):
+        code = row["iata_code"]
+        if not re.fullmatch("[A-Z]{3}", code) or (code not in covered and (row["scheduled_service"] != "yes" or row["type"] not in ("large_airport", "medium_airport"))):
+            continue
+        city = covered[code]["city"] if code in covered else re.sub(r"\s*\(.*", "", row["municipality"]) or row["name"]
+        name = covered[code]["name"] if code in covered else re.sub(r"\s*(International)?\s*Airport$", "", row["name"]) or row["name"]
+        rank = 0 if code in covered else 1 if row["type"] == "large_airport" else 2
+        if code not in found or rank < found[code][4]:
+            found[code] = [code, city, name, row["iso_country"], rank]
+    missing = set(covered) - set(found)
+    if missing:
+        raise SystemExit(f"Covered airports missing from OurAirports: {missing}")
+    airports = sorted(found.values(), key=lambda a: (a[4], a[0]))
+    return {"countries": {c: countries[c] for c in sorted({a[3] for a in airports})}, "airports": [a[:4] for a in airports]}
+
+
 def main() -> None:
     arrive, connect = build_guidance()
     data = {"immigration": build_cbp(), "uk": build_caa(), "us_arrivals_on_time": build_us_arrivals(), "arrive": arrive, "connect": connect,
-            "deadlines": build_deadlines()}
+            "deadlines": build_deadlines(), "exceptions": build_exceptions()}
     known = {row["id"] for row in rows(CURATED / "sources.csv")}
     used = {cell["source"] for group in arrive.values() for cell in group.values()} | {c["source"] for c in connect.values()}
     used |= {cell["source"] for group in data["deadlines"].values() for cell in group.values()}
+    used |= {cell["source"] for cell in data["exceptions"].values()}
     if used - known:
         raise SystemExit(f"Unknown sources: {used - known}")
     OUT.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    places = build_places()
+    (ROOT / "site/data/places.json").write_text(json.dumps(places, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    print(f"places.json: {len(places['airports'])} airports")
     print(f"planner.json: immigration waits for {len(data['immigration'])} airports, delay bands for {len(data['uk'])}")
 
 

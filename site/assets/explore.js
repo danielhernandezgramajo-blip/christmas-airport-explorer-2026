@@ -1,5 +1,5 @@
 // Airport map, search and detail panel.
-import { $, esc, plain, int, millions, signed, fmt, dayMonth, longDay, monthYear, NA, link, cite, tag, load, airports, insights, planner, byCode } from './common.js';
+import { $, esc, int, millions, signed, fmt, dayMonth, longDay, monthYear, NA, link, cite, tag, load, combobox, searchIn, airports, insights, planner, byCode } from './common.js';
 import { band } from './planner.js';
 
 let map, cluster, selected = null;
@@ -30,7 +30,7 @@ async function buildMap() {
   watchZoom();
   fitWorld();
   cluster = L.markerClusterGroup({
-    maxClusterRadius: 34, showCoverageOnHover: false, spiderfyOnMaxZoom: true,
+    maxClusterRadius: 42, showCoverageOnHover: false, spiderfyOnMaxZoom: true,
     iconCreateFunction: (c) => L.divIcon({ className: 'group', html: `<span>${c.getChildCount()}</span>`, iconSize: [34, 34] }),
   }).addTo(map);
   // Leaflet gives markers a button role but no accessible name.
@@ -50,7 +50,7 @@ async function buildMap() {
     const land = topojson.feature(world, world.objects.countries);
     land.features = land.features.filter((f) => f.id !== '010'); // Antarctica distorts a Mercator view
     land.features.filter((f) => f.geometry).forEach(unwrapFeature);
-    L.geoJSON(land, { interactive: false, renderer: L.canvas({ padding: 0.5 }), style: { fillColor: '#1c3052', fillOpacity: 1, color: '#35507c', weight: 0.7 } }).addTo(map);
+    L.geoJSON(land, { interactive: false, renderer: L.canvas({ padding: 0.5 }), style: { fillColor: '#dbe6f5', fillOpacity: 1, color: '#b4c6df', weight: 0.7 } }).addTo(map);
   } catch { /* markers still work without the outline map */ }
 }
 const fitWorld = () => moveMap(() => map.fitBounds([[-42, -125], [62, 152]], { animate: false }));
@@ -97,42 +97,9 @@ function setupFilters() {
   });
   $('filters').addEventListener('reset', () => setTimeout(() => { applyFilters(); fitWorld(); }));
 }
-export function searchAirports(text) {
-  const q = plain(text.trim());
-  if (!q) return [];
-  const score = (a) => {
-    const code = a.iata.toLowerCase(), city = plain(a.city), name = plain(a.name);
-    if (code === q) return 0;
-    if (city.startsWith(q)) return 1;
-    if (name.split(/[\s–-]+/).some((w) => w.startsWith(q)) || name.startsWith(q)) return 2;
-    return name.includes(q) || city.includes(q) || plain(a.country).startsWith(q) ? 3 : 9;
-  };
-  return airports.map((a) => [score(a), a]).filter(([s]) => s < 9).sort((x, y) => x[0] - y[0]).slice(0, 8).map(([, a]) => a);
-}
 function setupSearch() {
-  const input = $('search'), list = $('search-list');
-  let hits = [], active = -1;
-  const close = () => { list.hidden = true; active = -1; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
-  const draw = () => {
-    list.innerHTML = hits.length
-      ? hits.map((a, i) => `<li role="option" id="hit-${i}" data-code="${a.iata}" aria-selected="${i === active}"><b>${a.iata}</b><span>${esc(a.name)}</span><small>${esc(a.city)}, ${esc(a.country)}</small></li>`).join('')
-      : '<li class="none" role="option" aria-disabled="true" aria-selected="false">No match among the 60 airports covered. Try a city or a three-letter code.</li>';
-    list.hidden = false;
-    input.setAttribute('aria-expanded', 'true');
-    if (active >= 0) input.setAttribute('aria-activedescendant', `hit-${active}`); else input.removeAttribute('aria-activedescendant');
-  };
-  const choose = (code) => { input.value = ''; close(); select(code, { focus: true }); };
-  input.addEventListener('input', () => { hits = searchAirports(input.value); active = hits.length ? 0 : -1; input.value.trim() ? draw() : close(); });
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') close();
-    else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hits.length) {
-      e.preventDefault();
-      active = (active + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length;
-      draw();
-    } else if (e.key === 'Enter' && !list.hidden && hits[active]) { e.preventDefault(); choose(hits[active].iata); }
-  });
-  list.addEventListener('mousedown', (e) => { const li = e.target.closest('[data-code]'); if (li) { e.preventDefault(); choose(li.dataset.code); } });
-  input.addEventListener('blur', close);
+  const input = $('search');
+  combobox(input, { find: (text) => searchIn(airports, text), none: 'No match among the 60 airports on the map. Try a city or a three-letter code.', choose: (a) => { input.value = ''; select(a.iata, { focus: true }); } });
 }
 
 /* ---------- Airport panel ---------- */
@@ -141,10 +108,10 @@ function forecastBlock(a) {
   let html = '';
   if (f) {
     const figures = [];
-    if (f.total) figures.push(`<div><span class="big">${millions(f.total)}</span><small>passengers forecast${f.period ? `, ${dayMonth(f.period[0])} to ${dayMonth(f.period[1])}` : ' over the festive period'}</small></div>`);
+    if (f.total) figures.push(`<div><span class="big">${millions(f.total)}</span><small>passengers forecast${f.period ? `, ${dayMonth(f.period[0])} to ${dayMonth(f.period[1])}` : ' over the holiday period'}</small></div>`);
     if (f.peak_value) figures.push(`<div><span class="big">${int(f.peak_value)}</span><small>${f.peak_unit} ${f.peak_dates.length ? 'on the peak day' : 'a day at most'}${f.peak_uplift_pct !== null ? `, ${Math.abs(f.peak_uplift_pct) < 1 ? 'about level with' : `${signed(f.peak_uplift_pct)} against`} a 2025 average day` : ''}</small></div>`);
     html += `<div class="pair">${figures.join('')}</div><p>${esc(f.statement)}</p>${cite(f.source)}`;
-  } else html += '<p class="na">Unavailable: no 2026 festive forecast from this airport was found. That does not mean it will be quiet.</p>';
+  } else html += '<p class="na">Unavailable: no 2026 holiday forecast from this airport was found. That does not mean it will be quiet.</p>';
   return html + `<p class="note">December 2026 scheduled seats: not shown, because OAG's terms prohibit republishing them. ${link('https://www.oag.com/busiest-airports-world', 'See the ranking at OAG')}.</p>`;
 }
 function rankBlock(a) {
@@ -188,7 +155,7 @@ function waitBlock(a) {
   return `<p>${lead}</p>${a.security_url ? `<div class="acts"><a class="btn" href="${esc(a.security_url)}" target="_blank" rel="noopener">${text}</a></div>` : ''}`;
 }
 function adviceBlock(a) {
-  let html = a.advice ? `<p>${esc(a.advice.text)}</p>${cite(a.advice.source)}` : '<p class="na">No airport-specific advice found. The departure planner shows general advice for the region.</p>';
+  let html = a.advice ? `<p>${esc(a.advice.text)}</p>${cite(a.advice.source)}` : '<p class="na">No airport-specific advice found. &ldquo;When to arrive&rdquo; shows general advice for the region.</p>';
   if (a.website) html += `<div class="acts"><a class="btn alt" href="${esc(a.website)}" target="_blank" rel="noopener">Official website</a></div>${a.website_check === 'unverified' ? '<p class="source">This address could not be reached when the links were checked.</p>' : ''}`;
   else html += '<p class="source">Official website link unavailable: no address could be verified.</p>';
   return html;
@@ -201,7 +168,7 @@ function immigrationBlock(a) {
 }
 function welcome() {
   const picks = ['JFK', 'MIA', 'ATL', 'DFW', 'LHR', 'LGW', 'MAD', 'PTY'];
-  $('panel').innerHTML = `<div class="welcome"><h3>Choose an airport</h3><p>Select a marker or search to see peak days, advice and official links.</p>
+  $('panel').innerHTML = `<div class="welcome"><h3>Choose an airport</h3><p>Select a marker or search to see busy days, advice and official links.</p>
     <ul>${picks.map((c) => { const a = byCode[c]; return `<li><button type="button" data-go="${c}"><b>${c}</b><span>${esc(a.city)}</span><span>${a.forecast?.peak_dates.length ? `Peak ${dayMonth(a.forecast.peak_dates[0])}` : ''}</span></button></li>`; }).join('')}</ul></div>`;
 }
 export function select(code, { focus = false, move = true } = {}) {
@@ -213,12 +180,12 @@ export function select(code, { focus = false, move = true } = {}) {
   const open = (title, body) => `<section class="q"><h3>${title}</h3>${body}</section>`;
   const more = (title, kind, body) => `<details class="q"><summary>${title}${kind ? tag(kind) : ''}</summary>${body}</details>`;
   $('panel').innerHTML = `<header class="p-head"><span class="code">${a.iata}</span><div><h3>${esc(a.name)}</h3><p>${esc(a.city)}, ${esc(a.country)}</p></div><button type="button" id="close-panel">Close</button></header>
-    <div class="acts plan-from"><button type="button" class="btn" data-plan="connection" data-code="${a.iata}">Connect here</button><button type="button" class="btn alt" data-plan="departure" data-code="${a.iata}">Depart from here</button></div>
+    <div class="acts plan-from"><button type="button" class="btn" data-plan="connection" data-code="${a.iata}">Change planes here</button><button type="button" class="btn alt" data-plan="departure" data-code="${a.iata}">Leave from here</button></div>
     ${open('Busiest days', daysBlock(a))}
     ${open('Arrival advice', adviceBlock(a))}
     ${open('Security waiting times', waitBlock(a))}
-    ${more('Festive forecast 2026', 'Forecast', forecastBlock(a))}
-    ${a.country === 'United States' ? more('Immigration waits last Christmas', 'Actual', immigrationBlock(a)) : ''}
+    ${more('Holiday forecast 2026', 'Forecast', forecastBlock(a))}
+    ${a.country === 'United States' ? more('Immigration waits last season', 'Actual', immigrationBlock(a)) : ''}
     ${more('Punctuality last December', 'Actual', delayBlock(a))}
     ${more('Size and world rank', 'Actual', rankBlock(a))}
     ${more('Recent traffic and seats', '', seatsBlock(a))}`;

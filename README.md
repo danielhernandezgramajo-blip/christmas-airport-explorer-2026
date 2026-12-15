@@ -1,29 +1,31 @@
-# Christmas Travel Planner 2026
+# HolidayFlight
 
-**Flying home for Christmas?** Check your connection, plan your airport arrival and travel with greater confidence.
+**Flying home for the holidays?** Less airport stress. More time with the people who matter.
 
 **Live site:** https://danielhernandezgramajo-blip.github.io/christmas-airport-explorer-2026/
 
-![Home page with three options: check my connection, plan my departure, explore airports](docs/screenshots/01-home.png)
+Holiday Season 2026–27, with a focus on 15 December 2026 to 5 January 2027.
+
+![Home page with a short connection form](docs/screenshots/01-home.png)
 
 ## What it does
 
-- **Check my connection.** Enter a layover at any of 60 airports. The planner shows the time left if your first flight is late, each step in the terminal, and what to do next.
-- **Plan my departure.** Get an arrival time from published airport or airline advice, with bag and gate deadlines where they could be verified.
-- **Explore airports.** A map of 60 airports with published peak days, advice and official links.
-- **Share a journey.** Copy a link or save a card. Links hold only airports, dates, times and choices, and that part of the address is never sent to a server.
-- **Analytics.** Rankings, comparisons, charts, method and sources, on their own page.
+- **Check my connection.** Enter three airports, a date and your flight times. HolidayFlight shows the time you have, the steps you face and three things to do.
+- **Try a delay.** A slider from 0 to 2 hours shows what is left if the first flight is late, with last season's average or slower immigration wait where one is recorded.
+- **When to arrive.** One time to be at the airport, from published airport or airline advice.
+- **Look up an airport.** Busy days, advice and official links for 60 airports.
+- **Share a trip.** Copy a link or save a card. Links hold only airports, dates, times and trip choices, and that part of the address is never sent to a server. Passport answers are never included.
 
 | | |
 |---|---|
-| ![Connection result with three delay scenarios](docs/screenshots/02-connection.png) | ![Departure plan with an arrival time](docs/screenshots/03-departure.png) |
-| ![Airport panel beside a map of Europe](docs/screenshots/04-map.png) | ![Calendar of published peak days](docs/screenshots/05-analytics.png) |
+| ![Connection result styled as a boarding pass](docs/screenshots/02-connection.png) | ![Recommended airport arrival time](docs/screenshots/03-departure.png) |
+| ![Airport details beside a map](docs/screenshots/04-map.png) | ![Calendar of published busy days](docs/screenshots/05-analytics.png) |
 
-On a phone: [home](docs/screenshots/06-mobile-home.png), [connection](docs/screenshots/07-mobile-connection.png), [departure](docs/screenshots/08-mobile-departure.png).
+On a phone: [home](docs/screenshots/06-mobile-home.png), [connection](docs/screenshots/07-mobile-connection.png), [arrival time](docs/screenshots/08-mobile-departure.png), [delay slider](docs/screenshots/09-mobile-delay.png), [shared card](docs/screenshots/10-journey-card.png).
 
-## What the rating means
+## What the result means
 
-The rating is not a probability of missing your flight. No open data could support one. It compares your layover with published guidance, after allowing for a possible delay, recorded immigration waits and the gate deadline. Steps with no published time, such as security and walking, are shown without a number. You can add your own allowance.
+HolidayFlight works out the time you have. It does not claim to know the time you need. Nobody publishes reliable figures for walking, security or bag collection, so those steps are named, not estimated. No result says a connection is safe, and none is a probability of missing a flight.
 
 Created by Daniel Hernandez, MSc Applied Artificial Intelligence, University of Westminster. This is an independent project. It is not sponsored or endorsed by the university or by any airport, airline or data provider. It builds on my earlier research into airport accessibility and catchment areas for Heathrow, Gatwick and Luton.
 
@@ -44,7 +46,7 @@ The site is plain HTML, CSS and JavaScript with no build step. It uses Leaflet f
 |---|---|
 | `data/curated/` | Figures copied from published sources, each with a source ID |
 | `scripts/` | Download, build and publishing scripts |
-| `site/` | The published website. `assets/planner.js` holds the planner logic |
+| `site/` | The published website. `assets/planner.js` holds the connection and departure logic |
 | `tests/` | Data validation and browser checks |
 | `docs/` | Methodology, data sources and licences |
 
@@ -59,11 +61,12 @@ The main sources are US Customs and Border Protection, the UK Civil Aviation Aut
 
 - It is a dated snapshot, not live information. Always follow your airline.
 - Coverage differs by airport. US airports have the most data. Madrid, Tocumen and La Aurora have no open figures for waits or arrival delays.
+- Past waits are records, not forecasts. US immigration waits cover 14 airports.
 - Minimum connection times belong to airlines and tickets. Published guidance was found for Gatwick and Schiphol only.
 - No open source gives past security waits or walking times, so none are estimated.
-- Last Christmas does not predict this one.
+- Bag and security exceptions in the US are pilots and can change.
 - December 2026 scheduled seats are not shown. OAG's terms prohibit republishing them, so the site links to OAG.
-- Festive forecasts were found for 12 of the 60 airports, many through press reports of operator figures.
+- Holiday forecasts were found for 12 of the 60 airports, many through press reports of operator figures.
 
 ## Run it locally
 

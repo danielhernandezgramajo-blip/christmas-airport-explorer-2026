@@ -1,4 +1,4 @@
-// Christmas Travel Planner 2026. Helpers shared by both pages. Plain JavaScript, no build step.
+// HolidayFlight. Helpers shared by both pages. Plain JavaScript, no build step.
 export const $ = (id) => document.getElementById(id);
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const plain = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -11,10 +11,10 @@ export const dayMonth = (iso) => fmt(iso, { day: 'numeric', month: 'short' });
 export const longDay = (iso) => fmt(iso, { weekday: 'short', day: 'numeric', month: 'short' });
 export const monthYear = (ym) => fmt(`${ym}-01`, { month: 'long', year: 'numeric' });
 export const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-export const SERIES = ['#338ced', '#e76624', '#00a888'];
+export const SERIES = ['#1d6bf3', '#d9541e', '#0a8f7c'];
 export const NA = '<p class="na">Unavailable: no reliable, reusable figure was found.</p>';
 
-export let airports, insights, planner, byCode;
+export let airports, insights, planner, byCode, places;
 
 export const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
 export function cite(id, extra = '') {
@@ -31,4 +31,51 @@ export async function load(path) {
 export async function loadData() {
   [airports, insights, planner] = await Promise.all(['airports', 'insights', 'planner'].map((name) => load(`data/${name}.json`)));
   byCode = Object.fromEntries(airports.map((a) => [a.iata, a]));
+}
+/** The wider airport list, used only by the planners. */
+export async function loadPlaces(build) { places = build(await load('data/places.json'), airports); }
+
+/** Accessible autocomplete. find(text) returns airports; choose(airport) runs when one is picked. */
+export function combobox(input, { find, choose, none }) {
+  const list = document.createElement('ul');
+  list.id = `${input.id}-list`; list.className = 'hits'; list.hidden = true;
+  list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', 'Matching airports');
+  input.after(list);
+  for (const [k, v] of Object.entries({ role: 'combobox', 'aria-expanded': 'false', 'aria-controls': list.id, 'aria-autocomplete': 'list', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off' })) input.setAttribute(k, v);
+  let hits = [], active = -1;
+  const close = () => { list.hidden = true; active = -1; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+  const draw = () => {
+    list.innerHTML = hits.length
+      ? hits.map((a, i) => `<li role="option" id="${list.id}-${i}" data-code="${a.iata}" aria-selected="${i === active}"><b>${a.iata}</b><span>${esc(a.city)}</span><small>${esc(a.name)}, ${esc(a.country)}</small></li>`).join('')
+      : `<li class="none" role="option" aria-disabled="true" aria-selected="false">${none}</li>`;
+    list.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    if (active >= 0) input.setAttribute('aria-activedescendant', `${list.id}-${active}`); else input.removeAttribute('aria-activedescendant');
+  };
+  const pick = (code) => { const a = hits.find((h) => h.iata === code); close(); choose(a); };
+  input.addEventListener('input', () => { hits = find(input.value); active = hits.length ? 0 : -1; if (input.value.trim()) draw(); else close(); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+    else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hits.length && !list.hidden) {
+      e.preventDefault();
+      active = (active + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length;
+      draw();
+    } else if (e.key === 'Enter' && !list.hidden && hits[active]) { e.preventDefault(); pick(hits[active].iata); }
+  });
+  list.addEventListener('mousedown', (e) => { e.preventDefault(); const li = e.target.closest('[data-code]'); if (li) pick(li.dataset.code); });
+  input.addEventListener('blur', close);
+}
+/** Ranked search by code, city, airport name or country. Earlier airports in the pool win ties. */
+export function searchIn(pool, text) {
+  const q = plain(text.trim());
+  if (!q) return [];
+  const score = (a) => {
+    const code = a.iata.toLowerCase(), city = plain(a.city), name = plain(a.name);
+    if (code === q) return 0;
+    if (city === q) return 1;
+    if (city.startsWith(q)) return 2;
+    if (name.startsWith(q) || name.split(/[\s–-]+/).some((w) => w.startsWith(q))) return 3;
+    return name.includes(q) || city.includes(q) || plain(a.country).startsWith(q) ? 4 : 9;
+  };
+  return pool.map((a) => [score(a), a]).filter(([s]) => s < 9).sort((x, y) => x[0] - y[0]).slice(0, 7).map(([, a]) => a);
 }

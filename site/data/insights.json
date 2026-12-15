@@ -728,6 +728,60 @@
    "licence": "Facts cited with link",
    "used_for": "La Aurora arrival advice and check-in deadline",
    "accessed": "2026-12-15"
+  },
+  "cbp_preclearance": {
+   "publisher": "US Customs and Border Protection",
+   "title": "Preclearance",
+   "url": "https://www.cbp.gov/travel/preclearance",
+   "kind": "official advice",
+   "licence": "US Government work (public domain)",
+   "used_for": "Airports where US entry checks can happen before departure",
+   "accessed": "2026-12-15"
+  },
+  "tsa_oss": {
+   "publisher": "US Transportation Security Administration",
+   "title": "One Stop Security pilot programme",
+   "url": "https://content.govdelivery.com/accounts/USDHSTSA/bulletins/3efe470",
+   "kind": "official advice",
+   "licence": "US Government work (public domain)",
+   "used_for": "Heathrow routes that can skip US bag recheck and rescreening",
+   "accessed": "2026-12-15"
+  },
+  "united_oss": {
+   "publisher": "United Airlines",
+   "title": "One Stop Security on Sydney to San Francisco",
+   "url": "https://www.morningstar.com/news/pr-newswire/20261203cg11417/united-becomes-first-us-airline-to-launch-tsas-one-stop-security-on-transpacific-flights",
+   "kind": "airline advice",
+   "licence": "Facts cited with link",
+   "used_for": "Sydney to San Francisco exception",
+   "accessed": "2026-12-15"
+  },
+  "tpg_oss": {
+   "publisher": "The Points Guy",
+   "title": "Airports with One Stop Security",
+   "url": "https://thepointsguy.com/airline/one-stop-security-airports/",
+   "kind": "press report",
+   "licence": "Facts cited with link",
+   "used_for": "Other routes in the US bag and security pilots",
+   "accessed": "2026-12-15"
+  },
+  "eu_schengen": {
+   "publisher": "European Commission",
+   "title": "Schengen area",
+   "url": "https://home-affairs.ec.europa.eu/policies/schengen/schengen-area_en",
+   "kind": "official advice",
+   "licence": "Reuse permitted with credit",
+   "used_for": "List of Schengen countries",
+   "accessed": "2026-12-15"
+  },
+  "nl_transit": {
+   "publisher": "Royal Netherlands Marechaussee",
+   "title": "Transit at a Dutch airport",
+   "url": "https://english.marechaussee.nl/topics/b/border-control-passengers/for-international-travellers/transit-at-a-dutch-airport",
+   "kind": "official advice",
+   "licence": "Facts cited with link",
+   "used_for": "Passport control on Schengen connections and the Entry/Exit System",
+   "accessed": "2026-12-15"
   }
  }
 }

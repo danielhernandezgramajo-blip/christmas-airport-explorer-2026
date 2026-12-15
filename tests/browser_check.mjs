@@ -103,64 +103,116 @@ check('markers work by keyboard', await page.locator('#panel .code').count() ===
 await page.evaluate(() => { location.hash = 'airport=MIA'; });
 await page.waitForFunction(() => document.querySelector('#panel .code')?.textContent === 'MIA');
 await page.click('[data-plan=connection]');
-check('an airport on the map fills the connection planner', (await page.inputValue('#c-via')).endsWith('(MIA)'));
+check('an airport on the map fills the connection form', await page.inputValue('#c-via') === 'Miami (MIA)');
 
-// Connection planner
+// Connection: the short form, by keyboard, as a traveller would fill it in
 const result = () => page.locator('#connection-result').innerText();
+const verdict = (p = page) => p.locator('#connection-verdict').innerText();
 await page.click('#connection-form button[type=submit]');
-check('missing times are explained', (await page.locator('#connection-error').innerText()).includes('first flight lands'));
-await page.fill('#c-from', 'guatemala'); await page.locator('#c-from').blur();
-await page.fill('#c-to', 'jfk'); await page.locator('#c-to').blur();
-check('flight types follow the airports', await page.inputValue('#c-type') === 'ID' && (await page.inputValue('#c-from')).includes('GUA'));
-await page.fill('#c-arr', '14:10'); await page.fill('#c-dep', '16:40');
-await page.click('input[name=bags][value=checked]', { force: true });
-await page.keyboard.press('Tab');
+check('a missing origin is explained', (await page.locator('#connection-error').innerText()).includes('start from'));
+check('the form asks for seven things at most', await page.locator('#connection-form input:visible:not([type=radio])').count() <= 7);
+const type = async (id, text) => { await page.focus(id); await page.keyboard.type(text); await page.keyboard.press('Enter'); };
+await page.fill('#c-via', '');
+await type('#c-from', 'heathrow'); await type('#c-via', 'jfk'); await type('#c-to', 'miami');
+check('autocomplete works by keyboard', await page.inputValue('#c-from') === 'London (LHR)' && await page.inputValue('#c-via') === 'New York (JFK)' && await page.inputValue('#c-to') === 'Miami (MIA)');
+await page.fill('#c-date', '2026-12-22'); await page.fill('#c-arr', '15:10'); await page.fill('#c-dep', '18:00');
 await page.click('#connection-form button[type=submit]');
+check('seven inputs give a first result', (await verdict()).startsWith('Possible'));
+check('focus moves to the result', await page.evaluate(() => document.activeElement.id === 'connection-verdict'));
+await page.click('[data-set=ticket][data-value=single]'); await page.click('[data-set=bags][data-value=checked]'); await page.click('[data-set=passport][data-value=other]');
 let text = await result();
-check('connection shows layover, gate and bags', ['2 h 30 min', '16:25', 'Collect and recheck bags', 'Measured last Christmas'].every((t) => text.includes(t)), text.slice(0, 200));
+check('LHR-JFK-MIA: facts, conditions and no reassurance', ['2 h 50 min', '17:45', '1 h 50 min', 'Possible, with steps to confirm', 'Collect bags and hand them back', 'Time not published', 'It is not a forecast'].every((s) => text.includes(s)) && !/comfortable|reasonable|not rated/i.test(text), text.slice(0, 300));
+check('LHR-JFK-MIA: last season in plain numbers', ['45 min', '11 min', '63,015 passengers', '69%', '17%', '14%', 'between 15:00 and 15:59', 'does not include security'].every((s) => text.includes(s)));
+check('three recommendations', await page.locator('#connection-result .tips li').count() === 3);
+check('answers keep keyboard focus', await page.evaluate(() => document.activeElement.dataset.set === 'passport'));
 check('no leaked values in the result', !/undefined|null|NaN|\[object/.test(text));
-await page.click('[data-own="30"]');
-check('your own allowance gives a rating', !(await result()).includes('Not rated yet') && page.url().includes('own=30'));
+
+// Delay slider
+const left = () => page.locator('#parts .p-left dd').innerText();
+await page.focus('#delay');
+for (let i = 0; i < 6; i += 1) await page.keyboard.press('ArrowRight');
+check('slider works by keyboard', await page.locator('#delay-out').innerText() === '30 min late' && await left() === '1 h 20 min', await left());
+await page.check('input[name=pace][value=slow]', { force: true });
+check('the slower wait updates the time left', await left() === '35 min', await left());
+await page.focus('#delay'); await page.keyboard.press('End');
+check('negative time is shown', await left() === '−55 min' && (await page.locator('#sim-say').innerText()).includes('55 min short'), await left());
+await page.waitForTimeout(700);
+check('slider changes are announced', (await page.locator('#sim-live').innerText()).includes('Short by 55 min'));
+await page.click('[data-set=terminals][data-value=different]');
+check('answers keep the slider where it was', await page.inputValue('#delay') === '120' && await left() === '−55 min');
+await page.locator('#connection-result > details > summary').click();
+await page.fill('#c-gate', '45'); await page.press('#c-gate', 'Enter');
+check('the gate buffer can be changed', (await page.locator('#parts .p-gate').innerText()).includes('45 min') && (await result()).includes('17:15'));
+
+// Sharing
 const shared = page.url();
-check('shared link holds only journey choices', [...new URLSearchParams(shared.split('?').pop()).keys()].every((k) => 'via from to date arr dep type ticket bags recheck terminals passport own'.split(' ').includes(k)), shared);
+check('a link holds no passport answer', !shared.includes('passport') && [...new URLSearchParams(shared.split('?').pop()).keys()].every((k) => 'via from to date arr dep ticket bags terminals gate'.split(' ').includes(k)), shared);
 const other = await browser.newPage({ acceptDownloads: true });
 watch(other);
 await other.goto(shared);
 await other.waitForSelector('#connection-verdict');
-check('a shared link reopens the same result', await other.locator('#connection-verdict').innerText() === await page.locator('#connection-verdict').innerText());
+check('a shared link reopens the same result', await verdict(other) === await verdict());
 const [file] = await Promise.all([other.waitForEvent('download'), other.click('[data-image=connection]')]);
 const png = readFileSync(await file.path());
-check('journey card saves as a 1080 px PNG', png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === 1080 && file.suggestedFilename() === 'connection-gua-mia-jfk.png');
-await other.close();
+check('journey card saves as a 1080 by 1350 PNG', png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === 1080 && png.readUInt32BE(20) === 1350 && file.suggestedFilename() === 'holidayflight-lhr-jfk-mia.png');
 await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
 await page.click('[data-copy=connection]');
 await page.waitForFunction(() => document.querySelector('#connection-said').textContent === 'Link copied');
 check('copy link', await page.evaluate(() => navigator.clipboard.readText()) === shared);
-await page.click('input[name=mode][value=duration]', { force: true });
+
+// The other journeys in the brief, and links shared before the redesign
+const journeys = [
+  ['90 minutes in Atlanta', 'from=GUA&via=ATL&to=ORD&date=2026-12-22&arr=14:00&dep=15:30&ticket=single&bags=none', ['Little room for delays', 'Know your plan B']],
+  ['domestic', 'from=SEA&via=DEN&to=ORD&date=2026-12-20&arr=10:00&dep=11:40&ticket=single&bags=checked', ['Possible', '1 h 40 min', 'getting to your gate']],
+  ['Heathrow international', 'from=JFK&via=LHR&to=NRT&date=2026-12-23&arr=10:00&dep=12:15&ticket=single&bags=none', ['Every connecting passenger at Heathrow', 'What we could not find']],
+  ['self-transfer with a bag', 'from=JFK&via=LHR&to=MAD&date=2026-12-23&arr=10:00&dep=11:40&ticket=separate&bags=checked', ['Risky on separate tickets', 'Collect bags and check in again', 'Protect the second flight']],
+  ['no waiting data', 'from=GUA&via=MAD&to=BCN&date=2026-12-23&arr=13:00&dep=16:00&ticket=single', ['No passport control waits are published', 'MAD official website']],
+  ['overnight', 'from=LIM&via=MIA&to=ORD&date=2026-12-23&arr=23:10&dep=06:40&ticket=single&bags=none', ['next day', 'Plan the night']],
+  ["New Year's Day", 'from=LHR&via=JFK&to=MIA&date=2027-01-01&arr=15:10&dep=18:00', ['Fri 1 Jan 2027', 'not a forecast']],
+  ['old link with passport and allowance', 'via=JFK&from=LHR&to=MIA&date=2026-12-22&arr=15:10&dep=18:00&type=ID&ticket=single&bags=checked&passport=other&own=20', ['Possible, with steps to confirm']],
+  ['old link without origin', 'via=ATL&date=2026-12-22&arr=12:00&dep=14:00&type=ID&ticket=single&bags=none', ['2 h']],
+  ['layover length only', 'from=LHR&via=BOS&to=DEN&date=2026-12-22&layover=120', ['2 h', '15 min before']],
+];
+for (const [name, hash, expected] of journeys) {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  watch(p);
+  await p.goto(`${url}#connection?${hash}`);
+  await p.waitForSelector('#connection-verdict');
+  const t = await p.locator('#connection-result').innerText();
+  check(`journey: ${name}`, expected.every((s) => t.includes(s)) && !/undefined|null|NaN|\[object/.test(t) && !/passport=|own=/.test(p.url()), expected.filter((s) => !t.includes(s)).join(' / ') || p.url());
+  await p.close();
+}
+await page.check('input[name=mode][value=duration]', { force: true });
 await page.fill('#c-hours', '0'); await page.fill('#c-mins', '0');
 await page.click('#connection-form button[type=submit]');
 check('a zero layover is refused', await page.locator('#connection-error').isVisible());
 
 // Departure planner
+await page.focus('#tab-connection'); await page.keyboard.press('ArrowRight');
+check('tabs work by keyboard', await page.locator('#departure').isVisible() && !(await page.locator('#connection').isVisible()) && await page.evaluate(() => document.activeElement.id === 'tab-departure'));
 await page.click('[data-example=departure]');
 text = await page.locator('#departure-result').innerText();
-check('a 16:30 long-haul departure means 13:30', text.includes('13:30') && text.includes('Heathrow Airport'));
+check('a 16:30 flight from Heathrow means 13:30', text.includes('13:30') && text.includes('Heathrow Airport'));
+await page.click('[data-set=x-extra][data-value="60"]');
+check('extra time moves the arrival', (await page.locator('#departure-verdict').innerText()).includes('12:30'));
 let failed = [];
-for (const a of airports) {
-  await page.fill('#d-at', a.iata); await page.locator('#d-at').blur();
-  for (const type of await page.locator('#d-type option').evaluateAll((o) => o.map((x) => x.value))) {
-    await page.selectOption('#d-type', type);
-    await page.click('#departure-form button[type=submit]');
-    const t = await page.locator('#departure-result').innerText();
-    if (/undefined|null|NaN|\[object/.test(t) || !t.includes(a.iata)) failed.push(`${a.iata} ${type}`);
-  }
+for (const a of airports) for (const to of ['JFK', 'CDG', 'YYZ']) {
+  if (a.iata === to) continue;
+  await page.fill('#d-at', a.iata); await page.fill('#d-to', to);
+  await page.click('#departure-form button[type=submit]');
+  const t = await page.locator('#departure-result').innerText();
+  if (/undefined|null|NaN|\[object/.test(t) || !t.includes(a.iata)) failed.push(`${a.iata} ${to}`);
 }
 check('departure plan for all 60 airports', !failed.length, failed.join());
 
 // Accessibility
 await page.addScriptTag({ path: axe });
 const violations = await page.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }).then((r) => r.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0].html.slice(0, 120)}`)));
-check('axe WCAG 2.2 AA, planner', !violations.length, violations.join(' | '));
+check('axe WCAG 2.2 AA, departure', !violations.length, violations.join(' | '));
+await other.addScriptTag({ path: axe });
+const onResult = await other.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }).then((r) => r.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0].html.slice(0, 120)}`)));
+check('axe WCAG 2.2 AA, connection result', !onResult.length, onResult.join(' | '));
+await other.close();
 
 // Analytics page
 const stats = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -184,7 +236,7 @@ check('rankings open the airport on the map', (await stats.locator('#panel .code
 await stats.close();
 
 // Responsive
-for (const [width, height] of [[320, 640], [375, 812], [768, 1024], [1024, 768]]) {
+for (const [width, height] of [[320, 640], [375, 812], [390, 844], [768, 1024], [1024, 768]]) {
   for (const path of ['', '#airport=DXB', shared.slice(shared.indexOf('#')), '#departure?at=GUA&date=2026-12-20&time=01:30&type=long&bags=checked&extra=30', 'analytics.html']) {
     const small = await browser.newPage({ viewport: { width, height } });
     watch(small);
@@ -192,7 +244,7 @@ for (const [width, height] of [[320, 640], [375, 812], [768, 1024], [1024, 768]]
     await small.waitForTimeout(500);
     const overflow = await small.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     check(`no sideways scroll at ${width}px: ${path.split('?')[0] || 'home'}`, overflow <= 0, `${overflow}px`);
-    if (!path && width === 375) check('three options above the fold on a phone', await small.evaluate(() => [...document.querySelectorAll('.choice')].every((c) => c.getBoundingClientRect().bottom <= innerHeight)));
+    if (!path && [375, 390].includes(width)) check(`headline and route fields above the fold at ${width}px`, await small.evaluate(() => document.querySelector('h1').getBoundingClientRect().top >= 0 && document.querySelector('#c-to').getBoundingClientRect().bottom <= innerHeight));
     await small.close();
   }
 }

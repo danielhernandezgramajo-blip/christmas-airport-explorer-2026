@@ -50,16 +50,16 @@ function drawRanking() {
 
 /* ---------- Charts ---------- */
 function chartDefaults() {
-  Chart.defaults.font.family = 'B612, system-ui, sans-serif';
+  Chart.defaults.font.family = 'Onest, system-ui, sans-serif';
   Chart.defaults.font.size = 12;
   Chart.defaults.color = token('--muted');
   Chart.defaults.maintainAspectRatio = false;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) Chart.defaults.animation = false;
-  Object.assign(Chart.defaults.plugins.tooltip, { backgroundColor: token('--raised'), borderColor: token('--control'), borderWidth: 1, titleColor: token('--text'), bodyColor: token('--text'), padding: 10, boxPadding: 5 });
+  Object.assign(Chart.defaults.plugins.tooltip, { backgroundColor: '#fff', borderColor: token('--control'), borderWidth: 1, titleColor: token('--text'), bodyColor: token('--text'), padding: 10, boxPadding: 5 });
   Object.assign(Chart.defaults.plugins.legend, { align: 'start' });
   Object.assign(Chart.defaults.plugins.legend.labels, { usePointStyle: true, pointStyle: 'line', color: token('--text') });
 }
-const grid = { color: '#263b5c', drawTicks: false }, noGrid = { display: false };
+const grid = { color: token('--line'), drawTicks: false }, noGrid = { display: false };
 const line = (label, data, color) => ({ label, data, borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, pointHoverBorderWidth: 2, pointHoverBorderColor: token('--surface'), tension: 0, spanGaps: false });
 
 function drawUS() {
