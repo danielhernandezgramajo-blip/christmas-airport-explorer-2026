@@ -1,0 +1,17 @@
+iata,domestic_h,short_h,long_h,source_id
+ATL,2,,,adv_atl
+DEN,2,,,adv_den
+MCO,2,,,adv_mco
+SEA,2,3,3,adv_sea
+SFO,2,3,3,adv_sfo
+DFW,2,3,3,dfw_holiday
+LHR,2,2,3,lhr_connect
+DUB,2,2,3,dub_daa
+AMS,,2,3,ams_news
+CDG,2,2,3,airfrance_arrive
+GVA,3,3,3,gva_deep
+GUA,,3,3,jetblue_gua
+US,2,,,delta_us
+US,,3,3,adv_sfo
+EUROPE,2,2,3,airfrance_arrive
+OTHER,,3,3,delta_int

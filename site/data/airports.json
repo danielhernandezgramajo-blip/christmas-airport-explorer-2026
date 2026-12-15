@@ -224,8 +224,8 @@
   "security_kind": "live",
   "forecast": null,
   "advice": {
-   "text": "Arrive two hours before domestic and short-haul flights and three hours before long-haul flights, as reported by London Now.",
-   "source": "lhr_lnow"
+   "text": "Arrive two hours before domestic and short-haul flights and three hours before long-haul flights.",
+   "source": "lhr_connect"
   },
   "latest": null,
   "last_season": null,

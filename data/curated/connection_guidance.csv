@@ -1,0 +1,7 @@
+iata,same_terminal_min,different_terminal_min,text,source_id
+LGW,60,90,"Gatwick advises at least 60 minutes in the same terminal and 90 minutes between terminals, if you already hold your next boarding pass.",lgw_connect
+AMS,50,50,"KLM gives a minimum of 40 minutes for Schengen flights and 50 minutes for others. The planner uses 50.",klm_transfer
+LHR,,,"Every connecting passenger goes through security. Airlines set the minimum time, and it does not cover flights booked separately.",lhr_connect
+ORD,,,"Arriving from abroad, you clear immigration, collect your bags and pass security again. O'Hare says this rarely takes more than two hours.",ord_intl
+SEA,,,"Arriving from abroad, you collect your bags, clear customs, recheck them and pass security again.",sea_connect
+CDG,,,"Air France offers a Short Connection Pass that moves you through security faster.",airfrance_connect

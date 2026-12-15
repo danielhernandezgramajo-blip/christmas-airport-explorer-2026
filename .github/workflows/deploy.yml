@@ -20,6 +20,8 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Validate the data
         run: python -m pytest -q tests
+      - name: Check the planner logic
+        run: node tests/planner_check.mjs
       - name: Check the site in Chrome, served from a subpath
         run: |
           npm install --no-save --ignore-scripts playwright-core@1 axe-core@4
@@ -48,7 +50,7 @@ jobs:
       - name: Set absolute URLs for link previews
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
-        run: sed -i "s|__SITE_URL__|$SITE_URL|g" site/index.html
+        run: sed -i "s|__SITE_URL__|$SITE_URL|g" site/index.html site/analytics.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

@@ -109,8 +109,39 @@ def test_published_files_contain_no_secrets():
 
 def test_site_paths_are_relative():
     """GitHub Pages serves project sites from a subpath, so root-relative URLs would break."""
-    html = (ROOT / "site/index.html").read_text(encoding="utf-8")
-    for url in re.findall(r'(?<![\w-])(?:src|href)="([^"]+)"', html):
-        assert not url.startswith("/"), url
-        if not url.startswith(("http", "#")):
-            assert (ROOT / "site" / url).exists(), url
+    for page in ("index.html", "analytics.html"):
+        html = (ROOT / "site" / page).read_text(encoding="utf-8")
+        for url in re.findall(r'(?<![\w-])(?:src|href)="([^"]+)"', html):
+            assert not url.startswith("/"), url
+            if not url.startswith(("http", "#")):
+                assert (ROOT / "site" / url.split("#")[0]).exists(), url
+
+
+PLANNER = json.loads((ROOT / "site/data/planner.json").read_text(encoding="utf-8"))
+
+
+def test_planner_bands_are_ordered_and_shares_fall():
+    cells = [c for hours in PLANNER["immigration"].values() for c in hours.values()]
+    cells += [c for a in PLANNER["uk"].values() for d in a.values() for c in d.values()]
+    for c in cells:
+        assert c["p50"][0] <= c["p75"][0] <= c["p90"][0]
+        assert 100 >= c["over15"] >= c["over30"] >= c["over60"] >= 0
+
+
+def test_planner_medians_agree_with_shares():
+    for hours in PLANNER["immigration"].values():
+        for c in hours.values():
+            assert (c["p50"][0] > 15) == (c["over15"] > 50) or abs(c["over15"] - 50) < 0.1
+            assert (c["p90"][0] > 60) == (c["over60"] > 10) or abs(c["over60"] - 10) < 0.1
+
+
+def test_planner_hours_add_up_to_no_more_than_the_total():
+    for hours in PLANNER["immigration"].values():
+        total = hours["all"]["n"]
+        assert 0.97 * total <= sum(c["n"] for h, c in hours.items() if h != "all") <= total
+
+
+def test_planner_sources_exist_and_us_airports_are_covered():
+    cells = [c for group in ("arrive", "deadlines") for a in PLANNER[group].values() for c in a.values()] + list(PLANNER["connect"].values())
+    assert all(c["source"] in INSIGHTS["sources"] for c in cells)
+    assert set(PLANNER["immigration"]) == {a["iata"] for a in AIRPORTS if a["country"] == "United States"}

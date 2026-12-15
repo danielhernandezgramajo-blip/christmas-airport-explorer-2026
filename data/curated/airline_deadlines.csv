@@ -1,0 +1,7 @@
+scope,kind,bag_min,gate_min,airline,source_id
+US,domestic,45,15,Delta,delta_us
+JFK,domestic,60,15,Delta,delta_us
+US,long,,30,American,aa_gate
+DUB,short,60,,Ryanair,dub_daa
+GUA,long,60,,JetBlue,jetblue_gua
+OTHER,long,60,45,Delta,delta_int

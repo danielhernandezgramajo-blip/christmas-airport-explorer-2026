@@ -39,15 +39,26 @@ SOURCES = {
     "tsa_2025.html": "https://www.tsa.gov/travel/passenger-volumes/2025",
     "tsa_current.html": "https://www.tsa.gov/travel/passenger-volumes",
     "bts_t100.json": bts_url(),
+    "caa_punctuality_202512.csv": "https://www.caa.co.uk/Documents/Download/24022/3d82eddc-84f7-4692-bc12-a9ab96562d04/1710",
+    "caa_punctuality_202601.csv": "https://www.caa.co.uk/Documents/Download/26825/de96ee2c-f138-4043-b7d5-08a1edf7a5c8/1719",
 }
+CBP_AIRPORTS = "ATL MIA JFK DFW ORD LAX SFO SEA IAH MCO CLT DEN LAS PHX".split()
+
+
+def requests() -> list[tuple[str, urllib.request.Request]]:
+    result = [(name, urllib.request.Request(url, headers=HEADERS)) for name, url in SOURCES.items()]
+    for code in CBP_AIRPORTS:  # the same export the CBP Airport Wait Times page offers as a download
+        body = json.dumps({"Id": code, "FromDate": "2025-12-15", "ToDate": "2026-01-05"}).encode()
+        headers = {**HEADERS, "Content-Type": "application/json"}
+        result.append((f"cbp_{code}.csv", urllib.request.Request("https://awt.cbp.gov/api/waitTime/csv", data=body, headers=headers)))
+    return result
 
 
 def main() -> int:
     RAW.mkdir(parents=True, exist_ok=True)
     failed = []
-    for name, url in SOURCES.items():
+    for name, request in requests():
         try:
-            request = urllib.request.Request(url, headers=HEADERS)
             with urllib.request.urlopen(request, timeout=120) as response:
                 body = response.read()
             if name.endswith(".json"):

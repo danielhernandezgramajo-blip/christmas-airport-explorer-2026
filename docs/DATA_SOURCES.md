@@ -29,7 +29,7 @@ OAG publishes monthly rankings by scheduled seats, including December 2026. Its 
 | [EUROCONTROL: Airport traffic dataset (Aviation Intelligence Portal)](https://ansperformance.eu/csv/) | Daily flights, December 2025 to October 2026 | Non-commercial reuse with EUROCONTROL credited; information not to be modified |
 | [EUROCONTROL: All pre-departure delay dataset (Aviation Intelligence Portal)](https://ansperformance.eu/csv/) | Average pre-departure delay, December 2025 | Non-commercial reuse with EUROCONTROL credited; information not to be modified |
 | [US Bureau of Transportation Statistics: T-100 segment summary by origin airport](https://data.bts.gov/d/r495-tyji) | Departing seats and passengers at US airports | US Government work (public domain) |
-| [US Department of Transportation: Air Travel Consumer Report, February 2026 (Table 4)](https://www.transportation.gov/sites/dot.gov/files/2026-03/February%202026%20ATCR.pdf) | On-time departures, December 2025 | US Government work (public domain) |
+| [US Department of Transportation: Air Travel Consumer Report, February 2026 (Tables 3 and 4)](https://www.transportation.gov/sites/dot.gov/files/2026-03/February%202026%20ATCR.pdf) | On-time departures and arrivals, December 2025 | US Government work (public domain) |
 | [US Transportation Security Administration: TSA checkpoint travel numbers](https://www.tsa.gov/travel/passenger-volumes) | Daily US passengers screened | US Government work (public domain) |
 | [US Transportation Security Administration: How early should I arrive to the airport?](https://www.tsa.gov/travel/frequently-asked-questions/how-early-should-i-arrive-airport-prior-my-flights-departure) | General advice for US departures | US Government work (public domain) |
 | [Hopper: 2026 December Holiday Travel Outlook](https://media.hopper.com/research/2026-december-holiday-travel-outlook) | US festive seat outlook and busiest days | Research data may be reused with Hopper cited |
@@ -52,13 +52,28 @@ OAG publishes monthly rankings by scheduled seats, including December 2026. Its 
 | [Informe Aéreo: Tocumen movilizó 19.9 millones de pasajeros entre enero y octubre](https://informeaereo.com/panama/tocumen-movilizo-19-9-millones-de-pasajeros-entre-enero-y-octubre/) | Tocumen October 2026 | Facts cited with link |
 | [Aena: Madrid-Barajas registra más de 6.4 millones de pasajeros en octubre](https://www.aena.es/es/prensa/el-aeropuerto-adolfo-suarez-madrid-barajas-registra-mas-de-64-millones---de-pasajeros-en-octubre-un-64-mas.html) | Madrid October 2026 | Facts cited with link |
 | [TTG Asia: Changi Airport sets new passenger record](https://www.ttgasia.com/2026/01/23/changi-airport-sets-new-passenger-record-as-travel-demand-rises/) | Changi December 2025 peak | Facts cited with link |
-| [London Now: Heathrow Christmas 2026 travel dates expected to be busy](https://www.london-now.co.uk/news/26724902.heathrow-christmas-2026-travel-dates-expected-busy/) | Heathrow arrival advice | Facts cited with link |
 | [Hartsfield–Jackson Atlanta International Airport: TSA security wait times](https://www.atl.com/times/) | Atlanta advice | Facts cited with link |
 | [Denver International Airport: Airport security](https://www.flydenver.com/security/) | Denver advice | Facts cited with link |
 | [Port of Seattle: Checkpoint wait times](https://www.portseattle.org/page/live-estimated-checkpoint-wait-times) | Seattle advice | Facts cited with link |
 | [San Francisco International Airport: Check-in and security](https://www.flysfo.com/passengers/flight-info/check-in-security) | San Francisco advice | Facts cited with link |
 | [Orlando International Airport: Security](https://www.flymco.com/security/) | Orlando advice | Facts cited with link |
 | [OAG: Busiest Airports in the World](https://www.oag.com/busiest-airports-world) | Linked only: no OAG figures are reproduced | Redistribution prohibited without written permission |
+| [US Customs and Border Protection: Airport wait times](https://awt.cbp.gov/) | Immigration waiting times at 14 US airports, 15 December 2025 to 5 January 2026 | US Government work (public domain) |
+| [UK Civil Aviation Authority: UK flight punctuality statistics](https://www.caa.co.uk/data-and-analysis/uk-aviation-market/flight-punctuality/uk-flight-punctuality-statistics/) | Arrival and departure delays at four UK airports, December 2025 and January 2026 | Reference to CAA required; data may not be sold |
+| [Heathrow Airport: Connecting flights](https://www.heathrow.com/connecting-flights) | Heathrow connection steps and arrival advice | Facts cited with link |
+| [London Gatwick: Flight connections](https://www.gatwickairport.com/passengers/flight-connections.html) | Gatwick connection times | Facts cited with link |
+| [KLM: Transfers](https://www.klm.co.uk/information/airport/transfers) | Schiphol transfer time | Facts cited with link |
+| [Chicago O'Hare International Airport: International traveller guide](https://www.flychicago.com/ohare/myflight/international) | US arrival and baggage recheck steps | Facts cited with link |
+| [Port of Seattle: International connections](https://www.portseattle.org/page/international-connections) | US arrival and baggage recheck steps | Facts cited with link |
+| [US Customs and Border Protection: International Remote Baggage Screening](https://www.cbp.gov/newsroom/national-media-release/cbp-launches-innovative-international-remote-baggage-screening) | Exception to collecting bags in the US | US Government work (public domain) |
+| [American Airlines: Flying with American](https://www.aa.com/web/i18n/customer-service/support/flying-with-american.html) | Gate deadlines | Facts cited with link |
+| [Delta Air Lines: Check-in times at US airports](https://www.delta.com/us/en/check-in-security/check-in-time-requirements/domestic-check-in) | US domestic arrival advice and bag deadlines | Facts cited with link |
+| [Delta Air Lines: Check-in times at international airports](https://www.delta.com/us/en/check-in-security/check-in-time-requirements/international-check-in) | International arrival advice and check-in deadline | Facts cited with link |
+| [Air France: When to arrive at the airport](https://wwws.airfrance.co.uk/information/aeroport/quand-arriver) | Arrival advice for flights from Europe | Facts cited with link |
+| [Air France: My connection in Paris](https://wwws.airfrance.co.uk/information/aeroport/conseils-correspondances-paris-cdg-ory) | Paris connection advice | Facts cited with link |
+| [Amsterdam Airport Schiphol: Christmas time at Schiphol](https://news.schiphol.com/christmas-time-at-schiphol-prepared-for-the-holidays-together/) | Schiphol arrival advice | Facts cited with link |
+| [Dallas Fort Worth International Airport: DFW prepares for busy winter holiday travel](https://www.dfwairport.com/dfwnewsroom/dfw-airport-prepares-for-busy-winter-holiday-travel/) | DFW arrival advice | Facts cited with link |
+| [JetBlue: Guatemala City airport information](https://www.jetblue.com/at-the-airport/airport-information/guatemala-city-guatemala) | La Aurora arrival advice and check-in deadline | Facts cited with link |
 
 ## Bundled software and fonts
 

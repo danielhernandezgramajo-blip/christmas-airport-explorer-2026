@@ -77,7 +77,7 @@
    2468760,
    2043097,
    2258258,
-   null,
+   2280950,
    null,
    null,
    null,
@@ -177,14 +177,14 @@
    2508517,
    1941589
   ],
-  "latest_date": "2026-12-13",
-  "month_to_date_2026": 28771055,
-  "matched_days_2025": 30428136,
+  "latest_date": "2026-12-14",
+  "month_to_date_2026": 31052005,
+  "matched_days_2025": 32931893,
   "matched_range_2025": [
    "2025-12-02",
-   "2025-12-14"
+   "2025-12-15"
   ],
-  "month_to_date_change_pct": -5.4,
+  "month_to_date_change_pct": -5.7,
   "last_season_peak": "2025-12-28",
   "last_season_peak_value": 2924593,
   "last_season_low": "2025-12-16",
@@ -326,11 +326,11 @@
   },
   "dot_atcr": {
    "publisher": "US Department of Transportation",
-   "title": "Air Travel Consumer Report, February 2026 (Table 4)",
+   "title": "Air Travel Consumer Report, February 2026 (Tables 3 and 4)",
    "url": "https://www.transportation.gov/sites/dot.gov/files/2026-03/February%202026%20ATCR.pdf",
    "kind": "official statistics",
    "licence": "US Government work (public domain)",
-   "used_for": "On-time departures, December 2025",
+   "used_for": "On-time departures and arrivals, December 2025",
    "accessed": "2026-12-15"
   },
   "tsa_volumes": {
@@ -531,15 +531,6 @@
    "used_for": "Changi December 2025 peak",
    "accessed": "2026-12-15"
   },
-  "lhr_lnow": {
-   "publisher": "London Now",
-   "title": "Heathrow Christmas 2026 travel dates expected to be busy",
-   "url": "https://www.london-now.co.uk/news/26724902.heathrow-christmas-2026-travel-dates-expected-busy/",
-   "kind": "press report of operator advice",
-   "licence": "Facts cited with link",
-   "used_for": "Heathrow arrival advice",
-   "accessed": "2026-12-15"
-  },
   "adv_atl": {
    "publisher": "Hartsfield–Jackson Atlanta International Airport",
    "title": "TSA security wait times",
@@ -592,6 +583,150 @@
    "kind": "link only",
    "licence": "Redistribution prohibited without written permission",
    "used_for": "Linked only: no OAG figures are reproduced",
+   "accessed": "2026-12-15"
+  },
+  "cbp_awt": {
+   "publisher": "US Customs and Border Protection",
+   "title": "Airport wait times",
+   "url": "https://awt.cbp.gov/",
+   "kind": "official statistics",
+   "licence": "US Government work (public domain)",
+   "used_for": "Immigration waiting times at 14 US airports, 15 December 2025 to 5 January 2026",
+   "accessed": "2026-12-15"
+  },
+  "caa_punctuality": {
+   "publisher": "UK Civil Aviation Authority",
+   "title": "UK flight punctuality statistics",
+   "url": "https://www.caa.co.uk/data-and-analysis/uk-aviation-market/flight-punctuality/uk-flight-punctuality-statistics/",
+   "kind": "official statistics",
+   "licence": "Reference to CAA required; data may not be sold",
+   "used_for": "Arrival and departure delays at four UK airports, December 2025 and January 2026",
+   "accessed": "2026-12-15"
+  },
+  "lhr_connect": {
+   "publisher": "Heathrow Airport",
+   "title": "Connecting flights",
+   "url": "https://www.heathrow.com/connecting-flights",
+   "kind": "operator advice",
+   "licence": "Facts cited with link",
+   "used_for": "Heathrow connection steps and arrival advice",
+   "accessed": "2026-12-15"
+  },
+  "lgw_connect": {
+   "publisher": "London Gatwick",
+   "title": "Flight connections",
+   "url": "https://www.gatwickairport.com/passengers/flight-connections.html",
+   "kind": "operator advice",
+   "licence": "Facts cited with link",
+   "used_for": "Gatwick connection times",
+   "accessed": "2026-12-15"
+  },
+  "klm_transfer": {
+   "publisher": "KLM",
+   "title": "Transfers",
+   "url": "https://www.klm.co.uk/information/airport/transfers",
+   "kind": "airline advice",
+   "licence": "Facts cited with link",
+   "used_for": "Schiphol transfer time",
+   "accessed": "2026-12-15"
+  },
+  "ord_intl": {
+   "publisher": "Chicago O'Hare International Airport",
+   "title": "International traveller guide",
+   "url": "https://www.flychicago.com/ohare/myflight/international",
+   "kind": "operator advice",
+   "licence": "Facts cited with link",
+   "used_for": "US arrival and baggage recheck steps",
+   "accessed": "2026-12-15"
+  },
+  "sea_connect": {
+   "publisher": "Port of Seattle",
+   "title": "International connections",
+   "url": "https://www.portseattle.org/page/international-connections",
+   "kind": "operator advice",
+   "licence": "Facts cited with link",
+   "used_for": "US arrival and baggage recheck steps",
+   "accessed": "2026-12-15"
+  },
+  "cbp_irbs": {
+   "publisher": "US Customs and Border Protection",
+   "title": "International Remote Baggage Screening",
+   "url": "https://www.cbp.gov/newsroom/national-media-release/cbp-launches-innovative-international-remote-baggage-screening",
+   "kind": "official advice",
+   "licence": "US Government work (public domain)",
+   "used_for": "Exception to collecting bags in the US",
+   "accessed": "2026-12-15"
+  },
+  "aa_gate": {
+   "publisher": "American Airlines",
+   "title": "Flying with American",
+   "url": "https://www.aa.com/web/i18n/customer-service/support/flying-with-american.html",
+   "kind": "airline advice",
+   "licence": "Facts cited with link",
+   "used_for": "Gate deadlines",
+   "accessed": "2026-12-15"
+  },
+  "delta_us": {
+   "publisher": "Delta Air Lines",
+   "title": "Check-in times at US airports",
+   "url": "https://www.delta.com/us/en/check-in-security/check-in-time-requirements/domestic-check-in",
+   "kind": "airline advice",
+   "licence": "Facts cited with link",
+   "used_for": "US domestic arrival advice and bag deadlines",
+   "accessed": "2026-12-15"
+  },
+  "delta_int": {
+   "publisher": "Delta Air Lines",
+   "title": "Check-in times at international airports",
+   "url": "https://www.delta.com/us/en/check-in-security/check-in-time-requirements/international-check-in",
+   "kind": "airline advice",
+   "licence": "Facts cited with link",
+   "used_for": "International arrival advice and check-in deadline",
+   "accessed": "2026-12-15"
+  },
+  "airfrance_arrive": {
+   "publisher": "Air France",
+   "title": "When to arrive at the airport",
+   "url": "https://wwws.airfrance.co.uk/information/aeroport/quand-arriver",
+   "kind": "airline advice",
+   "licence": "Facts cited with link",
+   "used_for": "Arrival advice for flights from Europe",
+   "accessed": "2026-12-15"
+  },
+  "airfrance_connect": {
+   "publisher": "Air France",
+   "title": "My connection in Paris",
+   "url": "https://wwws.airfrance.co.uk/information/aeroport/conseils-correspondances-paris-cdg-ory",
+   "kind": "airline advice",
+   "licence": "Facts cited with link",
+   "used_for": "Paris connection advice",
+   "accessed": "2026-12-15"
+  },
+  "ams_news": {
+   "publisher": "Amsterdam Airport Schiphol",
+   "title": "Christmas time at Schiphol",
+   "url": "https://news.schiphol.com/christmas-time-at-schiphol-prepared-for-the-holidays-together/",
+   "kind": "operator release",
+   "licence": "Facts cited with link",
+   "used_for": "Schiphol arrival advice",
+   "accessed": "2026-12-15"
+  },
+  "dfw_holiday": {
+   "publisher": "Dallas Fort Worth International Airport",
+   "title": "DFW prepares for busy winter holiday travel",
+   "url": "https://www.dfwairport.com/dfwnewsroom/dfw-airport-prepares-for-busy-winter-holiday-travel/",
+   "kind": "operator release",
+   "licence": "Facts cited with link",
+   "used_for": "DFW arrival advice",
+   "accessed": "2026-12-15"
+  },
+  "jetblue_gua": {
+   "publisher": "JetBlue",
+   "title": "Guatemala City airport information",
+   "url": "https://www.jetblue.com/at-the-airport/airport-information/guatemala-city-guatemala",
+   "kind": "airline advice",
+   "licence": "Facts cited with link",
+   "used_for": "La Aurora arrival advice and check-in deadline",
    "accessed": "2026-12-15"
   }
  }

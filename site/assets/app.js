@@ -1,425 +1,279 @@
-// Christmas Airport Traffic Explorer 2026. Plain JavaScript, no build step.
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const plain = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const int = (n) => n.toLocaleString('en-GB');
-const millions = (n) => `${(n / 1e6).toFixed(n >= 1e7 ? 1 : 2)}m`;
-const signed = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}%`;
-const asDate = (iso) => new Date(`${iso}T12:00:00Z`);
-const fmt = (iso, options) => asDate(iso).toLocaleDateString('en-GB', { timeZone: 'UTC', ...options });
-const dayMonth = (iso) => fmt(iso, { day: 'numeric', month: 'short' });
-const longDay = (iso) => fmt(iso, { weekday: 'short', day: 'numeric', month: 'short' });
-const monthYear = (ym) => fmt(`${ym}-01`, { month: 'long', year: 'numeric' });
-const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-const SERIES = ['#338ced', '#e76624', '#00a888'];
-const NA = '<p class="na">Unavailable: no reliable, reusable figure was found.</p>';
+// Christmas Travel Planner 2026: home page. Connects the two planners, the map and the journey cards.
+import { $, esc, int, fmt, longDay, link, loadData, airports, insights, planner, byCode } from './common.js';
+import { LEVELS, assessConnection, band, clock, duration, fromHash, planDeparture, toHash, validate } from './planner.js';
+import { searchAirports, select, setupExplorer } from './explore.js';
+import { drawCard } from './card.js';
 
-let airports, insights, byCode, map, cluster, selected = null;
-const pins = new Map();
+const ICONS = {
+  comfortable: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', reasonable: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', tight: '<path d="M12 6v7M12 17.5v.01"/>',
+  high: '<path d="M12 6v7M12 17.5v.01"/>', impossible: '<path d="M7 7l10 10M17 7L7 17"/>', open: '<path d="M9 9.5a3 3 0 115 2.2c-1.2.9-2 1.4-2 2.8M12 18v.01"/>',
+  leave: '<path d="M3 17h18M4 12l3 1 11-3.5a1.8 1.8 0 00-1-3.4L12 7.5 6.5 4 5 4.5l3.2 4.2L5.5 9.5 4 8.5z"/>',
+  immigration: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/>',
+  bags: '<rect x="5" y="8" width="14" height="12" rx="2"/><path d="M9 8V5a1 1 0 011-1h4a1 1 0 011 1v3M9 12v4M15 12v4"/>',
+  checkin: '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M14 6v12M8 10h3M8 14h3"/>',
+  security: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  walk: '<circle cx="13" cy="4.5" r="1.5"/><path d="M9 21l3-6-2-3 1-5 4 3 3 1M12 15l3 6M10 8l-3 3"/>',
+  gate: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', home: '<path d="M4 11l8-7 8 7M6 10v10h12V10"/>', plane: '<path d="M12 2c1 0 1.5 1.5 1.5 3v4L21 14v2l-7.5-2.5V18l2.5 2v1.5L12 20.5 8 21.5V20l2.5-2v-4.5L3 16v-2l7.5-5V5C10.5 3.5 11 2 12 2z"/>',
+};
+const icon = (name) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+const badge = (kind) => ({
+  observed: '<span class="ev seen">Measured last Christmas</span>', advice: '<span class="ev rule">Official advice</span>', rule: '<span class="ev rule">Published rule</span>',
+  yours: '<span class="ev own">Your figure</span>', none: '<span class="ev none">No published time</span>',
+}[kind]);
+const source = (id) => (id ? link(insights.sources[id].url, insights.sources[id].publisher) : '');
+const short = (a) => `${a.city} (${a.iata})`;
+const label = (a) => `${a.name.includes(a.city) ? a.name : `${a.city}, ${a.name}`} (${a.iata})`;
+const shareBase = () => location.href.split('#')[0];
+let current = { connection: null, departure: null };
 
-const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
-function cite(id, extra = '') {
-  const s = insights.sources[id];
-  return `<p class="source">Source: ${link(s.url, s.publisher)}${extra}. Checked ${fmt(s.accessed, { day: 'numeric', month: 'long', year: 'numeric' })}.</p>`;
+/* ---------- Form helpers ---------- */
+const picked = (name) => document.querySelector(`input[name=${name}]:checked`)?.value;
+const pick = (name, value) => { const el = document.querySelector(`input[name=${name}][value="${value}"]`); if (el) el.checked = true; };
+/** Returns a covered airport's code, any other three-letter code, '' for blank, or null when the text is not recognised. */
+function readAirport(id) {
+  const text = $(id).value.trim();
+  if (!text) return '';
+  const code = /\(([A-Z]{3})\)$/.exec(text)?.[1] ?? (/^[a-z]{3}$/i.test(text) ? text.toUpperCase() : null);
+  if (code) return code;
+  return searchAirports(text)[0]?.iata ?? null;
 }
-const tag = (text) => `<span class="tag">${text}</span>`;
+const writeAirport = (id, code) => { $(id).value = !byCode[code] ? code ?? '' : /-(from|to)$/.test(id) ? short(byCode[code]) : label(byCode[code]); };
+function showError(view, message) {
+  const box = $(`${view}-error`);
+  box.textContent = message ?? '';
+  box.hidden = !message;
+}
+const number = (id) => ($(id).value.trim() === '' ? null : Math.max(0, Math.min(999, Math.round(+$(id).value))));
 
-/* ---------- Map ---------- */
-function pinIcon(a) {
-  const size = Math.max(7, 38 * Math.sqrt(a.passengers_2025 / airports[0].passengers_2025)); // area is proportional to passengers
-  const box = Math.max(26, size + 6);
-  return L.divIcon({
-    className: `pin${a.forecast ? ' fc' : ''}${a.iata === selected ? ' on' : ''}`,
-    html: `<i style="width:${size}px;height:${size}px"></i>`, iconSize: [box, box],
-  });
+/* ---------- Connection ---------- */
+function readConnection() {
+  const mode = picked('mode'), h = $('c-hours').value, m = $('c-mins').value;
+  return {
+    from: readAirport('c-from'), via: readAirport('c-via'), to: readAirport('c-to'), date: $('c-date').value, arr: $('c-arr').value, mode, dep: $('c-dep').value,
+    layover: h === '' && m === '' ? null : +h * 60 + +m, type: $('c-type').value, ticket: picked('ticket'), bags: picked('bags'), passport: picked('passport'),
+    recheck: $('c-recheck').value, terminals: $('c-terminals').value, precleared: $('c-precleared').checked, gate: number('c-gate'), own: number('c-own'),
+  };
+}
+function writeConnection(input) {
+  for (const key of ['from', 'via', 'to']) writeAirport(`c-${key}`, input[key]);
+  if (input.date) $('c-date').value = input.date;
+  $('c-arr').value = input.arr ?? '';
+  $('c-dep').value = input.dep ?? '';
+  pick('mode', input.mode ?? 'time');
+  $('c-hours').value = input.layover ? Math.floor(input.layover / 60) : '';
+  $('c-mins').value = input.layover ? input.layover % 60 : '';
+  $('c-type').value = input.type ?? 'DD';
+  for (const [name, fallback] of [['ticket', 'single'], ['bags', 'none'], ['passport', 'other']]) pick(name, input[name] ?? fallback);
+  $('c-recheck').value = input.recheck ?? 'unknown';
+  $('c-terminals').value = input.terminals ?? 'unknown';
+  $('c-precleared').checked = !!input.precleared;
+  $('c-gate').value = input.gate ?? '';
+  $('c-own').value = input.own ?? '';
+  syncForm();
+}
+let typeTouched = false;
+function syncForm() {
+  const a = byCode[readAirport('c-via')], duration = picked('mode') === 'duration';
+  $('dep-field').hidden = duration;
+  $('layover-field').hidden = !duration;
+  const usArrival = a?.country === 'United States' && $('c-type').value[0] === 'I';
+  $('passport-field').hidden = !usArrival;
+  $('precleared-field').hidden = !usArrival;
+}
+// When all the airports are known, their countries say whether each flight is domestic.
+function inferType() {
+  if (typeTouched) return;
+  const [from, via, to] = ['c-from', 'c-via', 'c-to'].map((id) => byCode[readAirport(id)]?.country);
+  if (!via || !(from || to)) return;
+  const now = $('c-type').value;
+  $('c-type').value = (from ? (from === via ? 'D' : 'I') : now[0]) + (to ? (to === via ? 'D' : 'I') : now[1]);
 }
 
-// Rings that cross the antimeridian would draw streaks across the map, so move their western part past 180°.
-function unwrap(ring) {
-  const crosses = ring.some((p, i) => i && Math.abs(p[0] - ring[i - 1][0]) > 180);
-  return crosses ? ring.map(([x, y]) => [x < 0 ? x + 360 : x, y]) : ring;
+function bars(r) {
+  const scale = Math.max(r.minutes, 1), width = (n) => `style="width:${(100 * Math.max(0, n)) / scale}%"`;
+  const rows = r.scenarios.map((s) => {
+    const delay = Math.min(s.delay, r.minutes), queue = Math.min(s.immigration, r.minutes - delay), left = Math.max(0, s.left), gate = r.minutes - delay - queue - left;
+    return `<li><div class="s-head"><span>${s.name}${r.queue ? `, ${s.queueName} queue` : ''}</span><strong class="${s.left <= 0 ? 'short' : ''}">${s.left > 0 ? `${duration(s.left)} left` : `${s.left === 0 ? 'No time left' : `Short by ${duration(s.left)}`}`}</strong></div>
+      <div class="runway" aria-hidden="true"><i class="b-delay" ${width(delay)}></i><i class="b-queue" ${width(queue)}></i><i class="b-left" ${width(left)}></i><i class="b-gate" ${width(gate)}></i></div></li>`;
+  }).join('');
+  return `<ul class="scenarios">${rows}</ul><p class="key"><span><i class="k b-delay"></i>Delay</span>${r.queue ? '<span><i class="k b-queue"></i>Immigration</span>' : ''}<span><i class="k b-left"></i>Time left</span><span><i class="k b-gate"></i>Gate closed</span></p>`;
 }
-function unwrapFeature({ geometry: g }) {
-  if (g.type === 'Polygon') g.coordinates = g.coordinates.map(unwrap);
-  else if (g.type === 'MultiPolygon') g.coordinates = g.coordinates.map((polygon) => polygon.map(unwrap));
+function stageList(r) {
+  return `<ol class="stages"><li class="end">${icon('plane')}<div><div class="st"><b>Land</b><time>${clock(r.arrive)}</time></div></div></li>${r.stages.map((s) => `<li class="${s.evidence}">${icon(s.id)}<div><div class="st"><b>${s.name}</b>${s.time ? `<time>${s.time}</time>` : ''}</div>${s.detail ? `<p>${esc(s.detail)}</p>` : ''}${s.covered ? '<span class="ev own">In your allowance</span>' : s.evidence === 'none' && s.time ? '' : badge(s.evidence)}${s.source ? ` <span class="src">${source(s.source)}</span>` : ''}</div></li>`).join('')}<li class="end">${icon('plane')}<div><div class="st"><b>Departure</b><time>${clock(r.depart)}${r.overnight ? '<small>next day</small>' : ''}</time></div></div></li></ol>`;
+}
+function coverage(r, a) {
+  const d = r.arrivals, items = [];
+  if (d?.kind === 'bands') items.push([true, `Arrival delays at ${a.iata}`, `Most arrivals were ${band(d.p50)}. ${d.over15}% were over 15 min late, ${d.over30}% over 30 and ${d.over60}% over an hour. 1 in 10 were at least ${d.p90[0]} min late. ${int(d.n)} flights, December 2025 and January 2026.`, d.source]);
+  else if (d) items.push([true, `Arrival delays at ${a.iata}`, `${d.onTime}% of domestic flights arrived less than 15 minutes late in December 2025. Longer delays are not broken down.`, d.source]);
+  else items.push([false, `Arrival delays at ${a.iata}`, 'No open figures were found for this type of flight.']);
+  if (r.controlled) items.push(r.queue ? [true, 'Immigration waits', `${int(r.queue.n)} passengers${r.queueHour ? ` arriving between ${r.queueHour}:00 and ${r.queueHour}:59` : ', all hours'}, 15 December 2025 to 5 January 2026.`, 'cbp_awt'] : [false, 'Passport control waits', 'Not published for this airport.']);
+  if (!r.separate) items.push(r.minimum ? [true, 'Connection time guidance', r.local.text, r.local.source] : [false, 'Connection time guidance', r.local ? r.local.text : 'No published figure found. Your airline sets the minimum for your ticket.', r.local?.source]);
+  if (r.separate) items.push(r.advice ? [true, 'Advice on arriving early', `${duration(r.advice.minutes)} before departure${r.advice.specific ? '' : '. General advice, not specific to this airport'}.`, r.advice.source] : [false, 'Advice on arriving early', 'None found for this airport.']);
+  items.push([false, 'Security and walking times', 'No open, reusable figures exist, so none are estimated.']);
+  const have = items.filter(([ok]) => ok).length, level = have >= 3 ? 'Good' : have === 2 ? 'Partial' : 'Limited';
+  return { level, have, total: items.length, html: `<ul class="cover">${items.map(([ok, name, text, src]) => `<li class="${ok ? 'yes' : 'no'}"><b>${name}</b><span>${ok ? 'Available' : 'Not available'}</span><p>${esc(text)}${src ? ` ${source(src)}` : ''}</p></li>`).join('')}</ul>` };
+}
+const officialLinks = (a) => [a.website && link(a.website, `${a.iata} official website`), a.security_url && a.security_url !== a.website && link(a.security_url, a.security_kind === 'live' ? `${a.iata} live security waits` : `${a.iata} security page`)].filter(Boolean);
+const shareButtons = (view) => `<div class="acts share"><button type="button" class="btn" data-share="${view}">Share</button><button type="button" class="btn alt" data-copy="${view}">Copy link</button><button type="button" class="btn alt" data-image="${view}">Save image</button><span class="said" role="status" id="${view}-said"></span></div>`;
+
+function runConnection({ focus = true } = {}) {
+  const input = readConnection();
+  const unknown = ['from', 'to'].find((k) => input[k] === null);
+  const error = unknown ? `The ${unknown === 'from' ? 'origin' : 'destination'} was not recognised. Use a three-letter airport code or leave it blank.` : validate(input, byCode);
+  showError('connection', error);
+  if (error) { if (focus) $('connection-error').focus(); return; }
+  const a = byCode[input.via], r = assessConnection(input, a, planner), c = coverage(r, a);
+  const route = [input.from, input.via, input.to].filter(Boolean);
+  current.connection = { url: () => shareBase() + toHash('connection', input), file: `connection-${route.join('-')}`.toLowerCase(),
+    card: { kicker: 'My connection', codes: route, date: input.date, level: r.level, verdict: r.level === 'open' ? 'My layover' : LEVELS[r.level], big: duration(r.minutes), bigLabel: `layover at ${a.iata}`, rows: [['Gate closes', clock(r.gateTime)], ['Left if 30 min late', r.scenarios[1].left > 0 ? duration(r.scenarios[1].left) : 'None']], tip: r.tips[0] } };
+  $('connection-result').innerHTML = `<div class="verdict ${r.level}">
+      <p class="route">${route.map((x) => `<b>${x}</b>`).join('<i aria-label="to">→</i>')}<span>${longDay(input.date)}</span></p>
+      <h3 tabindex="-1" id="connection-verdict">${icon(r.level)}${LEVELS[r.level]}</h3>
+      <p>${r.reason}</p>
+      ${r.separate ? '' : `<div class="own" role="group" aria-label="Your allowance for walking and security"><span>How long do you want for walking${r.collect ? ', bags' : ''} and security?</span>${[20, 30, 45, 60].map((n) => `<button type="button" data-own="${n}" aria-pressed="${r.own === n}">${n} min</button>`).join('')}${r.own !== null ? '<button type="button" data-own="">Clear</button>' : ''}</div>`}
+      <dl class="facts"><div><dt>Layover</dt><dd>${duration(r.minutes)}</dd></div><div><dt>Until gate closes</dt><dd>${r.minutes > r.gate ? duration(r.minutes - r.gate) : 'None'}</dd></div><div><dt>Gate closes</dt><dd>${clock(r.gateTime)}</dd></div></dl>
+    </div>
+    <section><h4>If your first flight is late</h4><p class="sub">Time left for ${r.separate ? 'bags, check-in, security and walking' : `everything without a published time${r.collect ? ', including bags' : ''}`}. These are what-ifs, not predictions.</p>${bars(r)}</section>
+    <section><h4>Your steps at ${a.iata}</h4>${stageList(r)}</section>
+    <section><h4>What to do</h4><ul class="tips">${r.tips.map((t) => `<li>${t}</li>`).join('')}</ul><p class="links">${officialLinks(a).join('')}</p></section>
+    <details class="evidence"><summary>Data coverage: ${c.level} <span>${c.have} of ${c.total} available</span></summary>${c.html}<p class="note">The rating compares your layover with published guidance and recorded waits. It is not a probability of missing your flight. ${link('analytics.html#methodology', 'How it works')}</p></details>
+    ${shareButtons('connection')}`;
+  finish('connection', input, focus);
+}
+function finish(view, input, focus) {
+  $(`${view}-result`).classList.remove('empty');
+  history.replaceState(null, '', toHash(view, input));
+  if (!focus) return;
+  $(`${view}-verdict`).focus({ preventScroll: true });
+  $(innerWidth <= 1000 ? `${view}-result` : view).scrollIntoView({ block: 'start' });
 }
 
-async function buildMap() {
-  map = L.map('map', { minZoom: 1, maxZoom: 9, zoomSnap: 0.5, worldCopyJump: false, maxBounds: [[-75, -200], [86, 200]], maxBoundsViscosity: 0.8 });
-  map.attributionControl.setPrefix(false).addAttribution('Map: Natural Earth. Coordinates: OurAirports');
-  watchZoom();
-  fitWorld();
-  cluster = L.markerClusterGroup({
-    maxClusterRadius: 34, showCoverageOnHover: false, spiderfyOnMaxZoom: true,
-    iconCreateFunction: (c) => L.divIcon({ className: 'group', html: `<span>${c.getChildCount()}</span>`, iconSize: [34, 34] }),
-  }).addTo(map);
-  // Leaflet gives markers a button role but no accessible name.
-  map.on('layeradd', ({ layer }) => {
-    const name = layer.getChildCount ? `${layer.getChildCount()} airports, zoom in` : layer.options?.alt;
-    if (name) layer.getElement?.()?.setAttribute('aria-label', name);
-  });
-  for (const a of airports) {
-    const pin = L.marker([a.lat, a.lon], { icon: pinIcon(a), alt: `${a.name} (${a.iata})`, title: '', keyboard: true });
-    pin.bindTooltip(`<b>${a.iata}</b> ${esc(a.name)}<br>${millions(a.passengers_2025)} passengers in 2025`, { direction: 'top', offset: [0, -10] });
-    pin.on('click', () => select(a.iata, { focus: innerWidth <= 1000 }));
-    pin.on('keypress', (e) => { if (e.originalEvent.key === 'Enter') select(a.iata, { focus: true }); });
-    pins.set(a.iata, pin);
-  }
+/* ---------- Departure ---------- */
+const readDeparture = () => ({ at: readAirport('d-at'), date: $('d-date').value, time: $('d-time').value, type: $('d-type').value, bags: picked('dbags'), extra: +$('d-extra').value });
+function writeDeparture(input) {
+  writeAirport('d-at', input.at);
+  syncTypes();
+  if (input.date) $('d-date').value = input.date;
+  $('d-time').value = input.time ?? '';
+  if ([...$('d-type').options].some((o) => o.value === input.type)) $('d-type').value = input.type;
+  pick('dbags', input.bags ?? 'none');
+  $('d-extra').value = String(input.extra ?? 0);
+}
+function syncTypes() {
+  const a = byCode[readAirport('d-at')], before = $('d-type').value;
+  const options = a?.region === 'Europe' ? [['domestic', 'Domestic'], ['short', 'International, within Europe'], ['long', 'International, long-haul']] : [['domestic', 'Domestic'], ['long', 'International']];
+  $('d-type').innerHTML = options.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  $('d-type').value = options.some(([v]) => v === before) ? before : 'long';
+}
+function departureDelays(a, type) {
+  const uk = planner.uk[a.iata]?.departures[type === 'domestic' ? 'domestic' : 'international'];
+  if (uk && uk.n >= 100) return [`${uk.over15}%`, `of similar flights left over 15 min late. ${uk.over60}% left over an hour late. December 2025 and January 2026.`, 'caa_punctuality'];
+  if (a.on_time_departures_dec_2025 !== null) return [`${Math.round(10 * (100 - a.on_time_departures_dec_2025)) / 10}%`, 'of domestic departures left 15 min late or more, or were cancelled, in December 2025.', 'dot_atcr'];
+  if (a.eurocontrol?.dec_2025_delay_minutes != null) return [`${a.eurocontrol.dec_2025_delay_minutes} min`, 'average pre-departure delay per flight in December 2025.', 'eurocontrol_delay'];
+  return null;
+}
+function runDeparture({ focus = true } = {}) {
+  const input = readDeparture(), a = byCode[input.at], r = planDeparture(input, a, planner);
+  showError('departure', r.error);
+  if (r.error) { if (focus) $('departure-error').focus(); return; }
+  const s = r.advice && insights.sources[r.advice.source], airline = s?.kind.includes('airline');
+  const from = !r.advice ? '' : r.advice.specific ? `${airline ? 'Airline advice' : /press|news/i.test(s.kind) ? 'Airport advice, as reported,' : 'Airport advice'} for ${a.iata}` : `No ${a.iata} figure found, so this is general ${a.country === 'United States' ? 'US' : 'airline'} advice`;
+  const delays = departureDelays(a, input.type), peaks = a.forecast?.peak_dates ?? [];
+  const steps = [
+    r.arrive !== null && ['home', 'Arrive at the airport', clock(r.arrive), `${duration(r.advice.minutes)} before departure${r.extra ? `, plus your extra ${r.extra} min` : ''}.`, r.dayBefore],
+    input.bags === 'checked' && ['bags', 'Bag drop closes', r.bagBy === null ? 'Check airline' : clock(r.bagBy), r.bagBy === null ? 'No verified deadline found for this airport.' : `${r.rule.airline} example: ${r.rule.bag} min before. Yours may differ. ${source(r.rule.source)}`, r.bagBy < 0],
+    ['gate', r.gateBy === null ? 'Gate closes' : 'Be at the gate', r.gateBy === null ? 'Check airline' : clock(r.gateBy), r.gateBy === null ? 'Your boarding pass shows the time.' : `${r.rule.airline} example: ${r.rule.gate} min before. ${source(r.rule.source)}`, r.gateBy < 0],
+    ['plane', 'Departure', clock(r.depart), '', false],
+  ].filter(Boolean);
+  current.departure = { url: () => shareBase() + toHash('departure', input), file: `departure-${a.iata}`.toLowerCase(),
+    card: { kicker: 'My departure', codes: [a.iata], date: input.date, level: r.advice ? 'plan' : 'open', verdict: r.advice ? `Be at ${a.iata} by` : 'Ask your airline', big: r.arrive === null ? clock(r.depart) : clock(r.arrive), bigLabel: r.arrive === null ? 'departure' : `for the ${clock(r.depart)} departure${r.dayBefore ? ', the day before' : ''}`, rows: [['Departs', clock(r.depart)], ['Advice', r.advice ? `${duration(r.advice.minutes)} before` : 'Not found']], tip: r.peak ? 'This is a published peak day. Allow for busy roads and car parks.' : 'Check in online and follow the time your airline gives you.' } };
+  $('departure-result').innerHTML = `<div class="verdict plan">
+      <p class="route"><b>${a.iata}</b><span>${longDay(input.date)}</span></p>
+      <h3 tabindex="-1" id="departure-verdict"><small>${r.arrive === null ? 'No verified arrival advice' : 'Be at the airport by'}</small>${r.arrive === null ? 'Ask your airline' : `<strong class="hour">${clock(r.arrive)}</strong>${r.dayBefore ? '<small>the day before</small>' : ''}`}</h3>
+      <p>${r.advice ? `${from}: ${source(r.advice.source)}. If your airline gives a different time, follow it.` : `No official advice was found for this type of flight from ${a.iata}.`}</p>
+      ${r.peak ? `<p class="peak">Published peak day at ${a.iata}</p>` : ''}
+    </div>
+    <section><h4>Your timeline</h4><ol class="stages">${steps.map(([id, name, time, text, before]) => `<li class="${id === 'plane' ? 'end' : 'rule'}">${icon(id)}<div><div class="st"><b>${name}</b><time>${time}${before ? '<small>day before</small>' : ''}</time></div>${text ? `<p>${text}</p>` : ''}</div></li>`).join('')}</ol></section>
+    <section class="split"><div><h4>Busiest days</h4>${peaks.length ? `<ul class="days">${peaks.map((d) => `<li>${longDay(d)}</li>`).join('')}</ul><p class="source">${source(a.forecast.source)}</p>` : '<p class="na">No published peak days found.</p>'}</div>
+    <div><h4>Delays last winter</h4>${delays ? `<p><b class="big">${delays[0]}</b>${delays[1]}</p><p class="source">${source(delays[2])}</p>` : '<p class="na">No open figures found.</p>'}</div></section>
+    <section><h4>Before you go</h4><ul class="tips">${a.advice && a.advice.source !== r.advice?.source ? `<li>${esc(a.advice.text)} ${source(a.advice.source)}</li>` : ''}<li>The advised time already includes security. Do not add it twice.</li><li>${a.security_kind === 'live' ? `Check current queues on the ${link(a.security_url, 'official page')} before you leave.` : 'Security waits are not published here. Check with the airport on the day.'}</li></ul><p class="links">${officialLinks(a).join('')}</p></section>
+    ${shareButtons('departure')}`;
+  finish('departure', input, focus);
+}
+
+/* ---------- Sharing ---------- */
+const say = (view, text) => { $(`${view}-said`).textContent = text; };
+async function imageFile(view) {
+  const { card, file } = current[view];
+  const blob = await drawCard({ ...card, date: fmt(card.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), address: shareBase().replace(/^https?:\/\//, '').replace(/(index\.html)?$/, '') });
+  return new File([blob], `${file}.png`, { type: 'image/png' });
+}
+async function copyLink(view) {
+  const url = current[view].url();
+  try { await navigator.clipboard.writeText(url); say(view, 'Link copied'); } catch { say(view, ''); prompt('Copy this link:', url); }
+}
+async function share(view) {
+  if (!navigator.share) return copyLink(view);
+  const data = { title: 'Christmas Travel Planner 2026', url: current[view].url() };
   try {
-    const world = await load('data/world.json');
-    const land = topojson.feature(world, world.objects.countries);
-    land.features = land.features.filter((f) => f.id !== '010'); // Antarctica distorts a Mercator view
-    land.features.filter((f) => f.geometry).forEach(unwrapFeature);
-    L.geoJSON(land, { interactive: false, renderer: L.canvas({ padding: 0.5 }), style: { fillColor: '#1c3052', fillOpacity: 1, color: '#35507c', weight: 0.7 } }).addTo(map);
-  } catch { /* markers still work without the outline map */ }
+    const files = [await imageFile(view)];
+    await navigator.share(navigator.canShare?.({ ...data, files }) ? { ...data, files } : data);
+  } catch (error) { if (error.name !== 'AbortError') copyLink(view); }
 }
-const fitWorld = () => moveMap(() => map.fitBounds([[-42, -125], [62, 152]], { animate: false }));
-
-// Leaflet finishes a running zoom animation even if the view is changed meanwhile, so wait for it. The latest move wins.
-let zooming = false, nextMove = null;
-function moveMap(move) {
-  if (zooming) nextMove = move; else move();
-}
-function watchZoom() {
-  map.on('zoomanim', () => { zooming = true; });
-  map.on('zoomend', () => {
-    zooming = false;
-    const move = nextMove;
-    nextMove = null;
-    if (move) setTimeout(() => moveMap(move));
-  });
+async function saveImage(view) {
+  const file = await imageFile(view), a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = file.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  say(view, 'Image saved');
 }
 
-/* ---------- Filters and search ---------- */
-function visible() {
-  const region = $('f-region').value, country = $('f-country').value, size = +$('f-size').value, data = $('f-data').value;
-  const has = {
-    '': () => true, forecast: (a) => a.forecast, live: (a) => a.security_kind === 'live', seats: (a) => a.bts,
-    delay: (a) => a.on_time_departures_dec_2025 !== null || a.eurocontrol?.dec_2025_delay_minutes != null,
-  }[data];
-  return airports.filter((a) => (!region || a.region === region) && (!country || a.country === country) && a.passengers_2025 >= size && has(a));
-}
-function applyFilters() {
-  const shown = visible();
-  cluster.clearLayers();
-  cluster.addLayers(shown.map((a) => pins.get(a.iata)));
-  $('count').textContent = shown.length ? `${shown.length} of ${airports.length} airports` : 'No airports match. Try fewer filters.';
-}
-function fillCountries() {
-  const region = $('f-region').value, before = $('f-country').value;
-  const names = [...new Set(airports.filter((a) => !region || a.region === region).map((a) => a.country))].sort();
-  $('f-country').innerHTML = '<option value="">All countries</option>' + names.map((n) => `<option>${esc(n)}</option>`).join('');
-  $('f-country').value = names.includes(before) ? before : '';
-}
-function setupFilters() {
-  const regions = [...new Set(airports.map((a) => a.region))].sort();
-  const options = regions.map((r) => `<option>${esc(r)}</option>`).join('');
-  $('f-region').insertAdjacentHTML('beforeend', options);
-  $('rank-region').insertAdjacentHTML('beforeend', options);
-  fillCountries();
-  $('filters').addEventListener('submit', (e) => e.preventDefault());
-  $('filters').addEventListener('change', (e) => {
-    if (e.target.id === 'f-region') fillCountries();
-    applyFilters();
-    const shown = visible();
-    if (shown.length && shown.length < airports.length) moveMap(() => map.fitBounds(L.latLngBounds(shown.map((a) => [a.lat, a.lon])).pad(0.25), { maxZoom: 5 }));
-    else fitWorld();
-  });
-  $('filters').addEventListener('reset', () => setTimeout(() => { fillCountries(); applyFilters(); fitWorld(); }));
-}
-function searchAirports(text) {
-  const q = plain(text.trim());
-  if (!q) return [];
-  const score = (a) => {
-    const code = a.iata.toLowerCase(), city = plain(a.city), name = plain(a.name);
-    if (code === q) return 0;
-    if (city.startsWith(q)) return 1;
-    if (name.split(/[\s–-]+/).some((w) => w.startsWith(q)) || name.startsWith(q)) return 2;
-    return name.includes(q) || city.includes(q) || plain(a.country).startsWith(q) ? 3 : 9;
-  };
-  return airports.map((a) => [score(a), a]).filter(([s]) => s < 9).sort((x, y) => x[0] - y[0]).slice(0, 8).map(([, a]) => a);
-}
-function setupSearch() {
-  const input = $('search'), list = $('search-list');
-  let hits = [], active = -1;
-  const close = () => { list.hidden = true; active = -1; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
-  const draw = () => {
-    list.innerHTML = hits.length
-      ? hits.map((a, i) => `<li role="option" id="hit-${i}" data-code="${a.iata}" aria-selected="${i === active}"><b>${a.iata}</b><span>${esc(a.name)}</span><small>${esc(a.city)}, ${esc(a.country)}</small></li>`).join('')
-      : '<li class="none" role="option" aria-disabled="true" aria-selected="false">No match among the 60 airports covered. Try a city or a three-letter code.</li>';
-    list.hidden = false;
-    input.setAttribute('aria-expanded', 'true');
-    if (active >= 0) input.setAttribute('aria-activedescendant', `hit-${active}`); else input.removeAttribute('aria-activedescendant');
-  };
-  const choose = (code) => { input.value = ''; close(); select(code, { focus: true }); };
-  input.addEventListener('input', () => { hits = searchAirports(input.value); active = hits.length ? 0 : -1; input.value.trim() ? draw() : close(); });
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') close();
-    else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hits.length) {
-      e.preventDefault();
-      active = (active + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length;
-      draw();
-    } else if (e.key === 'Enter' && !list.hidden && hits[active]) { e.preventDefault(); choose(hits[active].iata); }
-  });
-  list.addEventListener('mousedown', (e) => { const li = e.target.closest('[data-code]'); if (li) { e.preventDefault(); choose(li.dataset.code); } });
-  input.addEventListener('blur', close);
-}
-
-/* ---------- Airport panel ---------- */
-function forecastBlock(a) {
-  const f = a.forecast;
-  let html = '';
-  if (f) {
-    const figures = [];
-    if (f.total) figures.push(`<div><span class="big">${millions(f.total)}</span><small>passengers forecast${f.period ? `, ${dayMonth(f.period[0])} to ${dayMonth(f.period[1])}` : ' over the festive period'}</small></div>`);
-    if (f.peak_value) figures.push(`<div><span class="big">${int(f.peak_value)}</span><small>${f.peak_unit} ${f.peak_dates.length ? 'on the peak day' : 'a day at most'}${f.peak_uplift_pct !== null ? `, ${Math.abs(f.peak_uplift_pct) < 1 ? 'about level with' : `${signed(f.peak_uplift_pct)} against`} a 2025 average day` : ''}</small></div>`);
-    html += `<div class="pair">${figures.join('')}</div><p>${esc(f.statement)}</p>${cite(f.source)}`;
-  } else html += '<p class="na">Unavailable: no 2026 festive forecast from this airport was found. That does not mean it will be quiet.</p>';
-  return html + `<p class="note">December 2026 scheduled seats: not shown, because OAG's terms prohibit republishing them. ${link('https://www.oag.com/busiest-airports-world', 'See the ranking at OAG')}.</p>`;
-}
-function rankBlock(a) {
-  const rank = a.global_rank ? `<span class="big">#${a.global_rank}</span><small>worldwide, and #${a.region_rank} in ${esc(a.region)}</small>` : '<span class="big">Outside top 50</span><small>by 2025 passengers</small>';
-  return `<div class="pair"><div>${rank}</div><div><span class="big">${millions(a.passengers_2025)}</span><small>passengers, ${esc(a.passengers_period)}${a.passengers_yoy !== null ? ` (${signed(a.passengers_yoy)} on 2024)` : '. Change on 2024 unavailable'}</small></div></div>${cite(a.passengers_source)}`;
-}
-function daysBlock(a) {
-  let html = '';
-  if (a.forecast?.peak_dates.length) html += `<ul class="days" aria-label="Published peak days">${a.forecast.peak_dates.map((d) => `<li>${longDay(d)}</li>`).join('')}</ul>${cite(a.forecast.source)}`;
-  else html += '<p class="na">No peak day for 2026 has been found for this airport.</p>';
-  const e = a.eurocontrol;
-  if (e) {
-    const max = e.season_peak_flights;
-    html += `<p style="margin-top:12px">Last season, flights peaked on <b>${longDay(e.season_peak_date)} ${e.season_peak_date.slice(0, 4)}</b>, with ${int(max)} arrivals and departures.</p>`
-      + `<div class="spark" role="img" aria-label="Daily flights from 15 December 2025 to 5 January 2026, peaking on ${longDay(e.season_peak_date)}">${e.season_daily_flights.map((v, i) => `<i class="${insights.season_days[i] === e.season_peak_date ? 'max' : ''}" style="height:${v ? (v / max) * 100 : 0}%" title="${longDay(insights.season_days[i])}: ${v === null ? 'no flights reported' : `${int(v)} flights`}"></i>`).join('')}</div><div class="axis"><span>15 Dec 2025</span><span>5 Jan 2026</span></div>${cite('eurocontrol_traffic')}`;
-  }
-  if (a.last_season) html += `<p style="margin-top:12px">${esc(a.last_season.note)}</p>${cite(a.last_season.source)}`;
-  return html;
-}
-function delayBlock(a) {
-  const e = a.eurocontrol;
-  if (a.on_time_departures_dec_2025 !== null) {
-    const diff = Math.round((a.on_time_departures_dec_2025 - insights.us_on_time_average) * 10) / 10;
-    const compare = diff === 0 ? 'in line with' : `${Math.abs(diff)} points ${diff > 0 ? 'above' : 'below'}`;
-    return `<span class="big">${a.on_time_departures_dec_2025}%</span><p>of departures left on time in December 2025, ${compare} the average for the 30 largest US airports (${insights.us_on_time_average}%).</p>${cite('dot_atcr')}`;
-  }
-  if (e?.dec_2025_delay_minutes != null) return `<span class="big">${e.dec_2025_delay_minutes} min</span><p>average pre-departure delay per flight in December 2025.</p>${cite('eurocontrol_delay')}`;
-  return NA;
-}
-function seatsBlock(a) {
-  const rows = [];
-  if (a.bts) rows.push(`<p><b>${int(a.bts.dec_2025_seats)}</b> departing seats in December 2025 ${tag('Operated capacity')} (${signed(a.bts.dec_2025_seats_yoy)} on December 2024). In ${monthYear(a.bts.latest_month)}, seats were ${signed(a.bts.latest_seats_yoy)} on a year earlier.</p>${cite('bts_t100')}`);
-  if (a.latest) rows.push(`<p><b>${int(a.latest.value)}</b> ${a.latest.metric.toLowerCase()} in ${a.latest.period} (${signed(a.latest.yoy)} on a year earlier). ${tag('Actual')}</p>${cite(a.latest.source)}`);
-  if (a.eurocontrol) rows.push(`<p><b>${int(a.eurocontrol.latest_flights)}</b> flights in ${monthYear(a.eurocontrol.latest_month)} (${signed(a.eurocontrol.latest_flights_yoy)} on a year earlier). ${tag('Actual')}</p>${cite('eurocontrol_traffic')}`);
-  return rows.join('') || NA;
-}
-function waitBlock(a) {
-  const text = { live: 'Open live waiting times', info: 'Open official security page' }[a.security_kind];
-  const lead = a.security_kind === 'live' ? 'The airport publishes current waiting times on its own website.'
-    : 'Average waiting time unavailable. No live waiting-time page was confirmed for this airport.';
-  return `<p>${lead}</p>${a.security_url ? `<div class="acts"><a class="btn" href="${esc(a.security_url)}" target="_blank" rel="noopener">${text}</a></div>` : ''}`;
-}
-function adviceBlock(a) {
-  let html = a.advice ? `<p>${esc(a.advice.text)}</p>${cite(a.advice.source)}`
-    : a.country === 'United States' ? `<p>No airport-specific advice was captured. TSA says times vary by airport and date, so ask your airline, and allow time for parking, check-in and screening.</p>${cite('tsa_faq')}`
-      : '<p class="na">No published arrival advice was captured for this airport. Check with the airport and your airline.</p>';
-  if (a.website) html += `<div class="acts"><a class="btn alt" href="${esc(a.website)}" target="_blank" rel="noopener">Official airport website</a></div>${a.website_check === 'unverified' ? '<p class="source">This address could not be reached when the links were checked.</p>' : ''}`;
-  else html += '<p class="source">Official website link unavailable: no address could be verified.</p>';
-  return html;
-}
-function welcome() {
-  const picks = ['LHR', 'DXB', 'SEA', 'SYD', 'GVA', 'GUA'];
-  $('panel').innerHTML = `<div class="welcome"><h2>Choose an airport</h2><p>Search above or select a marker to see festive forecasts, last year's pattern and official links.</p>
-    <ul>${picks.map((c) => { const a = byCode[c]; return `<li><button type="button" data-go="${c}"><b>${c}</b><span>${esc(a.city)}</span><span>${a.forecast?.peak_dates.length ? `Peak ${dayMonth(a.forecast.peak_dates[0])}` : `${millions(a.passengers_2025)} in 2025`}</span></button></li>`; }).join('')}</ul></div>`;
-}
-function select(code, { focus = false, move = true } = {}) {
-  const a = byCode[code];
-  if (!a) return;
-  const previous = selected;
-  selected = code;
-  for (const c of [previous, code]) if (c) pins.get(c).setIcon(pinIcon(byCode[c]));
-  const section = (title, kind, body) => `<section class="q"><h3>${title}${kind ? tag(kind) : ''}</h3>${body}</section>`;
-  $('panel').innerHTML = `<header class="p-head"><span class="code">${a.iata}</span><div><h2>${esc(a.name)}</h2><p>${esc(a.city)}, ${esc(a.country)}</p></div><button type="button" id="close-panel">Close</button></header>
-    ${section('How busy is it expected to be?', 'Forecast', forecastBlock(a))}
-    ${section('Which days are busiest?', '', daysBlock(a))}
-    ${section('Is it among the world’s busiest?', 'Actual', rankBlock(a))}
-    ${section('Where can I check waiting times?', '', waitBlock(a))}
-    ${section('What does the airport recommend?', '', adviceBlock(a))}
-    ${section('How punctual was it last December?', 'Actual', delayBlock(a))}
-    ${section('Recent traffic and capacity', '', seatsBlock(a))}`;
-  $('panel').scrollTop = 0;
-  $('close-panel').onclick = () => { selected = null; pins.get(code).setIcon(pinIcon(a)); history.replaceState(null, '', location.pathname + location.search); welcome(); };
-  history.replaceState(null, '', `#airport=${code}`);
-  if (!visible().includes(a)) { $('filters').reset(); fillCountries(); applyFilters(); }
-  if (move) moveMap(() => map.setView([a.lat, a.lon], Math.max(map.getZoom(), 5), { animate: !matchMedia('(prefers-reduced-motion: reduce)').matches }));
-  if (focus) {
-    $('panel').focus({ preventScroll: true });
-    (innerWidth <= 1000 ? $('panel') : $('map-section')).scrollIntoView({ block: 'start' });
-  }
-}
-
-/* ---------- Findings ---------- */
-function drawFindings() {
-  const t = insights.tsa, dxb = byCode.DXB, euro = airports.filter((a) => a.eurocontrol);
-  const friday = euro.filter((a) => a.eurocontrol.season_peak_date === '2025-12-19');
-  const hours = insights.punctuality_by_hour, h = (k) => hours.values[hours.labels.indexOf(k)];
-  const items = [
-    [signed(dxb.forecast.change_pct), `Dubai, the world's second-busiest airport in 2025, expects ${dxb.forecast.total / 1e6} million passengers this December, against a record 8.7 million last year.`, 'dxb_nonrev'],
-    [signed(t.month_to_date_change_pct), `US airport screening from 1 to ${dayMonth(t.latest_date)} is down on the same weekdays last year: ${millions(t.month_to_date_2026)} passengers against ${millions(t.matched_days_2025)}.`, 'tsa_volumes'],
-    [signed(byCode.GVA.forecast.peak_uplift_pct), 'Geneva says its peak Saturdays could exceed 80,000 passengers. That is at least this far above its average 2025 day, the widest gap among the airports compared here.', 'zrh_bluewin'],
-    [`${friday.length} of ${euro.length}`, 'European airports analysed had their busiest day of last season on Friday 19 December 2025. The matching Friday this year is 18 December.', 'eurocontrol_traffic'],
-    [`${h('06:00')}%`, `of flights scheduled between 06:00 and 06:59 left large US airports on time last December. Between 20:00 and 20:59 it was ${h('20:00')}%.`, 'dot_atcr'],
-    ['4.2m seats', 'are scheduled to leave US airports on each of the four days before Christmas Eve, according to Hopper. It expects 24, 25 and 31 December and 1 January to be the quietest days.', 'hopper'],
-  ];
-  $('findings-list').innerHTML = items.map(([n, text, src]) => `<article><strong>${n}</strong><p>${text}</p>${cite(src)}</article>`).join('');
-}
-
-/* ---------- Calendar ---------- */
-function drawCalendar() {
-  const days = [];
-  for (let d = asDate('2026-12-13'); d <= asDate('2027-01-04'); d = new Date(+d + 864e5)) days.push(d.toISOString().slice(0, 10));
-  const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  const cell = (d, kind) => `<td>${kind ? `<span class="cell ${kind}" title="${longDay(d)}"></span><span class="sr">${{ peak: 'Peak', span: 'Forecast period', quiet: 'Quiet' }[kind]}</span>` : ''}</td>`;
-  const rows = airports.filter((a) => a.forecast?.peak_dates.length).sort((a, b) => a.forecast.peak_dates[0].localeCompare(b.forecast.peak_dates[0]) || a.iata.localeCompare(b.iata));
-  const hopper = { peak: ['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23'], quiet: ['2026-12-24', '2026-12-25', '2026-12-31', '2027-01-01'] };
-  $('cal').innerHTML = `<caption class="sr">Published peak days by airport, 13 December 2026 to 4 January 2027</caption>
-    <thead><tr><th scope="col"><span class="sr">Airport</span></th>${days.map((d) => `<th scope="col" class="${d === today ? 'today' : d.endsWith('12-25') ? 'xmas' : ''}">${fmt(d, { weekday: 'short' }).slice(0, 2)}<br>${+d.slice(8)}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map((a) => { const f = a.forecast; return `<tr><th scope="row"><button type="button" data-go="${a.iata}"><b>${a.iata}</b>${esc(a.city)}</button></th>${days.map((d) => cell(d, f.peak_dates.includes(d) ? 'peak' : f.period && d >= f.period[0] && d <= f.period[1] ? 'span' : '')).join('')}</tr>`; }).join('')}
-    <tr class="ctx"><th scope="row"><b>US</b>All airports</th>${days.map((d) => cell(d, hopper.peak.includes(d) ? 'peak' : hopper.quiet.includes(d) ? 'quiet' : '')).join('')}</tr></tbody>`;
-  $('cal-source').innerHTML = `Select an airport for its source and full forecast. US outlook: ${link(insights.sources.hopper.url, 'Hopper, December 2026')}.`;
-}
-
-/* ---------- Bars ---------- */
-const bar = (a, width, label, rank = '') => `<li><button type="button" data-go="${a.iata}">${rank}<b>${a.iata}</b><span class="name">${esc(rank ? a.name : a.city)}</span><span class="track"><i style="width:calc((100% - 90px) * ${width.toFixed(4)})"></i><em>${label}</em></span></button></li>`;
-function drawUplift() {
-  const rows = airports.filter((a) => a.forecast?.peak_uplift_pct != null).sort((a, b) => b.forecast.peak_uplift_pct - a.forecast.peak_uplift_pct);
-  const max = rows[0].forecast.peak_uplift_pct;
-  $('uplift-bars').innerHTML = rows.map((a) => bar(a, a.forecast.peak_uplift_pct / max, signed(a.forecast.peak_uplift_pct))).join('');
-}
-function drawRanking() {
-  const region = $('rank-region').value;
-  const ranked = airports.filter((a) => a.global_rank && (!region || a.region === region));
-  const rows = ranked.slice(0, 10);
-  $('rank-bars').innerHTML = rows.map((a, i) => bar(a, a.passengers_2025 / airports[0].passengers_2025, millions(a.passengers_2025), `<span class="n">${i + 1}</span>`)).join('');
-  const short = region && ranked.length < 10 ? ` Only ${ranked.length} ${esc(region)} airport${ranked.length > 1 ? 's are' : ' is'} in the global top 50, so the list stops there.` : '';
-  $('rank-note').innerHTML = `Source: ${link(insights.sources.wikipedia_2025.url, 'Wikipedia, citing ACI and airport operators')} (CC BY-SA 4.0).${short}`;
-}
-
-/* ---------- Charts ---------- */
-function chartDefaults() {
-  Chart.defaults.font.family = 'B612, system-ui, sans-serif';
-  Chart.defaults.font.size = 12;
-  Chart.defaults.color = token('--muted');
-  Chart.defaults.maintainAspectRatio = false;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) Chart.defaults.animation = false;
-  Object.assign(Chart.defaults.plugins.tooltip, { backgroundColor: token('--raised'), borderColor: token('--control'), borderWidth: 1, titleColor: token('--text'), bodyColor: token('--text'), padding: 10, boxPadding: 5 });
-  Object.assign(Chart.defaults.plugins.legend, { align: 'start' });
-  Object.assign(Chart.defaults.plugins.legend.labels, { usePointStyle: true, pointStyle: 'line', color: token('--text') });
-}
-const grid = { color: '#263b5c', drawTicks: false }, noGrid = { display: false };
-const line = (label, data, color) => ({ label, data, borderColor: color, backgroundColor: color, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, pointHoverBorderWidth: 2, pointHoverBorderColor: token('--surface'), tension: 0, spanGaps: false });
-
-function drawUS() {
-  const t = insights.tsa, p = insights.punctuality_by_hour;
-  $('tsa-sub').textContent = `Matched by weekday. 2026 data runs to ${dayMonth(t.latest_date)}`;
-  new Chart($('tsa-chart'), {
-    type: 'line',
-    data: { labels: t.dates_2026.map(dayMonth), datasets: [line('December 2026', t.values_2026, SERIES[0]), line('December 2025 (same weekday)', t.values_2025, SERIES[1])] },
-    options: {
-      interaction: { mode: 'index', intersect: false },
-      scales: { x: { grid: noGrid, ticks: { maxTicksLimit: 7, maxRotation: 0 } }, y: { grid, border: { display: false }, ticks: { callback: (v) => `${(v / 1e6).toFixed(1)}m`, maxTicksLimit: 6 } } },
-      plugins: { tooltip: { callbacks: { title: (i) => fmt(t.dates_2026[i[0].dataIndex], { weekday: 'long' }), label: (i) => `${dayMonth(i.datasetIndex ? t.dates_2025[i.dataIndex] : t.dates_2026[i.dataIndex])} ${(i.datasetIndex ? t.dates_2025 : t.dates_2026)[i.dataIndex].slice(0, 4)}: ${int(i.raw)}` } } },
-    },
-  });
-  $('tsa-table').innerHTML = `<thead><tr><th scope="col">2026 date</th><th scope="col">Passengers</th><th scope="col">2025 date</th><th scope="col">Passengers</th></tr></thead><tbody>${t.dates_2026.map((d, i) => `<tr><th scope="row">${longDay(d)}</th><td>${t.values_2026[i] === null ? 'Not yet published' : int(t.values_2026[i])}</td><td>${longDay(t.dates_2025[i])}</td><td>${int(t.values_2025[i])}</td></tr>`).join('')}</tbody>`;
-  new Chart($('hour-chart'), {
-    type: 'bar',
-    data: { labels: p.labels.map((l) => (l.length > 5 ? 'Night' : l)), datasets: [{ data: p.values, backgroundColor: SERIES[0], borderRadius: { topLeft: 4, topRight: 4 }, maxBarThickness: 24, categoryPercentage: 0.9, barPercentage: 0.85 }] },
-    options: {
-      interaction: { mode: 'index', intersect: false },
-      scales: { x: { grid: noGrid, ticks: { maxRotation: 0, autoSkipPadding: 12 } }, y: { min: 0, max: 100, grid, border: { display: false }, ticks: { callback: (v) => `${v}%`, stepSize: 25 } } },
-      plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: { title: (i) => `Scheduled ${p.labels[i[0].dataIndex].length > 5 ? p.labels[i[0].dataIndex] : `${p.labels[i[0].dataIndex]} to ${p.labels[i[0].dataIndex].slice(0, 2)}:59`}`, label: (i) => `${i.raw}% left on time` } } },
-    },
-  });
-  $('hour-table').innerHTML = `<thead><tr><th scope="col">Scheduled departure hour</th><th scope="col">Left on time</th></tr></thead><tbody>${p.labels.map((l, i) => `<tr><th scope="row">${l}</th><td>${p.values[i]}%</td></tr>`).join('')}</tbody>`;
-}
-
-/* ---------- Comparison ---------- */
-let compareChart;
-function setupCompare() {
-  const options = [...airports].sort((a, b) => a.city.localeCompare(b.city)).map((a) => `<option value="${a.iata}">${esc(a.name.includes(a.city) ? a.name : `${a.city}, ${a.name}`)} (${a.iata})</option>`).join('');
-  $('pickers').innerHTML = ['LHR', 'LGW', 'LTN'].map((c, i) => `<label>Airport ${i + 1}<select data-pick>${i === 2 ? '<option value="">None</option>' : ''}${options}</select></label>`).join('');
-  const picks = [...document.querySelectorAll('[data-pick]')];
-  ['LHR', 'LGW', 'LTN'].forEach((c, i) => { picks[i].value = c; picks[i].onchange = drawCompare; });
-  drawCompare();
-}
-function drawCompare() {
-  const picks = [...document.querySelectorAll('[data-pick]')].map((s) => s.value);
-  const chosen = picks.map((c, slot) => ({ a: byCode[c], slot })).filter(({ a }, i) => a && picks.indexOf(a.iata) === i);
-  const na = '<span class="na">Unavailable</span>';
-  const rows = [
-    ['Passengers, 2025', (a) => int(a.passengers_2025)],
-    ['Change on 2024', (a) => (a.passengers_yoy === null ? na : signed(a.passengers_yoy))],
-    ['World rank, 2025', (a) => (a.global_rank ? `#${a.global_rank}` : 'Outside top 50')],
-    ['Published 2026 peak days', (a) => (a.forecast?.peak_dates.length ? a.forecast.peak_dates.map(dayMonth).join(', ') : na)],
-    ['Forecast on the peak day', (a) => (a.forecast?.peak_value ? `${int(a.forecast.peak_value)} ${a.forecast.peak_unit}` : na)],
-    ['Busiest day last season, by flights', (a) => (a.eurocontrol ? `${longDay(a.eurocontrol.season_peak_date)} (${int(a.eurocontrol.season_peak_flights)})` : na)],
-    ['Average pre-departure delay, December 2025', (a) => (a.eurocontrol?.dec_2025_delay_minutes != null ? `${a.eurocontrol.dec_2025_delay_minutes} minutes` : na)],
-    ['On-time departures, December 2025', (a) => (a.on_time_departures_dec_2025 !== null ? `${a.on_time_departures_dec_2025}%` : na)],
-    ['Departing seats, December 2025', (a) => (a.bts ? int(a.bts.dec_2025_seats) : na)],
-    ['Waiting times', (a) => (a.security_kind === 'live' ? link(a.security_url, 'Official live page') : na)],
-  ];
-  $('cmp').innerHTML = `<caption class="sr">Comparison of selected airports</caption><thead><tr><td></td>${chosen.map(({ a }) => `<th scope="col">${esc(a.name)}</th>`).join('')}</tr></thead><tbody>${rows.map(([name, get]) => `<tr><th scope="row">${name}</th>${chosen.map(({ a }) => `<td>${get(a)}</td>`).join('')}</tr>`).join('')}</tbody>`;
-  const plotted = chosen.filter(({ a }) => a.eurocontrol), missing = chosen.filter(({ a }) => !a.eurocontrol);
-  compareChart?.destroy();
-  compareChart = null;
-  document.querySelector('#cmp-figure .canvas').hidden = !plotted.length;
-  $('cmp-note').textContent = missing.length ? `Daily flights are unavailable for ${missing.map(({ a }) => a.city).join(' and ')}. This dataset covers selected European airports only.` : '';
-  if (!plotted.length) return;
-  compareChart = new Chart($('cmp-chart'), {
-    type: 'line',
-    data: { labels: insights.season_days.map(dayMonth), datasets: plotted.map(({ a, slot }) => line(a.name, a.eurocontrol.season_daily_flights, SERIES[slot])) },
-    options: {
-      interaction: { mode: 'index', intersect: false },
-      scales: { x: { grid: noGrid, ticks: { maxTicksLimit: 8, maxRotation: 0 } }, y: { beginAtZero: true, grid, border: { display: false }, ticks: { maxTicksLimit: 6 } } },
-      plugins: { tooltip: { callbacks: { title: (i) => longDay(insights.season_days[i[0].dataIndex]), label: (i) => `${i.dataset.label}: ${int(i.raw)} flights` } } },
-    },
-  });
-}
-
-/* ---------- Sources and start-up ---------- */
-function drawSources() {
-  $('snapshot').textContent = fmt(insights.snapshot_date, { day: 'numeric', month: 'long', year: 'numeric' });
-  $('src').innerHTML = `<thead><tr><th scope="col">Source</th><th scope="col">Used for</th><th scope="col">Type</th><th scope="col">Terms</th></tr></thead><tbody>${Object.values(insights.sources).map((s) => `<tr><td>${link(s.url, s.publisher)}<br><span class="na">${esc(s.title)}</span></td><td>${esc(s.used_for)}</td><td>${esc(s.kind)}</td><td>${esc(s.licence)}</td></tr>`).join('')}</tbody>`;
-  document.querySelectorAll('[data-src]').forEach((el) => { el.outerHTML = cite(el.dataset.src); });
-}
-async function load(path) {
-  const response = await fetch(path);
-  if (!response.ok) throw new Error(`${path}: ${response.status}`);
-  return response.json();
+/* ---------- Start-up ---------- */
+const EXAMPLES = {
+  connection: { from: 'LHR', via: 'JFK', to: 'MIA', arr: '15:10', dep: '18:00', type: 'ID', ticket: 'single', bags: 'checked', passport: 'other' },
+  departure: { at: 'LHR', time: '16:30', type: 'long', bags: 'checked', extra: 0 },
+};
+const run = { connection: runConnection, departure: runDeparture }, write = { connection: writeConnection, departure: writeDeparture };
+function openFromAddress() {
+  const airport = /^#airport=([A-Za-z]{3})$/.exec(location.hash), shared = fromHash(location.hash);
+  if (airport) select(airport[1].toUpperCase(), { focus: true });
+  else if (shared) { typeTouched = true; write[shared.view](shared.input); run[shared.view](); }
 }
 async function start() {
-  [airports, insights] = await Promise.all([load('data/airports.json'), load('data/insights.json')]);
-  byCode = Object.fromEntries(airports.map((a) => [a.iata, a]));
-  buildMap();
-  setupFilters();
-  applyFilters();
-  setupSearch();
-  welcome();
-  drawFindings();
-  drawCalendar();
-  drawUplift();
-  drawRanking();
-  $('rank-region').onchange = drawRanking;
-  chartDefaults();
-  await document.fonts.ready;
-  drawUS();
-  setupCompare();
-  drawSources();
-  document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) select(b.dataset.go, { focus: true }); });
-  const fromHash = () => { const m = /^#airport=([A-Za-z]{3})$/.exec(location.hash); if (m) select(m[1].toUpperCase(), { focus: true }); };
-  addEventListener('hashchange', fromHash);
-  fromHash();
+  const today = new Date(), iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  for (const id of ['c-date', 'd-date']) $(id).value ||= iso > '2026-12-22' ? iso : '2026-12-22';
+  await loadData();
+  $('airport-list').innerHTML = [...airports].sort((x, y) => x.city.localeCompare(y.city)).map((a) => `<option value="${esc(label(a))}">${esc(a.country)}</option>`).join('');
+  setupExplorer();
+  syncTypes();
+  syncForm();
+  for (const view of ['connection', 'departure']) $(`${view}-form`).addEventListener('submit', (e) => { e.preventDefault(); run[view](); });
+  $('connection-form').addEventListener('change', (e) => {
+    if (e.target.id === 'c-type') typeTouched = true;
+    if (['c-from', 'c-via', 'c-to'].includes(e.target.id)) { const code = readAirport(e.target.id); if (byCode[code]) writeAirport(e.target.id, code); inferType(); }
+    syncForm();
+  });
+  $('d-at').addEventListener('change', () => { const code = readAirport('d-at'); if (byCode[code]) writeAirport('d-at', code); syncTypes(); });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const { plan, code, own, example, share: s, copy, image } = b.dataset;
+    if (plan) {
+      writeAirport(plan === 'connection' ? 'c-via' : 'd-at', code);
+      if (plan === 'connection') { inferType(); syncForm(); } else syncTypes();
+      $(plan).scrollIntoView({ block: 'start' });
+      $(plan === 'connection' ? 'c-arr' : 'd-time').focus({ preventScroll: true });
+    } else if (own !== undefined) { $('c-own').value = own; runConnection({ focus: false }); document.querySelector(`[data-own="${own || 30}"]`)?.focus(); }
+    else if (example) { typeTouched = example === 'connection'; write[example](EXAMPLES[example]); run[example](); }
+    else if (s) share(s); else if (copy) copyLink(copy); else if (image) saveImage(image);
+  });
+  addEventListener('hashchange', openFromAddress);
+  document.body.dataset.ready = 'yes';
+  openFromAddress();
 }
 start().catch((error) => {
   console.error(error);
-  $('panel').innerHTML = '<p class="error">The airport data could not be loaded. Refresh the page to try again.</p>';
+  const message = '<p class="error">The airport data could not be loaded. Refresh the page to try again.</p>';
+  for (const id of ['panel', 'connection-result', 'departure-result']) $(id).innerHTML = message;
 });
