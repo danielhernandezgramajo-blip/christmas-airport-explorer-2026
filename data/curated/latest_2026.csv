@@ -1,0 +1,4 @@
+iata,metric,period,value,yoy_pct,source_id
+MAD,Passengers,October 2026,6420219,6.4,mad_aena
+SIN,Passenger movements,October 2026,6020000,3.1,hkg_ttw
+PTY,Passengers,October 2026,2012744,10.2,pty_informe

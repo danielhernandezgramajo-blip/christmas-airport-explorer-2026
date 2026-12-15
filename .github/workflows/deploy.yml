@@ -1,0 +1,56 @@
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Validate the data
+        run: python -m pytest -q tests
+      - name: Check the site in Chrome, served from a subpath
+        run: |
+          npm install --no-save --ignore-scripts playwright-core@1 axe-core@4
+          mkdir /tmp/pages && ln -s "$PWD/site" /tmp/pages/explorer
+          python -m http.server 8000 --directory /tmp/pages >/dev/null 2>&1 &
+          sleep 2
+          node tests/browser_check.mjs http://localhost:8000/explorer/
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Set absolute URLs for link previews
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: sed -i "s|__SITE_URL__|$SITE_URL|g" site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

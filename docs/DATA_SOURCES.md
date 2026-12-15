@@ -1,0 +1,74 @@
+# Data sources and licences
+
+All sources were checked on 15 December 2026. The same list is in `data/curated/sources.csv`.
+
+## OAG
+
+OAG publishes monthly rankings by scheduled seats, including December 2026. Its website terms prohibit automated extraction, reformatting and redistribution without written permission, including for non-commercial use. This project therefore contains no OAG figures. It ranks airports by 2025 passengers and links to OAG's page.
+
+## Terms that affect reuse
+
+- **EUROCONTROL** allows non-commercial reuse with credit and asks that its information is not modified. The daily flight counts here are unchanged. Peak days and average delays are this project's own calculations, not EUROCONTROL publications.
+- **UK Civil Aviation Authority** data must be credited to the CAA and may not be sold.
+- **Wikipedia** tables are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Passenger totals and ranks taken from them, in `data/curated/annual_passengers_2025.csv` and `site/data/airports.json`, stay under that licence. They were reformatted and joined with other sources.
+- **Hopper** allows its research data to be reused with a citation.
+- **US government** works are in the public domain.
+- **Press reports and operator releases** are used for individual facts, with a link. Their text is not reproduced.
+
+## All sources
+
+| Source | Used for | Terms |
+|---|---|---|
+| [OurAirports: Open data downloads](https://ourairports.com/data/) | Coordinates, country codes | Public domain |
+| [Natural Earth: 1:50m land and country boundaries (world-atlas)](https://www.naturalearthdata.com/) | Base map | Public domain |
+| [Wikipedia contributors: List of busiest airports by passenger traffic (2025)](https://en.wikipedia.org/wiki/List_of_busiest_airports_by_passenger_traffic) | 2025 passengers, change and rank for the global top 50; the list cites ACI and airport operators | CC BY-SA 4.0 |
+| [Wikipedia contributors: List of the busiest airports in Europe](https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_Europe) | 2025 passengers for Dublin, Zurich and Geneva | CC BY-SA 4.0 |
+| [Wikipedia contributors: Sydney Airport](https://en.wikipedia.org/wiki/Sydney_Airport) | 2025 passengers for Sydney | CC BY-SA 4.0 |
+| [Wikipedia contributors: Mexico City International Airport](https://en.wikipedia.org/wiki/Mexico_City_International_Airport) | 2025 passengers for Mexico City | CC BY-SA 4.0 |
+| [UK Civil Aviation Authority: UK airport data, December 2025](https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/uk-airport-data-2025/december-2025/) | UK passengers, December 2025 and calendar 2025 | Reference to CAA required; data may not be sold |
+| [EUROCONTROL: Airport traffic dataset (Aviation Intelligence Portal)](https://ansperformance.eu/csv/) | Daily flights, December 2025 to October 2026 | Non-commercial reuse with EUROCONTROL credited; information not to be modified |
+| [EUROCONTROL: All pre-departure delay dataset (Aviation Intelligence Portal)](https://ansperformance.eu/csv/) | Average pre-departure delay, December 2025 | Non-commercial reuse with EUROCONTROL credited; information not to be modified |
+| [US Bureau of Transportation Statistics: T-100 segment summary by origin airport](https://data.bts.gov/d/r495-tyji) | Departing seats and passengers at US airports | US Government work (public domain) |
+| [US Department of Transportation: Air Travel Consumer Report, February 2026 (Table 4)](https://www.transportation.gov/sites/dot.gov/files/2026-03/February%202026%20ATCR.pdf) | On-time departures, December 2025 | US Government work (public domain) |
+| [US Transportation Security Administration: TSA checkpoint travel numbers](https://www.tsa.gov/travel/passenger-volumes) | Daily US passengers screened | US Government work (public domain) |
+| [US Transportation Security Administration: How early should I arrive to the airport?](https://www.tsa.gov/travel/frequently-asked-questions/how-early-should-i-arrive-airport-prior-my-flights-departure) | General advice for US departures | US Government work (public domain) |
+| [Hopper: 2026 December Holiday Travel Outlook](https://media.hopper.com/research/2026-december-holiday-travel-outlook) | US festive seat outlook and busiest days | Research data may be reused with Hopper cited |
+| [The National: Dubai airport expects seven million passengers this month](https://www.thenationalnews.com/news/uae/2026/12/10/dubai-airport-expects-seven-million-passengers-this-month-in-christmas-holiday-rush/) | Dubai forecast | Facts cited with link |
+| [NonRev Travel News: DXB: Dubai expects 7 million passengers in December](https://nonrevtravelnews.com/2026/12/10/dxb-dubai-expects-7-million-passengers-in-december-dec-19-the-peak-day/) | Dubai comparison with December 2025 | Facts cited with link |
+| [Travel Trade Journal: Dubai International Airport expects 7 million guests in December](https://traveltradejournal.com/dubai-international-airport-expects-7-million-guests-in-december-with-19-december-set-to-be-busiest-day/) | Dubai passenger advice | Facts cited with link |
+| [Blue Mountains Gazette: Australia's Christmas 2026 airport rush](https://www.bluemountainsgazette.com.au/story/9407491/australias-christmas-2026-airport-rush-busiest-travel-days/) | Sydney forecast | Facts cited with link |
+| [Port of Seattle: Winter holiday travel tips for SEA](https://www.portseattle.org/news/holiday-activities-add-winter-holiday-travel-tips-sea) | Seattle forecast | Facts cited with link |
+| [WFAE: Charlotte Douglas expects 2.9 million passengers during holiday travel season](https://www.wfae.org/charlotte-area/2026-12-14/charlotte-douglas-expects-2-9-million-passengers-during-holiday-travel-season) | Charlotte forecast and advice | Facts cited with link |
+| [Dublin Airport (daa): Dublin Airport set to welcome almost 1.1 million passengers this Christmas](https://www.dublinairport.com/latest-news/2026/12/09/dublin-airport-set-to-welcome-almost-1-1-million-passengers-this-christmas) | Dublin forecast | Facts cited with link |
+| [TravelWiseWay: Manchester Airport faces a record Christmas](https://www.travelwiseway.com/section-news/news-manchester-airport-faces-a-record-christmas-when-will-passenger-numbers-peak-12-12-2026.html) | Manchester forecast | Facts cited with link |
+| [blue News: Christmas break: traffic jams on the highways and crowds at the airport](https://www.bluewin.ch/en/news/christmas-break-traffic-jams-on-the-highways-and-crowds-at-the-airport-li.3708705) | Zurich and Geneva forecasts | Facts cited with link |
+| [Deep Arrival: Geneva Airport expects 80,000 travellers on peak Christmas days](https://deeparrival.com/news/geneva-airport-80000-travelers-christmas-new-year-2026/) | Geneva passenger advice | Facts cited with link |
+| [Malay Mail: KLIA braces for 5.5 million passengers over year-end holidays](https://www.malaymail.com/news/malaysia/2026/12/07/klia-braces-for-55-million-passengers-over-year-end-holidays-flags-dec-18-19-as-busiest-days/246274) | Kuala Lumpur forecast | Facts cited with link |
+| [Travel And Tour World: Hong Kong Airport forecasts 1,200 flights](https://www.travelandtourworld.com/news/article/hong-kong-airport-forecasts-1200-flights-as-asia-christmas-airport-traffic-2026-builds/) | Hong Kong forecast; Changi October traffic | Facts cited with link |
+| [The Star / Xinhua: Jakarta airport braces for 200,000 passengers on holiday peak day](https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/10/jakarta-airport-braces-for-200000-passengers-on-holiday-peak-day) | Jakarta forecast | Facts cited with link |
+| [Radio TGW: La Aurora proyecta hasta 12 mil pasajeros diarios](https://radiotgw.gob.gt/la-aurora-proyecta-hasta-12-mil-pasajeros-diarios-en-temporada-de-fin-de-ano-y-refuerza-seguridad/) | La Aurora forecast | Facts cited with link |
+| [La Hora: Más vuelos y pasajeros: así se prepara el aeropuerto La Aurora](https://lahora.gt/nacionales/kjordan/2026/11/20/mas-vuelos-y-pasajeros-asi-se-prepara-el-aeropuerto-la-aurora-para-la-temporada-de-fin-de-ano-now/) | La Aurora 2025 passengers and advice | Facts cited with link |
+| [Informe Aéreo: Tocumen cierra 2025 con casi 21 millones de pasajeros](https://informeaereo.com/aeropuertos/tocumen-rompe-su-propio-record-y-cierra-2025-con-casi-21-millones-de-pasajeros/) | Tocumen 2025 passengers | Facts cited with link |
+| [Informe Aéreo: Tocumen movilizó 19.9 millones de pasajeros entre enero y octubre](https://informeaereo.com/panama/tocumen-movilizo-19-9-millones-de-pasajeros-entre-enero-y-octubre/) | Tocumen October 2026 | Facts cited with link |
+| [Aena: Madrid-Barajas registra más de 6.4 millones de pasajeros en octubre](https://www.aena.es/es/prensa/el-aeropuerto-adolfo-suarez-madrid-barajas-registra-mas-de-64-millones---de-pasajeros-en-octubre-un-64-mas.html) | Madrid October 2026 | Facts cited with link |
+| [TTG Asia: Changi Airport sets new passenger record](https://www.ttgasia.com/2026/01/23/changi-airport-sets-new-passenger-record-as-travel-demand-rises/) | Changi December 2025 peak | Facts cited with link |
+| [London Now: Heathrow Christmas 2026 travel dates expected to be busy](https://www.london-now.co.uk/news/26724902.heathrow-christmas-2026-travel-dates-expected-busy/) | Heathrow arrival advice | Facts cited with link |
+| [Hartsfield–Jackson Atlanta International Airport: TSA security wait times](https://www.atl.com/times/) | Atlanta advice | Facts cited with link |
+| [Denver International Airport: Airport security](https://www.flydenver.com/security/) | Denver advice | Facts cited with link |
+| [Port of Seattle: Checkpoint wait times](https://www.portseattle.org/page/live-estimated-checkpoint-wait-times) | Seattle advice | Facts cited with link |
+| [San Francisco International Airport: Check-in and security](https://www.flysfo.com/passengers/flight-info/check-in-security) | San Francisco advice | Facts cited with link |
+| [Orlando International Airport: Security](https://www.flymco.com/security/) | Orlando advice | Facts cited with link |
+| [OAG: Busiest Airports in the World](https://www.oag.com/busiest-airports-world) | Linked only: no OAG figures are reproduced | Redistribution prohibited without written permission |
+
+## Bundled software and fonts
+
+| Item | Licence |
+|---|---|
+| Leaflet 1.9.4 | BSD 2-Clause |
+| Leaflet.markercluster 1.5.3 | MIT |
+| Chart.js 4.4.9 | MIT |
+| topojson-client 3.1.0 | ISC |
+| world-atlas 2.0.2 | ISC, with public domain Natural Earth data |
+| B612 and B612 Mono | SIL Open Font License 1.1 |
+
+Full notices are in `site/assets/vendor/LICENSES.txt` and `site/assets/fonts/OFL.txt`.

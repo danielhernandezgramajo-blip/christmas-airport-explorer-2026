@@ -1,0 +1,14 @@
+# Raw downloads are large and can be fetched again with scripts/fetch_sources.py
+data/raw/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+package.json
+package-lock.json
+.env*
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Airport Traffic Explorer 2026</title>
+<meta name="description" content="Explore airport activity around the world, published peak travel days and official waiting-time links for Christmas 2026.">
+<meta name="author" content="Daniel Hernandez">
+<meta name="theme-color" content="#081224">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Flying home for Christmas? Christmas Airport Traffic Explorer 2026">
+<meta property="og:description" content="60 airports, published festive peak days and official sources on one interactive map.">
+<meta property="og:url" content="__SITE_URL__/">
+<meta property="og:image" content="__SITE_URL__/assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="World map of 60 airports with gold markers where a 2026 festive forecast has been published">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/b612-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/vendor/leaflet.css">
+<link rel="stylesheet" href="assets/vendor/MarkerCluster.css">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l1.8 9.2L23 12l-9.2 1.8L12 23l-1.8-9.2L1 12l9.2-1.8z"/></svg>Christmas Airport Traffic Explorer <span>2026</span></a>
+  <nav aria-label="Sections">
+    <a href="#map-section">Map</a><a href="#calendar">Peak days</a><a href="#rankings">Rankings</a><a href="#compare">Compare</a><a href="#about">About</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div>
+    <h1>Flying home for Christmas?</h1>
+    <p class="lede">Explore airport activity around the world and plan your festive journey with data-driven insights.</p>
+  </div>
+  <div class="search" role="search">
+    <label for="search">Find your airport</label>
+    <input id="search" type="text" placeholder="Airport, city or IATA code" autocomplete="off" spellcheck="false"
+      role="combobox" aria-expanded="false" aria-controls="search-list" aria-autocomplete="list">
+    <ul id="search-list" role="listbox" aria-label="Matching airports" hidden></ul>
+  </div>
+</section>
+
+<section id="map-section" aria-label="Airport map">
+  <form class="filters" id="filters" aria-label="Map filters">
+    <label>Region<select id="f-region"><option value="">All regions</option></select></label>
+    <label>Country<select id="f-country"><option value="">All countries</option></select></label>
+    <label>Passengers in 2025<select id="f-size">
+      <option value="0">Any volume</option><option value="30000000">30 million or more</option>
+      <option value="50000000">50 million or more</option><option value="70000000">70 million or more</option></select></label>
+    <label>Data available<select id="f-data">
+      <option value="">Any data</option><option value="forecast">2026 festive forecast</option>
+      <option value="live">Official live waiting times</option><option value="delay">December 2025 punctuality</option>
+      <option value="seats">December 2025 seats</option></select></label>
+    <button type="reset">Reset</button>
+    <output id="count" aria-live="polite"></output>
+  </form>
+  <div class="stage">
+    <div id="map" role="application" aria-label="Interactive world map of airports"></div>
+    <div class="legend">
+      <span><i class="dot gold"></i>2026 festive forecast published</span>
+      <span><i class="dot blue"></i>No festive forecast found</span>
+      <span><i class="dot ring"></i>Group of airports</span>
+      <span>Marker area shows 2025 passengers</span>
+    </div>
+    <aside id="panel" aria-label="Airport details" tabindex="-1"></aside>
+  </div>
+</section>
+
+<section id="findings" class="wrap">
+  <h2>What the data says</h2>
+  <div class="findings" id="findings-list"></div>
+</section>
+
+<section id="calendar" class="wrap">
+  <h2>Which days will be busiest?</h2>
+  <p class="intro">Peak days published by airport operators for this season. Each forecast follows its operator's own method, so compare the dates, not the totals.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Festive peak calendar, scrollable"><table id="cal"></table></div>
+  <p class="key"><span><i class="cell peak"></i>Published peak day</span><span><i class="cell span"></i>Period covered by the forecast</span><span><i class="cell quiet"></i>Expected to be quiet</span></p>
+  <p class="source" id="cal-source"></p>
+</section>
+
+<section id="uplift" class="wrap two">
+  <div>
+    <h2>How far above normal is the peak?</h2>
+    <p class="intro">Each airport's forecast peak day compared with its average day in 2025. This shows how unusual the day is for that airport. It does not measure queues.</p>
+    <p class="note">Geneva's peaks fall on Saturdays. Its forecast is “more than 80,000”, so the true difference may be larger. Airports that publish no daily passenger total are left out.</p>
+  </div>
+  <ol class="bars" id="uplift-bars"></ol>
+</section>
+
+<section id="rankings" class="wrap">
+  <div class="head"><h2>The world's busiest airports</h2>
+    <label class="inline">Show<select id="rank-region"><option value="">Worldwide</option></select></label></div>
+  <p class="intro">Ranked by total passengers in calendar 2025, the latest complete year. This is actual traffic, not a December 2026 forecast.</p>
+  <ol class="bars wide" id="rank-bars"></ol>
+  <p class="note" id="rank-note"></p>
+  <p class="callout">For December 2026 scheduled seats, see <a href="https://www.oag.com/busiest-airports-world" rel="noopener" target="_blank">OAG's monthly ranking</a>. OAG's terms do not allow its figures to be republished here.</p>
+</section>
+
+<section id="us" class="wrap">
+  <h2>December 2025 and December 2026</h2>
+  <p class="intro">The United States publishes daily security screening totals, which makes it the one national market here where both Decembers can be compared directly.</p>
+  <div class="charts">
+    <figure>
+      <figcaption><strong>US passengers screened per day</strong><span id="tsa-sub"></span></figcaption>
+      <div class="canvas"><canvas id="tsa-chart" role="img" aria-label="Line chart of daily US passengers screened in December 2025 and December 2026"></canvas></div>
+      <details><summary>View as table</summary><div class="scroll short" tabindex="0" role="region" aria-label="Screening data table"><table id="tsa-table"></table></div></details>
+      <p class="source" data-src="tsa_volumes"></p>
+    </figure>
+    <figure>
+      <figcaption><strong>Early flights left on time more often</strong><span>Share of flights departing on time by scheduled hour, 30 largest US airports, December 2025</span></figcaption>
+      <div class="canvas"><canvas id="hour-chart" role="img" aria-label="Column chart of on-time departures by hour of day in December 2025"></canvas></div>
+      <details><summary>View as table</summary><div class="scroll short" tabindex="0" role="region" aria-label="Punctuality data table"><table id="hour-table"></table></div></details>
+      <p class="source" data-src="dot_atcr"></p>
+    </figure>
+  </div>
+</section>
+
+<section id="compare" class="wrap">
+  <h2>Compare airports</h2>
+  <div class="pickers" id="pickers"></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Airport comparison, scrollable"><table id="cmp"></table></div>
+  <figure id="cmp-figure">
+    <figcaption><strong>Daily flights last Christmas</strong><span>Arrivals and departures, 15 December 2025 to 5 January 2026</span></figcaption>
+    <div class="canvas"><canvas id="cmp-chart" role="img" aria-label="Line chart of daily flights last Christmas for the selected airports"></canvas></div>
+    <p class="note" id="cmp-note"></p>
+    <p class="source" data-src="eurocontrol_traffic"></p>
+  </figure>
+</section>
+
+<section id="about" class="wrap prose">
+  <h2>About the project</h2>
+  <p>This project brings scattered official aviation data into one place for people travelling at Christmas. It builds on earlier research into airport accessibility and catchment areas for Heathrow, Gatwick and Luton.</p>
+  <p>Created by <strong>Daniel Hernandez</strong>, MSc Applied Artificial Intelligence, University of Westminster. This is an independent project. It is not sponsored or endorsed by the university or by any airport, airline or data provider.</p>
+
+  <h3 id="methodology">Methodology</h3>
+  <dl>
+    <dt>Airports covered</dt><dd>The 50 busiest airports of 2025, plus ten added for traveller interest: Gatwick, Luton, Manchester, Dublin, Zurich, Geneva, Sydney, Mexico City, Tocumen and La Aurora.</dd>
+    <dt>Actual traffic</dt><dd>Passenger totals for 2025 set marker size and rankings. Regional ranks are shown only for the global top 50, where they are complete.</dd>
+    <dt>Forecast demand</dt><dd>2026 festive figures come from airport operators, directly or through named press reports. Nothing has been modelled or extrapolated.</dd>
+    <dt>Peak-day difference</dt><dd>Forecast peak-day passengers divided by the airport's 2025 average day (annual passengers ÷ 365).</dd>
+    <dt>Seat capacity</dt><dd>December 2025 departing seats at US airports, as reported by carriers to the US Bureau of Transportation Statistics.</dd>
+    <dt>Delays</dt><dd>In Europe, average pre-departure delay per flight in December 2025. In the United States, the share of flights leaving less than 15 minutes late. The two measures are not interchangeable.</dd>
+    <dt>US comparison</dt><dd>Days in 2026 are matched to the same weekday in 2025, 364 days earlier.</dd>
+  </dl>
+
+  <h3 id="limitations">Limitations</h3>
+  <ul>
+    <li>No congestion score is shown. A busy airport does not necessarily have long queues, and no open dataset links the two worldwide.</li>
+    <li>Average security waiting times are marked unavailable because no comparable, reusable source was found. Links go to official pages instead.</li>
+    <li>2025 rankings do not reflect 2026 changes. Dubai, for example, expects a much quieter December than last year.</li>
+    <li>Forecasts were found for 12 of the 60 airports. A missing forecast does not mean an airport will be quiet.</li>
+    <li>La Aurora's 2025 total varies between sources, from 4.36 million to about 5 million. The lower, more precise figure is used.</li>
+    <li>This is a dated snapshot, not a live feed. Check with your airline and airport before you travel.</li>
+  </ul>
+
+  <h3 id="sources">Data sources</h3>
+  <p>Every figure links to its source. All sources were checked on <span id="snapshot"></span>.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Data sources, scrollable"><table id="src"></table></div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p>© 2026 Daniel Hernandez. Code under the MIT licence; data remains under each source's terms.</p>
+  <p>Contains data from EUROCONTROL, the UK Civil Aviation Authority, US government agencies, Hopper, OurAirports and Wikipedia (CC BY-SA 4.0).</p>
+</footer>
+<noscript><p class="wrap">This dashboard needs JavaScript to draw its map and charts.</p></noscript>
+<script src="assets/vendor/leaflet.js"></script>
+<script src="assets/vendor/leaflet.markercluster.js"></script>
+<script src="assets/vendor/topojson-client.min.js"></script>
+<script src="assets/vendor/chart.umd.js"></script>
+<script src="assets/app.js" type="module"></script>
+</body>
+</html>

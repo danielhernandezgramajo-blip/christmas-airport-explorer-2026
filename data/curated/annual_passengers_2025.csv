@@ -1,0 +1,61 @@
+iata,passengers_2025,yoy_pct,global_rank,source_id,period
+ATL,106302208,-1.6,1,wikipedia_2025,calendar 2025
+DXB,95192160,3.1,2,wikipedia_2025,calendar 2025
+HND,91679814,6.7,3,wikipedia_2025,calendar 2025
+DFW,85660127,-2.5,4,wikipedia_2025,calendar 2025
+PVG,84994548,10.7,5,wikipedia_2025,calendar 2025
+ORD,84856018,6.0,6,wikipedia_2025,calendar 2025
+LHR,84482126,0.7,7,wikipedia_2025,calendar 2025
+IST,84437710,5.5,8,wikipedia_2025,calendar 2025
+CAN,83582952,9.5,9,wikipedia_2025,calendar 2025
+DEN,82427962,0.1,10,wikipedia_2025,calendar 2025
+DEL,78148081,0.4,11,wikipedia_2025,calendar 2025
+ICN,74126912,4.1,12,wikipedia_2025,calendar 2025
+LAX,73709594,-3.8,13,wikipedia_2025,calendar 2025
+CDG,72029407,2.5,14,wikipedia_2025,calendar 2025
+PEK,70742712,5.0,15,wikipedia_2025,calendar 2025
+SIN,69982000,3.5,16,wikipedia_2025,calendar 2025
+AMS,68771592,2.9,17,wikipedia_2025,calendar 2025
+MAD,68118754,3.0,18,wikipedia_2025,calendar 2025
+SZX,66485213,8.2,19,wikipedia_2025,calendar 2025
+KUL,63409501,11.0,20,wikipedia_2025,calendar 2025
+FRA,63189666,2.6,21,wikipedia_2025,calendar 2025
+BKK,62902183,1.1,22,wikipedia_2025,calendar 2025
+JFK,62629455,-1.0,23,wikipedia_2025,calendar 2025
+HKG,60992000,14.9,24,wikipedia_2025,calendar 2025
+MCO,57675573,0.8,25,wikipedia_2025,calendar 2025
+BCN,57483036,4.4,26,wikipedia_2025,calendar 2025
+TFU,56686738,3.2,27,wikipedia_2025,calendar 2025
+BOM,55500000,1.3,28,wikipedia_2025,calendar 2025
+MIA,55314661,-1.1,29,wikipedia_2025,calendar 2025
+LAS,55030375,-5.9,30,wikipedia_2025,calendar 2025
+CGK,54950000,0.3,31,wikipedia_2025,calendar 2025
+SFO,54532613,4.3,32,wikipedia_2025,calendar 2025
+DOH,54338667,3.1,33,wikipedia_2025,calendar 2025
+PKX,53618949,8.4,34,wikipedia_2025,calendar 2025
+CLT,53600000,-8.9,35,wikipedia_2025,calendar 2025
+JED,53400000,8.8,36,wikipedia_2025,calendar 2025
+SEA,52715181,0.1,37,wikipedia_2025,calendar 2025
+MNL,52020000,3.8,38,wikipedia_2025,calendar 2025
+PHX,51618649,-1.4,39,wikipedia_2025,calendar 2025
+FCO,50872356,4.1,40,wikipedia_2025,calendar 2025
+HGH,50459018,5.0,41,wikipedia_2025,calendar 2025
+SHA,50151025,4.6,42,wikipedia_2025,calendar 2025
+CKG,50094770,2.8,43,wikipedia_2025,calendar 2025
+KMG,49705725,5.4,44,wikipedia_2025,calendar 2025
+XIY,48535594,3.2,45,wikipedia_2025,calendar 2025
+SAW,48420757,17.0,46,wikipedia_2025,calendar 2025
+IAH,48131213,-0.7,47,wikipedia_2025,calendar 2025
+TPE,47795969,6.4,48,wikipedia_2025,calendar 2025
+YYZ,47300000,0.5,49,wikipedia_2025,calendar 2025
+GRU,47188085,8.0,50,wikipedia_2025,calendar 2025
+LGW,42769164,-1.1,,caa_dec2025,calendar 2025 (terminal passengers)
+LTN,17768944,4.9,,caa_dec2025,calendar 2025 (terminal passengers)
+MAN,32061307,4.2,,caa_dec2025,calendar 2025 (terminal passengers)
+DUB,36420915,5.1,,wikipedia_europe,calendar 2025
+ZRH,32593966,4.5,,wikipedia_europe,calendar 2025
+GVA,17848371,0.3,,wikipedia_europe,calendar 2025
+SYD,42540000,,,wikipedia_syd,calendar 2025 (rounded)
+MEX,44605800,-1.7,,wikipedia_mex,calendar 2025
+PTY,20981855,,,informe_aereo_2025,calendar 2025
+GUA,4355352,,,lahora_gua,calendar 2025

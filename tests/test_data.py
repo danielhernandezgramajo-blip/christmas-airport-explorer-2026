@@ -1,0 +1,116 @@
+"""Validation of the exported dataset. Runs offline against the committed snapshot."""
+import csv
+import json
+import re
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+AIRPORTS = json.loads((ROOT / "site/data/airports.json").read_text(encoding="utf-8"))
+INSIGHTS = json.loads((ROOT / "site/data/insights.json").read_text(encoding="utf-8"))
+BY_CODE = {a["iata"]: a for a in AIRPORTS}
+REQUESTED = "LHR LGW LTN MAD BCN CDG AMS FRA DXB DOH ATL JFK MIA LAX MEX PTY GUA SIN HND IST".split()
+
+
+def curated(name):
+    with open(ROOT / "data/curated" / name, encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def test_requested_airports_present_and_unique():
+    assert len(BY_CODE) == len(AIRPORTS) == 60
+    assert not set(REQUESTED) - set(BY_CODE)
+
+
+# Independent reference positions, so a wrong join to OurAirports is caught.
+@pytest.mark.parametrize("code,lat,lon", [
+    ("LHR", 51.47, -0.45), ("LTN", 51.87, -0.37), ("ATL", 33.64, -84.43), ("DXB", 25.25, 55.36),
+    ("SYD", -33.95, 151.18), ("GUA", 14.58, -90.53), ("PTY", 9.07, -79.38), ("HND", 35.55, 139.78),
+    ("SIN", 1.36, 103.99), ("GRU", -23.43, -46.47), ("IST", 41.26, 28.74), ("GVA", 46.24, 6.11),
+])
+def test_coordinates(code, lat, lon):
+    assert BY_CODE[code]["lat"] == pytest.approx(lat, abs=0.05)
+    assert BY_CODE[code]["lon"] == pytest.approx(lon, abs=0.05)
+
+
+def test_ranks_match_passenger_totals():
+    ranked = [a for a in AIRPORTS if a["global_rank"]]
+    assert [a["global_rank"] for a in ranked] == list(range(1, 51))
+    assert [a["passengers_2025"] for a in AIRPORTS] == sorted((a["passengers_2025"] for a in AIRPORTS), reverse=True)
+    floor = ranked[-1]["passengers_2025"]
+    for a in AIRPORTS:
+        if not a["global_rank"]:
+            assert a["passengers_2025"] < floor and a["region_rank"] is None
+    for region in {a["region"] for a in ranked}:
+        ranks = [a["region_rank"] for a in ranked if a["region"] == region]
+        assert ranks == list(range(1, len(ranks) + 1))
+
+
+def test_uplift_recalculates_from_source_values():
+    for a in AIRPORTS:
+        f = a["forecast"]
+        if f and f["peak_uplift_pct"] is not None:
+            assert f["peak_unit"] == "passengers"
+            expected = (f["peak_value"] / (a["passengers_2025"] / 365) - 1) * 100
+            assert f["peak_uplift_pct"] == pytest.approx(expected, abs=0.06)
+
+
+def test_forecast_dates_are_in_season():
+    for a in AIRPORTS:
+        for day in (a["forecast"] or {}).get("peak_dates", []):
+            assert date(2026, 12, 13) <= date.fromisoformat(day) <= date(2027, 1, 4), a["iata"]
+
+
+def test_every_figure_has_a_source():
+    known = set(INSIGHTS["sources"])
+    for a in AIRPORTS:
+        assert a["passengers_source"] in known
+        for key in ("forecast", "advice", "latest", "last_season"):
+            assert a[key] is None or a[key]["source"] in known
+    for source in INSIGHTS["sources"].values():
+        assert source["url"].startswith("https://") and source["licence"] and source["accessed"]
+
+
+def test_missing_values_are_null_not_zero():
+    assert BY_CODE["SAW"]["eurocontrol"]["dec_2025_delay_minutes"] is None
+    assert BY_CODE["LHR"]["forecast"] is None
+    assert BY_CODE["GUA"]["passengers_yoy"] is None
+    christmas = INSIGHTS["season_days"].index("2025-12-25")
+    assert BY_CODE["DUB"]["eurocontrol"]["season_daily_flights"][christmas] is None
+
+
+def test_tsa_comparison_uses_matching_weekdays():
+    t = INSIGHTS["tsa"]
+    for now, before in zip(t["dates_2026"], t["dates_2025"]):
+        assert date.fromisoformat(now).weekday() == date.fromisoformat(before).weekday()
+    pairs = [(n, b) for n, b in zip(t["values_2026"], t["values_2025"]) if n is not None]
+    now, before = sum(p[0] for p in pairs), sum(p[1] for p in pairs)
+    assert (now, before) == (t["month_to_date_2026"], t["matched_days_2025"])
+    assert t["month_to_date_change_pct"] == pytest.approx((now / before - 1) * 100, abs=0.06)
+
+
+def test_no_oag_figures_are_redistributed():
+    """OAG's terms prohibit redistribution, so OAG may only ever appear as a link."""
+    for path in (ROOT / "data/curated").glob("*.csv"):
+        for row in curated(path.name):
+            if path.name != "sources.csv":
+                assert "oag" not in row.get("source_id", "").lower()
+    assert INSIGHTS["sources"]["oag_link"]["kind"] == "link only"
+
+
+def test_published_files_contain_no_secrets():
+    pattern = re.compile(r"(api[_-]?key|secret|password|bearer)\s*[:=]\s*['\"][\w-]{12,}|gh[pousr]_\w{20,}|AKIA[0-9A-Z]{16}", re.I)
+    for path in (ROOT / "site").rglob("*"):
+        if path.suffix in {".js", ".json", ".html", ".css"} and "vendor" not in path.parts:
+            assert not pattern.search(path.read_text(encoding="utf-8")), path
+
+
+def test_site_paths_are_relative():
+    """GitHub Pages serves project sites from a subpath, so root-relative URLs would break."""
+    html = (ROOT / "site/index.html").read_text(encoding="utf-8")
+    for url in re.findall(r'(?<![\w-])(?:src|href)="([^"]+)"', html):
+        assert not url.startswith("/"), url
+        if not url.startswith(("http", "#")):
+            assert (ROOT / "site" / url).exists(), url

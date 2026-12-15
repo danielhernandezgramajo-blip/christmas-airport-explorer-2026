@@ -1,0 +1,11 @@
+iata,advice,source_id
+ATL,"Arrive at least two hours before a domestic departure, and allow extra time.",adv_atl
+DEN,"Arrive at least two hours before your flight to allow time for security screening.",adv_den
+SEA,"Arrive two hours before domestic flights and three hours before international flights.",adv_sea
+SFO,"The airport cites TSA guidance: two hours before domestic flights, three hours before international flights.",adv_sfo
+MCO,"Be at the security checkpoint two hours before departure.",adv_mco
+CLT,"Reserve parking in advance and allow an extra 30 minutes to get from your car park to the terminal.",clt_wfae
+GVA,"Ideally arrive three hours before your flight during the busy period, and book parking in advance.",gva_deep
+DXB,"Check in online where possible, plan your journey to the airport in advance and check your airline's power bank rules.",dxb_ttj
+GUA,"Arrive early in line with your airline's instructions, and check your documents and destination entry requirements.",lahora_gua
+LHR,"Arrive two hours before domestic and short-haul flights and three hours before long-haul flights, as reported by London Now.",lhr_lnow

@@ -1,0 +1,61 @@
+iata,name,city,region,website,website_check,security_url,security_kind
+ATL,Hartsfield–Jackson Atlanta International,Atlanta,North America,https://www.atl.com/,verified,https://www.atl.com/times/,live
+DXB,Dubai International,Dubai,Middle East,https://dubaiairports.ae/,verified,https://dubaiairports.ae/information/security-customs,info
+HND,Tokyo Haneda,Tokyo,Asia–Pacific,https://tokyo-haneda.com/en/index.html,verified,,
+DFW,Dallas Fort Worth International,Dallas–Fort Worth,North America,https://www.dfwairport.com/,verified,https://www.dfwairport.com/security/,live
+PVG,Shanghai Pudong International,Shanghai,Asia–Pacific,https://www.shairport.com/enpd/,unverified,,
+ORD,Chicago O'Hare International,Chicago,North America,https://www.flychicago.com/ohare/home/pages/default.aspx,verified,https://www.flychicago.com/ohare/myflight/security/pages/default.aspx,info
+LHR,London Heathrow,London,Europe,https://www.heathrow.com/,verified,https://www.heathrow.com/passenger-updates#wait-times,live
+IST,Istanbul Airport,Istanbul,Europe,https://www.istairport.com/en,verified,https://www.istairport.com/en#waitingpoints,live
+CAN,Guangzhou Baiyun International,Guangzhou,Asia–Pacific,https://www.gbiac.net/en,verified,,
+DEN,Denver International,Denver,North America,https://www.flydenver.com/,verified,https://www.flydenver.com/security/,live
+DEL,Indira Gandhi International,Delhi,Asia–Pacific,https://www.newdelhiairport.in/,verified,https://www.newdelhiairport.in/wait-time/departure/,live
+ICN,Seoul Incheon International,Seoul,Asia–Pacific,https://www.airport.kr/ap/en/index.do,unverified,,
+LAX,Los Angeles International,Los Angeles,North America,https://www.flylax.com/,verified,,
+CDG,Paris Charles de Gaulle,Paris,Europe,https://www.parisaeroport.fr/en,verified,https://www.parisaeroport.fr/en/passengers/flight-preparation/security,info
+PEK,Beijing Capital International,Beijing,Asia–Pacific,https://en.bcia.com.cn/,unverified,,
+SIN,Singapore Changi,Singapore,Asia–Pacific,https://www.changiairport.com/en.html,verified,https://www.changiairport.com/en/fly/security-and-baggage-restrictions.html,info
+AMS,Amsterdam Airport Schiphol,Amsterdam,Europe,https://www.schiphol.nl/en/,verified,,
+MAD,Adolfo Suárez Madrid–Barajas,Madrid,Europe,https://www.aena.es/en/adolfo-suarez-madrid-barajas.html,verified,,
+SZX,Shenzhen Bao'an International,Shenzhen,Asia–Pacific,https://www.szairport.com/szairporten/index.shtml,verified,,
+KUL,Kuala Lumpur International,Kuala Lumpur,Asia–Pacific,https://airports.malaysiaairports.com.my/en/klia1,verified,,
+FRA,Frankfurt Airport,Frankfurt,Europe,https://www.frankfurt-airport.com/en.html,verified,,
+BKK,Bangkok Suvarnabhumi,Bangkok,Asia–Pacific,https://suvarnabhumi.airportthai.co.th/,unverified,,
+JFK,New York John F. Kennedy International,New York,North America,https://www.jfkairport.com/,verified,https://www.jfkairport.com/,live
+HKG,Hong Kong International,Hong Kong,Asia–Pacific,https://www.hongkongairport.com/en/,verified,https://www.hongkongairport.com/en/passenger-guide/airport-security/,info
+MCO,Orlando International,Orlando,North America,https://www.flymco.com/,verified,https://www.flymco.com/security/,info
+BCN,Josep Tarradellas Barcelona–El Prat,Barcelona,Europe,https://www.aena.es/en/josep-tarradellas-barcelona-el-prat.html,verified,,
+TFU,Chengdu Tianfu International,Chengdu,Asia–Pacific,,,,
+BOM,Chhatrapati Shivaji Maharaj International,Mumbai,Asia–Pacific,https://www.csmia.adaniairports.com/,unverified,,
+MIA,Miami International,Miami,North America,https://www.miami-airport.com/,unverified,,
+LAS,Harry Reid International,Las Vegas,North America,https://www.harryreidairport.com/,verified,https://www.harryreidairport.com/security-wait-times,live
+CGK,Jakarta Soekarno–Hatta International,Jakarta,Asia–Pacific,https://soekarnohatta-airport.co.id/,unverified,,
+SFO,San Francisco International,San Francisco,North America,https://www.flysfo.com/,verified,https://www.flysfo.com/passengers/flight-info/check-in-security,live
+DOH,Hamad International,Doha,Middle East,https://dohahamadairport.com/,verified,https://dohahamadairport.com/airport-guide/at-the-airport/security-customs,info
+PKX,Beijing Daxing International,Beijing,Asia–Pacific,,,,
+CLT,Charlotte Douglas International,Charlotte,North America,https://www.cltairport.com/,verified,https://www.cltairport.com/airport-info/security/,live
+JED,King Abdulaziz International,Jeddah,Middle East,https://www.kaia.sa/,unverified,,
+SEA,Seattle–Tacoma International,Seattle,North America,https://www.portseattle.org/sea,verified,https://www.portseattle.org/page/live-estimated-checkpoint-wait-times,live
+MNL,Ninoy Aquino International,Manila,Asia–Pacific,https://newnaia.com.ph/,unverified,,
+PHX,Phoenix Sky Harbor International,Phoenix,North America,https://www.skyharbor.com/,verified,,
+FCO,Rome Fiumicino Leonardo da Vinci,Rome,Europe,https://www.adr.it/fiumicino,verified,,
+HGH,Hangzhou Xiaoshan International,Hangzhou,Asia–Pacific,https://www.hzairport.com/,unverified,,
+SHA,Shanghai Hongqiao International,Shanghai,Asia–Pacific,https://www.shairport.com/enhq/index.html,unverified,,
+CKG,Chongqing Jiangbei International,Chongqing,Asia–Pacific,,,,
+KMG,Kunming Changshui International,Kunming,Asia–Pacific,,,,
+XIY,Xi'an Xianyang International,Xi'an,Asia–Pacific,https://www.xxia.com/,unverified,,
+SAW,Istanbul Sabiha Gökçen International,Istanbul,Europe,https://www.sabihagokcen.aero/homepage,verified,,
+IAH,Houston George Bush Intercontinental,Houston,North America,https://www.fly2houston.com/iah/,verified,,
+TPE,Taiwan Taoyuan International,Taipei,Asia–Pacific,https://www.taoyuan-airport.com/,unverified,,
+YYZ,Toronto Pearson International,Toronto,North America,https://www.torontopearson.com/en,verified,https://www.torontopearson.com/en/departures/security,info
+GRU,São Paulo/Guarulhos International,São Paulo,Latin America & Caribbean,https://www.gru.com.br/en,verified,,
+LGW,London Gatwick,London,Europe,https://www.gatwickairport.com/,verified,https://www.gatwickairport.com/passenger-guides/security.html,info
+LTN,London Luton,London,Europe,https://www.london-luton.co.uk/,verified,https://www.london-luton.co.uk/inside-lla/security,info
+MAN,Manchester Airport,Manchester,Europe,https://www.manchesterairport.co.uk/,verified,https://www.manchesterairport.co.uk/at-the-airport/security-and-immigration/,info
+DUB,Dublin Airport,Dublin,Europe,https://www.dublinairport.com/,verified,,
+ZRH,Zurich Airport,Zurich,Europe,https://www.flughafen-zuerich.ch/en/passengers,verified,https://www.flughafen-zuerich.ch/en/passengers/fly/all-about-the-flight/security-check,info
+GVA,Geneva Airport,Geneva,Europe,https://www.gva.ch/en/passengers,verified,https://www.gva.ch/en/passengers/travel-preparation,info
+SYD,Sydney Kingsford Smith,Sydney,Asia–Pacific,https://www.sydneyairport.com.au/,verified,,
+MEX,Mexico City Benito Juárez International,Mexico City,Latin America & Caribbean,https://www.aicm.com.mx/,verified,,
+PTY,Panama City Tocumen International,Panama City,Latin America & Caribbean,https://www.tocumenpanama.aero/,verified,,
+GUA,Guatemala City La Aurora International,Guatemala City,Latin America & Caribbean,https://dgac.gob.gt/,verified,,
