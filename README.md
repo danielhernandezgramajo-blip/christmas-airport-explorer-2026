@@ -11,6 +11,8 @@ Holiday Season 2026–27, with a focus on 15 December 2026 to 5 January 2027.
 ## What it does
 
 - **Check my connection.** Enter three airports, a date and your flight times. HolidayFlight shows the time you have, the steps you face and three things to do.
+- **See your terminals.** Add your airlines, if you know them, to see where you land and leave, how to get between terminals and whether you pass security again. You can correct any terminal.
+- **Know the checks you face.** Passport control, customs, bags, check-in, security and terminal changes are judged separately, with links to official pages. Entry and transit visas get a general alert, never personal advice.
 - **Try a delay.** A slider from 0 to 2 hours shows what is left if the first flight is late, with last season's average or slower immigration wait where one is recorded.
 - **When to arrive.** One time to be at the airport, from published airport or airline advice.
 - **Look up an airport.** Busy days, advice and official links for 60 airports.
@@ -21,7 +23,9 @@ Holiday Season 2026–27, with a focus on 15 December 2026 to 5 January 2027.
 | ![Connection result styled as a boarding pass](docs/screenshots/02-connection.png) | ![Recommended airport arrival time](docs/screenshots/03-departure.png) |
 | ![Airport details beside a map](docs/screenshots/04-map.png) | ![Calendar of published busy days](docs/screenshots/05-analytics.png) |
 
-On a phone: [home](docs/screenshots/06-mobile-home.png), [connection](docs/screenshots/07-mobile-connection.png), [arrival time](docs/screenshots/08-mobile-departure.png), [delay slider](docs/screenshots/09-mobile-delay.png), [shared card](docs/screenshots/10-journey-card.png).
+![Expected terminals and how to change between them](docs/screenshots/11-terminals.png)
+
+On a phone: [home](docs/screenshots/06-mobile-home.png), [connection](docs/screenshots/07-mobile-connection.png), [terminals](docs/screenshots/12-mobile-terminals.png), [arrival time](docs/screenshots/08-mobile-departure.png), [delay slider](docs/screenshots/09-mobile-delay.png), [shared card](docs/screenshots/10-journey-card.png).
 
 ## What the result means
 
@@ -46,7 +50,7 @@ The site is plain HTML, CSS and JavaScript with no build step. It uses Leaflet f
 |---|---|
 | `data/curated/` | Figures copied from published sources, each with a source ID |
 | `scripts/` | Download, build and publishing scripts |
-| `site/` | The published website. `assets/planner.js` holds the connection and departure logic |
+| `site/` | The published website. `assets/planner.js` holds the connection and departure logic, and `assets/transit.js` the terminal and transit rules |
 | `tests/` | Data validation and browser checks |
 | `docs/` | Methodology, data sources and licences |
 
@@ -62,7 +66,9 @@ The main sources are US Customs and Border Protection, the UK Civil Aviation Aut
 - It is a dated snapshot, not live information. Always follow your airline.
 - Coverage differs by airport. US airports have the most data. Madrid, Tocumen and La Aurora have no open figures for waits or arrival delays.
 - Past waits are records, not forecasts. US immigration waits cover 14 airports.
-- Minimum connection times belong to airlines and tickets. Published guidance was found for Gatwick and Schiphol only.
+- Minimum connection times belong to airlines and tickets. Published guidance was found for Gatwick, Schiphol and Paris CDG only.
+- Airline terminals cover New York JFK, Heathrow, Gatwick, Madrid, Barcelona, Paris CDG, Frankfurt, Dubai, Dallas Fort Worth, Chicago O'Hare and Los Angeles. Amsterdam, Doha and Istanbul have one terminal building. At Tocumen only Copa is covered. Atlanta and Miami let you choose a terminal, but have no airline list. La Aurora has none. Elsewhere the site says it cannot verify the terminal.
+- Terminals change without notice. They are shown as expected, never as confirmed flight information.
 - No open source gives past security waits or walking times, so none are estimated.
 - Bag and security exceptions in the US are pilots and can change.
 - December 2026 scheduled seats are not shown. OAG's terms prohibit republishing them, so the site links to OAG.

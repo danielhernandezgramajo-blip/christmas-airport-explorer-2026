@@ -782,6 +782,348 @@
    "licence": "Facts cited with link",
    "used_for": "Passport control on Schengen connections and the Entry/Exit System",
    "accessed": "2026-12-15"
+  },
+  "jfk_airlines": {
+   "publisher": "JFK Airport",
+   "title": "Airlines by terminal",
+   "url": "https://www.jfkairport.com/flights/airlines",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Airline terminals",
+   "accessed": "2026-12-16"
+  },
+  "jfk_connect": {
+   "publisher": "JFK Airport",
+   "title": "Connections guide",
+   "url": "https://www.jfkairport.com/flights/connections-guide",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Transfers between terminals, customs and recheck",
+   "accessed": "2026-12-16"
+  },
+  "lhr_terminals": {
+   "publisher": "Heathrow Airport",
+   "title": "Which terminal",
+   "url": "https://www.heathrow.com/at-the-airport/terminal-guides/which-terminal",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Airline terminals, by route",
+   "accessed": "2026-12-16"
+  },
+  "lgw_terminals": {
+   "publisher": "London Gatwick",
+   "title": "Which terminal",
+   "url": "https://www.gatwickairport.com/flights/which-terminal.html",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Airline terminals",
+   "accessed": "2026-12-16"
+  },
+  "mad_airlines": {
+   "publisher": "Aena",
+   "title": "Madrid-Barajas airlines",
+   "url": "https://www.aena.es/en/adolfo-suarez-madrid-barajas/airlines-and-destinations/airlines.html",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Airline terminals",
+   "accessed": "2026-12-16"
+  },
+  "mad_connect": {
+   "publisher": "Aena",
+   "title": "Madrid-Barajas connecting flights",
+   "url": "https://www.aena.es/en/adolfo-suarez-madrid-barajas/airport-services/connecting-flights.html",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Passport, security and terminal rules",
+   "accessed": "2026-12-16"
+  },
+  "mad_bus": {
+   "publisher": "Aena",
+   "title": "Madrid-Barajas transport between terminals",
+   "url": "https://www.aena.es/en/adolfo-suarez-madrid-barajas/airport-services/transport-between-terminals.html",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Bus between terminals",
+   "accessed": "2026-12-16"
+  },
+  "bcn_airlines": {
+   "publisher": "Aena",
+   "title": "Barcelona-El Prat airlines",
+   "url": "https://www.aena.es/en/josep-tarradellas-barcelona-el-prat/airlines-and-destinations/airlines.html",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Airline terminals",
+   "accessed": "2026-12-16"
+  },
+  "bcn_connect": {
+   "publisher": "Aena",
+   "title": "Barcelona-El Prat connecting flights",
+   "url": "https://www.aena.es/en/josep-tarradellas-barcelona-el-prat/airport-services/connecting-flights.html",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Passport, security and terminal rules",
+   "accessed": "2026-12-16"
+  },
+  "cdg_airlines": {
+   "publisher": "Paris Aéroport",
+   "title": "Airlines flying from Paris",
+   "url": "https://www.parisaeroport.fr/en/passengers/flights/airlines",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Airline terminals",
+   "accessed": "2026-12-16"
+  },
+  "cdg_connect": {
+   "publisher": "Paris Aéroport",
+   "title": "Connecting flights",
+   "url": "https://www.parisaeroport.fr/en/passengers/flights/connecting-flights",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Shuttles and recommended connection times",
+   "accessed": "2026-12-16"
+  },
+  "fra_airlines": {
+   "publisher": "Frankfurt Airport",
+   "title": "Airlines A to Z",
+   "url": "https://www.frankfurt-airport.com/en/flights-and-transfer/airlines-a-to-z.html",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Airline terminals",
+   "accessed": "2026-12-16"
+  },
+  "fra_transfer": {
+   "publisher": "Frankfurt Airport",
+   "title": "Transferring at FRA",
+   "url": "https://www.frankfurt-airport.com/en/flights-and-transfer/transferring-at-fra.html",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Train between terminals",
+   "accessed": "2026-12-16"
+  },
+  "dxb_airlines": {
+   "publisher": "Dubai Airports",
+   "title": "Airlines",
+   "url": "https://dubaiairports.ae/airlines",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Airline terminals",
+   "accessed": "2026-12-16"
+  },
+  "dxb_transfer": {
+   "publisher": "Dubai Airports",
+   "title": "Transfers",
+   "url": "https://dubaiairports.ae/information/transfers",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Transfer desks and separate tickets",
+   "accessed": "2026-12-16"
+  },
+  "dfw_airlines": {
+   "publisher": "Dallas Fort Worth Airport",
+   "title": "Airlines",
+   "url": "https://www.dfwairport.com/explore/plan/airlines/",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Airline terminals",
+   "accessed": "2026-12-16"
+  },
+  "dfw_connect": {
+   "publisher": "Dallas Fort Worth Airport",
+   "title": "Connecting at DFW",
+   "url": "https://www.dfwairport.com/explore/plan/connect/",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Skylink ride times and international arrivals",
+   "accessed": "2026-12-16"
+  },
+  "ord_airlines": {
+   "publisher": "Chicago O'Hare International Airport",
+   "title": "Airlines",
+   "url": "https://www.flychicago.com/ohare/myflight/airlines/pages/default.aspx",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Airline terminals",
+   "accessed": "2026-12-16"
+  },
+  "ord_transfer": {
+   "publisher": "Chicago O'Hare International Airport",
+   "title": "Transfer between terminals",
+   "url": "https://www.flychicago.com/ohare/ServicesAmenities/services/Pages/tbt.aspx",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Airside bus and airport train",
+   "accessed": "2026-12-16"
+  },
+  "lax_airlines": {
+   "publisher": "Los Angeles World Airports",
+   "title": "LAX airline list",
+   "url": "https://www.flylax.com/lax-airline-list",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Airline terminals",
+   "accessed": "2026-12-16"
+  },
+  "lax_terminals": {
+   "publisher": "Los Angeles World Airports",
+   "title": "LAX terminal maps",
+   "url": "https://www.flylax.com/lax-terminal-maps",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Terminal changes and closures",
+   "accessed": "2026-12-16"
+  },
+  "atl_faq": {
+   "publisher": "Hartsfield-Jackson Atlanta International Airport",
+   "title": "Frequently asked questions",
+   "url": "https://www.atl.com/faq/",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Customs, recheck and the Plane Train",
+   "accessed": "2026-12-16"
+  },
+  "mia_arrivals": {
+   "publisher": "Miami International Airport",
+   "title": "International arrivals",
+   "url": "https://www.miami-airport.com/international-travel-arrivals.asp",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Terminal names. Read through search results only: the site could not be opened",
+   "accessed": "2026-12-16"
+  },
+  "pty_info": {
+   "publisher": "Tocumen International Airport",
+   "title": "Airport information",
+   "url": "https://www.tocumenaero.com/en/informacion",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Terminal names",
+   "accessed": "2026-12-16"
+  },
+  "copa_t2": {
+   "publisher": "Copa Airlines",
+   "title": "Operations in Terminal 2",
+   "url": "https://www.copaair.com/pt-cr/noticias/copa-airlines-operara-en-la-terminal-2/",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Copa terminals. Read through search results only",
+   "accessed": "2026-12-16"
+  },
+  "copa_transit": {
+   "publisher": "Copa Airlines",
+   "title": "Customs on a connection in Panama",
+   "url": "https://help.copaair.com/hc/en-us/articles/360051190194",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Transit in Panama. Read through search results only",
+   "accessed": "2026-12-16"
+  },
+  "doh_transfer": {
+   "publisher": "Hamad International Airport",
+   "title": "Transfers",
+   "url": "https://dohahamadairport.com/airport-guide/at-the-airport/transfers",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Security, visas and the single terminal",
+   "accessed": "2026-12-16"
+  },
+  "ist_transfer": {
+   "publisher": "Istanbul Airport",
+   "title": "Transfer passenger guide",
+   "url": "https://www.istairport.com/en/flights/airport-guides/transfer-passenger-guide",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Transfer security and separate flights",
+   "accessed": "2026-12-16"
+  },
+  "ams_transfer": {
+   "publisher": "Amsterdam Airport Schiphol",
+   "title": "Smooth transfers",
+   "url": "https://www.schiphol.nl/en/prepare-for-your-flight-at-schiphol/smooth-transfers/",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Bags on connections",
+   "accessed": "2026-12-16"
+  },
+  "cbp_entry": {
+   "publisher": "US Customs and Border Protection",
+   "title": "Clearing customs when connecting in the US",
+   "url": "https://www.help.cbp.gov/s/article/Article-1188?language=en_US",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Entry at the first US airport",
+   "accessed": "2026-12-16"
+  },
+  "us_esta": {
+   "publisher": "US Customs and Border Protection",
+   "title": "ESTA questions",
+   "url": "https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Permission to transit the US. Read through search results only",
+   "accessed": "2026-12-16"
+  },
+  "us_transit": {
+   "publisher": "US Department of State",
+   "title": "Transit visa",
+   "url": "https://travel.state.gov/content/travel/en/us-visas/other-visa-categories/transit.html",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Permission to transit the US. Read through search results only",
+   "accessed": "2026-12-16"
+  },
+  "uk_transit": {
+   "publisher": "UK Government",
+   "title": "Visa to pass through the UK in transit",
+   "url": "https://www.gov.uk/transit-visa/overview",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Permission to transit the UK",
+   "accessed": "2026-12-16"
+  },
+  "eu_transit_visa": {
+   "publisher": "European Union",
+   "title": "Visa Code, Regulation (EC) 810/2009",
+   "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02009R0810-20240628",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Airport transit visas. Read through search results only",
+   "accessed": "2026-12-16"
+  },
+  "ca_transit": {
+   "publisher": "Government of Canada",
+   "title": "Transit through Canada",
+   "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/transit.html",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Permission to transit Canada",
+   "accessed": "2026-12-16"
+  },
+  "ae_transit": {
+   "publisher": "UAE Government",
+   "title": "Transit visa",
+   "url": "https://u.ae/en/information-and-services/visa-and-emirates-id/Types-of-visas/transit-visa",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Permission to transit the UAE. Read through search results only",
+   "accessed": "2026-12-16"
+  },
+  "tr_transit": {
+   "publisher": "Republic of Türkiye Ministry of Foreign Affairs",
+   "title": "Frequently asked questions",
+   "url": "https://www.mfa.gov.tr/frequently-asked-questions.en.mfa",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Permission to transit Türkiye. Read through search results only",
+   "accessed": "2026-12-16"
+  },
+  "delta_sbt": {
+   "publisher": "Delta Air Lines",
+   "title": "Seamless Baggage Transfer",
+   "url": "https://news.delta.com/delta-gives-customers-back-time-seamless-baggage-transfer-tsa-precheck-touchless-id-and-uber-drop",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Routes where bags are not collected in the US",
+   "accessed": "2026-12-16"
   }
  }
 }

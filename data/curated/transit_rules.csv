@@ -1,0 +1,19 @@
+iata,procedure,from_zone,to_zone,status,text,source_id
+LHR,security,*,*,required,Every connecting passenger at Heathrow goes through security.,lhr_connect
+LHR,entry,I,I,not,"On one booking, most Heathrow connections do not involve passport control.",lhr_connect
+LGW,entry,I,I,required,"Gatwick has no airside transit. Arriving from abroad, you pass UK border control.",lgw_connect
+LGW,security,*,*,required,You go through security again at Gatwick.,lgw_connect
+MAD,entry,N,N,not,"Within one terminal, Madrid lists no passport control between two flights outside Schengen.",mad_connect
+MAD,security,S,*,not,"Within one terminal, Madrid lists no security check for flights arriving from the Schengen area.",mad_connect
+MAD,security,N,*,required,Madrid checks passengers arriving from outside the Schengen area.,mad_connect
+BCN,entry,N,N,required,"Barcelona lists passport control for this route, even within Terminal 1.",bcn_connect
+BCN,security,S,*,not,"Within Terminal 1, Barcelona lists no security check for flights arriving from the Schengen area.",bcn_connect
+BCN,security,N,*,required,Barcelona checks passengers arriving from outside the Schengen area.,bcn_connect
+AMS,entry,N,N,not,You can stay in the international area between two flights outside Schengen.,nl_transit
+CDG,security,*,*,conditional,"Paris Aéroport mentions security and border checks for connections, but not for which routes.",cdg_connect
+DXB,entry,I,I,not,Dubai Airports lists passport control only when your flights are on separate tickets.,dxb_transfer
+DOH,entry,I,I,not,Hamad keeps connecting passengers inside the airport. Do not follow the Arrivals signs.,doh_transfer
+DOH,security,*,*,required,Hand luggage is screened before you enter the terminal.,doh_transfer
+IST,entry,I,I,not,You stay in the international transfer area.,ist_transfer
+IST,security,I,I,required,Istanbul lists a transfer security check between two international flights.,ist_transfer
+PTY,entry,I,I,not,Copa says you skip immigration and customs if you stay in the transit area.,copa_transit

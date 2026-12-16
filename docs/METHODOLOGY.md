@@ -1,6 +1,6 @@
 # HolidayFlight methodology
 
-Snapshot date: 15 December 2026.
+Snapshot date: 15 December 2026. Terminals and transit rules: 16 December 2026.
 
 ## Types of figure
 
@@ -27,7 +27,7 @@ The logic is in `site/assets/planner.js`. It gives the time available. It does n
 |---|---|
 | Not enough time | Nothing is left before the gate buffer, even with an on-time landing |
 | Very short connection | The average immigration wait alone uses all the time |
-| Shorter than advised | Below connection guidance published for Gatwick or Schiphol |
+| Shorter than advised | Below connection guidance published for Gatwick, Schiphol or Paris CDG |
 | Risky on separate tickets | Layover, after the average immigration wait, is below the arrival advice for a new trip |
 | Little room for delays | Landing an hour late, with the slower wait, leaves nothing |
 | Self-transfer: confirm each step | Separate tickets that pass the checks above |
@@ -56,6 +56,50 @@ Recalculated from the source file on 15 December 2026, for flights that landed b
 
 UK arrival delays combine the Civil Aviation Authority's percentage bands, weighted by flights. They are shown as context and do not change the result.
 
+## Terminals and transit
+
+The logic is in `site/assets/transit.js`, and the facts are in `data/curated/`:
+
+| File | Contents |
+|---|---|
+| `airline_terminals.csv` | Airport, airline, arrival and departure terminals, type of flight, routes, hours, note, source, date verified, and start and end dates where published |
+| `terminals.csv` | Terminal names, and the matching name in the US immigration file |
+| `terminal_transfers.csv` | How to change terminal, whether you leave the secure area, security, published ride time, published connection time |
+| `transit_rules.csv` | Airport rules for passport control and security |
+| `entry_documents.csv` | General travel document alerts by country |
+
+**Expected terminals.** The most specific published line wins: route, then hours, then type of flight. If several terminals remain, all are shown and the traveller is asked to check. The traveller's own choice always replaces the expected terminal. Airlines are the operating airline, not the one that sold the ticket.
+
+| Airport | Airlines listed |
+|---|---|
+| DXB | 88 |
+| LHR | 82 |
+| MAD | 80 |
+| FRA | 77 |
+| BCN | 76 |
+| LAX | 71 |
+| JFK | 69 |
+| CDG | 60 |
+| LGW | 50 |
+| ORD | 47 |
+| DFW | 20 |
+| PTY | 1 |
+
+Amsterdam, Doha and Istanbul have one terminal building. Atlanta and Miami have terminal names but no airline list: Atlanta's page gives no concourses, and Miami's site could not be opened. No official list was found for La Aurora.
+
+**Eight checks.** Entry immigration, exit passport control, customs, baggage collection, baggage recheck, check-in, security and terminal transfer are judged separately. Each is Required, Normally not required, Conditional or Unable to verify, with a reason and, where there is one, a source.
+
+- An unanswered question gives Conditional. A missing rule gives Unable to verify. Neither is treated as "not required".
+- In the US, immigration and customs happen at the first airport, even between two international flights. Preclearance counts only when the traveller confirms it.
+- Zones are domestic, Schengen and outside Schengen. Terminal changes outside the secure area can also mean entering the country.
+- Gatwick has no airside transit, so international connections pass UK border control there. At Heathrow, most connections on one booking stay airside, and everyone passes security.
+- Madrid, Barcelona, Doha, Istanbul and Dubai follow the rules on each airport's own connection page. They are not applied to other airports in the region.
+- Bag exceptions on US routes apply only to the airlines that run them.
+
+**Terminal records for immigration.** Terminal figures are used for JFK Terminals 4 and 8, Atlanta Concourses E and F, the three Miami terminals, and Los Angeles Terminals 7 and B. JFK Terminals 1, 5 and 7 are left out because airlines or arrival halls have moved since last season. If an hour has fewer than 1,000 passengers at the terminal, the airport figure for that hour is used and labelled.
+
+**Documents.** Alerts are general. The site does not ask for nationality, passport number or booking reference, and gives no personal visa decision.
+
 ## Arrival advice
 
 Airport advice comes first, then airline advice for that airport, then general advice for the region. General advice is labelled. It already includes security, so security is not added again. Advised times are recommendations, not measured waits.
@@ -78,13 +122,17 @@ Monthly or seasonal totals are never split into daily estimates.
 
 ## Validation
 
-`scripts/build_data.py` stops if coordinates are out of range, a source is missing, or published ranks disagree with passenger totals. `tests/test_data.py` then checks coordinates against reference positions, recalculates derived figures, confirms that missing values are stored as null, and confirms that no OAG figures are present. `tests/browser_check.mjs` checks twelve sample journeys, the delay slider, older shared links, search, filters, all 60 panels, keyboard use, WCAG 2.2 AA rules that can be tested automatically, and narrow screens.
+`scripts/build_data.py` stops if coordinates are out of range, a source is missing, or published ranks disagree with passenger totals. `tests/test_data.py` then checks coordinates against reference positions, recalculates derived figures, confirms that missing values are stored as null, and confirms that no OAG figures are present. `tests/browser_check.mjs` checks twenty sample journeys, the delay slider, older shared links, search, filters, all 60 panels, keyboard use, WCAG 2.2 AA rules that can be tested automatically, and narrow screens.
 
 `tests/planner_check.mjs` checks the planner: overnight and invalid layovers, domestic and international rules, single and separate tickets, deadlines, missing data, links, and that a shorter layover never gets a better result.
 
 Automated accessibility checks find only some problems. The site has not been tested with screen reader users.
 
 ## Known data issues
+
+- Madrid's introduction says changing terminal means entering Spain, but its detailed list gives an airside shuttle between T1 and T4S for flights outside Schengen without bags. The site shows this as Conditional.
+- Paris Aéroport lists two terminals for some airlines, such as 2C and 3. Both are shown.
+- Pages from Miami Airport, Copa, the US State Department, the EU, the UAE and Türkiye could not be opened directly, so those facts were read through search results.
 
 - La Aurora's 2025 total varies between sources, from 4,355,352 to about 5 million. The lower, more precise figure is used.
 - Melbourne was left out because no total for calendar 2025 was found.

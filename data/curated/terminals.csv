@@ -1,0 +1,65 @@
+iata,code,name,cbp_terminal,source_id
+JFK,1,Terminal 1,,jfk_airlines
+JFK,4,Terminal 4,Terminal 4 (IAT),jfk_airlines
+JFK,5,Terminal 5,,jfk_airlines
+JFK,6,Terminal 6,,jfk_airlines
+JFK,8,Terminal 8,Terminal 8 (American),jfk_airlines
+LHR,2,Terminal 2,,lhr_terminals
+LHR,3,Terminal 3,,lhr_terminals
+LHR,4,Terminal 4,,lhr_terminals
+LHR,5,Terminal 5,,lhr_terminals
+LGW,N,North Terminal,,lgw_terminals
+LGW,S,South Terminal,,lgw_terminals
+MAD,1,Terminal 1,,mad_airlines
+MAD,2,Terminal 2,,mad_airlines
+MAD,3,Terminal 3,,mad_airlines
+MAD,4,Terminal 4,,mad_airlines
+MAD,4S,Terminal 4S,,mad_airlines
+BCN,1,Terminal 1,,bcn_airlines
+BCN,2,Terminal 2,,bcn_airlines
+CDG,1,Terminal 1,,cdg_airlines
+CDG,2A,Terminal 2A,,cdg_airlines
+CDG,2B,Terminal 2B,,cdg_airlines
+CDG,2C,Terminal 2C,,cdg_airlines
+CDG,2D,Terminal 2D,,cdg_airlines
+CDG,2E,Terminal 2E,,cdg_airlines
+CDG,2F,Terminal 2F,,cdg_airlines
+CDG,2G,Terminal 2G,,cdg_airlines
+CDG,3,Terminal 3,,cdg_airlines
+FRA,1,Terminal 1,,fra_airlines
+FRA,3,Terminal 3,,fra_airlines
+DXB,1,Terminal 1,,dxb_airlines
+DXB,2,Terminal 2,,dxb_airlines
+DXB,3,Terminal 3,,dxb_airlines
+DFW,A,Terminal A,,dfw_airlines
+DFW,B,Terminal B,,dfw_airlines
+DFW,C,Terminal C,,dfw_airlines
+DFW,D,Terminal D,Terminal D,dfw_airlines
+DFW,E,Terminal E,,dfw_airlines
+ORD,1,Terminal 1,,ord_airlines
+ORD,2,Terminal 2,,ord_airlines
+ORD,3,Terminal 3,,ord_airlines
+ORD,5,Terminal 5,Terminal 5,ord_airlines
+LAX,1,Terminal 1,,lax_airlines
+LAX,2,Terminal 2,,lax_airlines
+LAX,3,Terminal 3,,lax_airlines
+LAX,4,Terminal 4,,lax_airlines
+LAX,6,Terminal 6,,lax_airlines
+LAX,7,Terminal 7,Satellite 7,lax_airlines
+LAX,8,Terminal 8,,lax_airlines
+LAX,B,Terminal B,Tom Bradley International Terminal,lax_airlines
+ATL,T,Concourse T,,atl_faq
+ATL,A,Concourse A,,atl_faq
+ATL,B,Concourse B,,atl_faq
+ATL,C,Concourse C,,atl_faq
+ATL,D,Concourse D,,atl_faq
+ATL,E,Concourse E,Concourse E,atl_faq
+ATL,F,Concourse F,Concourse F,atl_faq
+MIA,N,North Terminal,North Terminal,mia_arrivals
+MIA,C,Central Terminal,Central Terminal,mia_arrivals
+MIA,S,South Terminal,South Terminal,mia_arrivals
+PTY,1,Terminal 1,,pty_info
+PTY,2,Terminal 2,,pty_info
+AMS,MAIN,One terminal building,,ams_transfer
+DOH,MAIN,One terminal building,,doh_transfer
+IST,MAIN,One terminal building,,ist_transfer

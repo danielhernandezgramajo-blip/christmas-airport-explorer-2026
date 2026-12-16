@@ -1,0 +1,8 @@
+region,airside_visa,text,source_ids
+US,always,"The US has no airside transit, so even a short connection means entering the country. Visitors normally need an ESTA or a visa.",us_esta us_transit
+GB,some,"Some travellers need a transit visa for the UK, even without passing border control.",uk_transit
+SCHENGEN,some,"Nationals of some countries need an airport transit visa for the Schengen area, even if they stay airside.",eu_transit_visa
+CA,some,Travellers connecting in Canada may need an eTA or a transit visa.,ca_transit
+AE,entry,You may need a UAE visa if you leave the transit area.,ae_transit
+QA,entry,Hamad says no transit visa is needed if you stay inside the airport. Leaving it may need one.,doh_transfer
+TR,some,"Türkiye asks for no transit visa if you stay in the transit lounge, but embassies list exceptions for some nationalities and routes.",tr_transit

@@ -1,6 +1,6 @@
 # Data sources and licences
 
-All sources were checked on 15 December 2026. The same list is in `data/curated/sources.csv`.
+Sources were checked on 15 December 2026, and those for terminals and transit on 16 December 2026. The same list is in `data/curated/sources.csv`.
 
 ## OAG
 
@@ -13,6 +13,7 @@ OAG publishes monthly rankings by scheduled seats, including December 2026. Its 
 - **Wikipedia** tables are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Passenger totals and ranks taken from them, in `data/curated/annual_passengers_2025.csv` and `site/data/airports.json`, stay under that licence. They were reformatted and joined with other sources.
 - **Hopper** allows its research data to be reused with a citation.
 - **US government** works are in the public domain.
+- **Airport and airline pages** are used for individual facts, such as which terminal an airline uses, with a link and the date checked. Their text, maps and images are not reproduced.
 - **Press reports and operator releases** are used for individual facts, with a link. Their text is not reproduced.
 
 ## All sources
@@ -80,6 +81,44 @@ OAG publishes monthly rankings by scheduled seats, including December 2026. Its 
 | [The Points Guy: Airports with One Stop Security](https://thepointsguy.com/airline/one-stop-security-airports/) | Other routes in the US bag and security pilots | Facts cited with link |
 | [European Commission: Schengen area](https://home-affairs.ec.europa.eu/policies/schengen/schengen-area_en) | List of Schengen countries | Reuse permitted with credit |
 | [Royal Netherlands Marechaussee: Transit at a Dutch airport](https://english.marechaussee.nl/topics/b/border-control-passengers/for-international-travellers/transit-at-a-dutch-airport) | Passport control on Schengen connections and the Entry/Exit System | Facts cited with link |
+| [JFK Airport: Airlines by terminal](https://www.jfkairport.com/flights/airlines) | Airline terminals | Facts cited with link |
+| [JFK Airport: Connections guide](https://www.jfkairport.com/flights/connections-guide) | Transfers between terminals, customs and recheck | Facts cited with link |
+| [Heathrow Airport: Which terminal](https://www.heathrow.com/at-the-airport/terminal-guides/which-terminal) | Airline terminals, by route | Facts cited with link |
+| [London Gatwick: Which terminal](https://www.gatwickairport.com/flights/which-terminal.html) | Airline terminals | Facts cited with link |
+| [Aena: Madrid-Barajas airlines](https://www.aena.es/en/adolfo-suarez-madrid-barajas/airlines-and-destinations/airlines.html) | Airline terminals | Facts cited with link |
+| [Aena: Madrid-Barajas connecting flights](https://www.aena.es/en/adolfo-suarez-madrid-barajas/airport-services/connecting-flights.html) | Passport, security and terminal rules | Facts cited with link |
+| [Aena: Madrid-Barajas transport between terminals](https://www.aena.es/en/adolfo-suarez-madrid-barajas/airport-services/transport-between-terminals.html) | Bus between terminals | Facts cited with link |
+| [Aena: Barcelona-El Prat airlines](https://www.aena.es/en/josep-tarradellas-barcelona-el-prat/airlines-and-destinations/airlines.html) | Airline terminals | Facts cited with link |
+| [Aena: Barcelona-El Prat connecting flights](https://www.aena.es/en/josep-tarradellas-barcelona-el-prat/airport-services/connecting-flights.html) | Passport, security and terminal rules | Facts cited with link |
+| [Paris Aéroport: Airlines flying from Paris](https://www.parisaeroport.fr/en/passengers/flights/airlines) | Airline terminals | Facts cited with link |
+| [Paris Aéroport: Connecting flights](https://www.parisaeroport.fr/en/passengers/flights/connecting-flights) | Shuttles and recommended connection times | Facts cited with link |
+| [Frankfurt Airport: Airlines A to Z](https://www.frankfurt-airport.com/en/flights-and-transfer/airlines-a-to-z.html) | Airline terminals | Facts cited with link |
+| [Frankfurt Airport: Transferring at FRA](https://www.frankfurt-airport.com/en/flights-and-transfer/transferring-at-fra.html) | Train between terminals | Facts cited with link |
+| [Dubai Airports: Airlines](https://dubaiairports.ae/airlines) | Airline terminals | Facts cited with link |
+| [Dubai Airports: Transfers](https://dubaiairports.ae/information/transfers) | Transfer desks and separate tickets | Facts cited with link |
+| [Dallas Fort Worth Airport: Airlines](https://www.dfwairport.com/explore/plan/airlines/) | Airline terminals | Facts cited with link |
+| [Dallas Fort Worth Airport: Connecting at DFW](https://www.dfwairport.com/explore/plan/connect/) | Skylink ride times and international arrivals | Facts cited with link |
+| [Chicago O'Hare International Airport: Airlines](https://www.flychicago.com/ohare/myflight/airlines/pages/default.aspx) | Airline terminals | Facts cited with link |
+| [Chicago O'Hare International Airport: Transfer between terminals](https://www.flychicago.com/ohare/ServicesAmenities/services/Pages/tbt.aspx) | Airside bus and airport train | Facts cited with link |
+| [Los Angeles World Airports: LAX airline list](https://www.flylax.com/lax-airline-list) | Airline terminals | Facts cited with link |
+| [Los Angeles World Airports: LAX terminal maps](https://www.flylax.com/lax-terminal-maps) | Terminal changes and closures | Facts cited with link |
+| [Hartsfield-Jackson Atlanta International Airport: Frequently asked questions](https://www.atl.com/faq/) | Customs, recheck and the Plane Train | Facts cited with link |
+| [Miami International Airport: International arrivals](https://www.miami-airport.com/international-travel-arrivals.asp) | Terminal names. Read through search results only: the site could not be opened | Facts cited with link |
+| [Tocumen International Airport: Airport information](https://www.tocumenaero.com/en/informacion) | Terminal names | Facts cited with link |
+| [Copa Airlines: Operations in Terminal 2](https://www.copaair.com/pt-cr/noticias/copa-airlines-operara-en-la-terminal-2/) | Copa terminals. Read through search results only | Facts cited with link |
+| [Copa Airlines: Customs on a connection in Panama](https://help.copaair.com/hc/en-us/articles/360051190194) | Transit in Panama. Read through search results only | Facts cited with link |
+| [Hamad International Airport: Transfers](https://dohahamadairport.com/airport-guide/at-the-airport/transfers) | Security, visas and the single terminal | Facts cited with link |
+| [Istanbul Airport: Transfer passenger guide](https://www.istairport.com/en/flights/airport-guides/transfer-passenger-guide) | Transfer security and separate flights | Facts cited with link |
+| [Amsterdam Airport Schiphol: Smooth transfers](https://www.schiphol.nl/en/prepare-for-your-flight-at-schiphol/smooth-transfers/) | Bags on connections | Facts cited with link |
+| [US Customs and Border Protection: Clearing customs when connecting in the US](https://www.help.cbp.gov/s/article/Article-1188?language=en_US) | Entry at the first US airport | Facts cited with link |
+| [US Customs and Border Protection: ESTA questions](https://www.cbp.gov/travel/international-visitors/esta/frequently-asked-questions-about-visa-waiver-program-vwp-and-electronic-system-travel) | Permission to transit the US. Read through search results only | Facts cited with link |
+| [US Department of State: Transit visa](https://travel.state.gov/content/travel/en/us-visas/other-visa-categories/transit.html) | Permission to transit the US. Read through search results only | Facts cited with link |
+| [UK Government: Visa to pass through the UK in transit](https://www.gov.uk/transit-visa/overview) | Permission to transit the UK | Facts cited with link |
+| [European Union: Visa Code, Regulation (EC) 810/2009](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02009R0810-20240628) | Airport transit visas. Read through search results only | Facts cited with link |
+| [Government of Canada: Transit through Canada](https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/transit.html) | Permission to transit Canada | Facts cited with link |
+| [UAE Government: Transit visa](https://u.ae/en/information-and-services/visa-and-emirates-id/Types-of-visas/transit-visa) | Permission to transit the UAE. Read through search results only | Facts cited with link |
+| [Republic of Türkiye Ministry of Foreign Affairs: Frequently asked questions](https://www.mfa.gov.tr/frequently-asked-questions.en.mfa) | Permission to transit Türkiye. Read through search results only | Facts cited with link |
+| [Delta Air Lines: Seamless Baggage Transfer](https://news.delta.com/delta-gives-customers-back-time-seamless-baggage-transfer-tsa-precheck-touchless-id-and-uber-drop) | Routes where bags are not collected in the US | Facts cited with link |
 
 ## Bundled software and fonts
 

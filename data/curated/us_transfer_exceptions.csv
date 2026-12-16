@@ -1,12 +1,14 @@
-from,via,skips_bags,skips_security,airlines,source_id
-LHR,DFW,1,1,American and British Airways,tsa_oss
-LHR,ATL,1,1,Delta and Virgin Atlantic,tsa_oss
-SYD,SFO,1,1,United,united_oss
-SYD,LAX,1,0,American,cbp_irbs
-ICN,ATL,1,0,Delta and Korean Air,tpg_oss
-ICN,LAX,1,0,Delta and Korean Air,tpg_oss
-ICN,SEA,1,0,Delta and Korean Air,tpg_oss
-ICN,DTW,1,0,Delta,tpg_oss
-ICN,MSP,1,0,Delta,tpg_oss
-ATL,LHR,0,1,Delta and Virgin Atlantic,tpg_oss
-DFW,LHR,0,1,American and British Airways,tpg_oss
+from,via,skips_bags,skips_security,airlines,codes,source_id
+LHR,DFW,1,1,American and British Airways,AA BA,tsa_oss
+LHR,ATL,1,1,Delta and Virgin Atlantic,DL VS,tsa_oss
+SYD,SFO,1,1,United,UA,united_oss
+SYD,LAX,1,0,American,AA,cbp_irbs
+ICN,ATL,1,0,Delta and Korean Air,DL KE,tpg_oss
+ICN,LAX,1,0,Delta and Korean Air,DL KE,tpg_oss
+ICN,SEA,1,0,Delta and Korean Air,DL KE,tpg_oss
+ICN,DTW,1,0,Delta,DL,tpg_oss
+ICN,MSP,1,0,Delta,DL,tpg_oss
+ATL,LHR,0,1,Delta and Virgin Atlantic,DL VS,tpg_oss
+DFW,LHR,0,1,American and British Airways,AA BA,tpg_oss
+SYD,LAX,1,0,Delta,DL,delta_sbt
+HND,ATL,1,0,Delta,DL,delta_sbt

@@ -121,7 +121,7 @@ check('seven inputs give a first result', (await verdict()).startsWith('Possible
 check('focus moves to the result', await page.evaluate(() => document.activeElement.id === 'connection-verdict'));
 await page.click('[data-set=ticket][data-value=single]'); await page.click('[data-set=bags][data-value=checked]'); await page.click('[data-set=passport][data-value=other]');
 let text = await result();
-check('LHR-JFK-MIA: facts, conditions and no reassurance', ['2 h 50 min', '17:45', '1 h 50 min', 'Possible, with steps to confirm', 'Collect bags and hand them back', 'Time not published', 'It is not a forecast'].every((s) => text.includes(s)) && !/comfortable|reasonable|not rated/i.test(text), text.slice(0, 300));
+check('LHR-JFK-MIA: facts, conditions and no reassurance', ['2 h 50 min', '17:45', '1 h 50 min', 'Possible, with steps to confirm', 'Hand your bags back', 'Time not published', 'It is not a forecast'].every((s) => text.includes(s)) && !/comfortable|reasonable|not rated/i.test(text), text.slice(0, 300));
 check('LHR-JFK-MIA: last season in plain numbers', ['45 min', '11 min', '63,015 passengers', '69%', '17%', '14%', 'between 15:00 and 15:59', 'does not include security'].every((s) => text.includes(s)));
 check('three recommendations', await page.locator('#connection-result .tips li').count() === 3);
 check('answers keep keyboard focus', await page.evaluate(() => document.activeElement.dataset.set === 'passport'));
@@ -160,17 +160,62 @@ await page.click('[data-copy=connection]');
 await page.waitForFunction(() => document.querySelector('#connection-said').textContent === 'Link copied');
 check('copy link', await page.evaluate(() => navigator.clipboard.readText()) === shared);
 
+// Airlines and terminals
+const air = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+watch(air);
+await air.goto(`${url}#connection?from=LHR&via=JFK&to=MIA&date=2026-12-22&arr=15:10&dep=18:00&ticket=single&bags=checked`);
+await air.waitForSelector('#terms-title');
+const terms = () => air.locator('.terms').innerText();
+check('airlines stay optional', (await terms()).includes('Add your airlines') && !(await air.locator('#airlines').evaluate((d) => d.open)));
+await air.click('[data-airlines]');
+check('the prompt opens the airline fields', await air.evaluate(() => document.querySelector('#airlines').open && document.activeElement.id === 'c-inair'));
+check('"I don\'t know" comes first, then airlines listed at the airport', (await air.locator('#c-inair-list li').first().innerText()).includes("I don't know") && (await air.locator('#c-inair-list li').nth(1).innerText()).includes('Listed at JFK'));
+await air.keyboard.press('ArrowDown'); await air.keyboard.press('Enter');
+check('"I don\'t know" leaves the field empty', await air.inputValue('#c-inair') === '');
+await air.fill('#c-inair', ''); await air.focus('#c-inair'); await air.keyboard.type('british'); await air.keyboard.press('Enter');
+await air.focus('#c-outair'); await air.keyboard.type('DL'); await air.keyboard.press('Enter');
+check('airlines are found by name and by code', await air.inputValue('#c-inair') === 'British Airways (BA)' && await air.inputValue('#c-outair') === 'Delta Air Lines (DL)');
+await air.click('#connection-form button[type=submit]');
+let shown = await terms();
+check('JFK: Terminal 8 to Terminal 4 by AirTrain, with no invented ride time', ['Terminal 8', 'Terminal 4', 'Expected terminal', 'AirTrain', 'You leave it', 'Not published'].every((s) => shown.includes(s)), shown);
+check('waits come from the arrival terminal', (await air.locator('#connection-result').innerText()).includes('Immigration at JFK Terminal 8'));
+check('the walkthrough lists only the stages that apply, in order', (await air.locator('.steps > li b').allInnerTexts()).join('|') === 'Land at Terminal 8|Leave the plane|US immigration|Collect your bags|Clear customs|Hand your bags back|Change terminal|Security|Get to your next gate|Gate may close|Next flight leaves from Terminal 4', (await air.locator('.steps > li b').allInnerTexts()).join('|'));
+check('the simulator names the terminal change', (await air.locator('#parts').innerText()).includes('changing terminal'));
+check('entry permission alert with official links', (await air.locator('.alert').innerText()).includes('Your connection may require permission to enter this country.') && await air.locator('.alert a').count() >= 1);
+await air.locator('.checks summary').click();
+check('eight separate checks', await air.locator('.checks li').count() === 8);
+await air.selectOption('#t-outterm', '8');
+shown = await terms();
+check('a terminal can be corrected', shown.includes('Same terminal') && shown.includes('Your choice') && await air.evaluate(() => document.activeElement.id === 't-outterm'));
+const moved = new URL(air.url()).hash;
+check('links carry airlines and terminals only', /inair=BA&outair=DL&outterm=8/.test(moved), moved);
+await air.locator('.checks summary').click();
+await air.addScriptTag({ path: axe });
+const onTerms = await air.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }).then((r) => r.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes[0].html.slice(0, 120)}`)));
+check('axe WCAG 2.2 AA, terminals', !onTerms.length, onTerms.join(' | '));
+await air.fill('#c-inair', 'qqqq'); await air.click('#connection-form button[type=submit]');
+check('an unknown airline is explained', (await air.locator('#connection-error').innerText()).includes('arriving airline'));
+await air.close();
+
 // The other journeys in the brief, and links shared before the redesign
 const journeys = [
   ['90 minutes in Atlanta', 'from=GUA&via=ATL&to=ORD&date=2026-12-22&arr=14:00&dep=15:30&ticket=single&bags=none', ['Little room for delays', 'Know your plan B']],
   ['domestic', 'from=SEA&via=DEN&to=ORD&date=2026-12-20&arr=10:00&dep=11:40&ticket=single&bags=checked', ['Possible', '1 h 40 min', 'getting to your gate']],
   ['Heathrow international', 'from=JFK&via=LHR&to=NRT&date=2026-12-23&arr=10:00&dep=12:15&ticket=single&bags=none', ['Every connecting passenger at Heathrow', 'What we could not find']],
-  ['self-transfer with a bag', 'from=JFK&via=LHR&to=MAD&date=2026-12-23&arr=10:00&dep=11:40&ticket=separate&bags=checked', ['Risky on separate tickets', 'Collect bags and check in again', 'Protect the second flight']],
+  ['self-transfer with a bag', 'from=JFK&via=LHR&to=MAD&date=2026-12-23&arr=10:00&dep=11:40&ticket=separate&bags=checked', ['Risky on separate tickets', 'Check in and drop your bags', 'Protect the second flight']],
   ['no waiting data', 'from=GUA&via=MAD&to=BCN&date=2026-12-23&arr=13:00&dep=16:00&ticket=single', ['No passport control waits are published', 'MAD official website']],
   ['overnight', 'from=LIM&via=MIA&to=ORD&date=2026-12-23&arr=23:10&dep=06:40&ticket=single&bags=none', ['next day', 'Plan the night']],
   ["New Year's Day", 'from=LHR&via=JFK&to=MIA&date=2027-01-01&arr=15:10&dep=18:00', ['Fri 1 Jan 2027', 'not a forecast']],
   ['old link with passport and allowance', 'via=JFK&from=LHR&to=MIA&date=2026-12-22&arr=15:10&dep=18:00&type=ID&ticket=single&bags=checked&passport=other&own=20', ['Possible, with steps to confirm']],
   ['old link without origin', 'via=ATL&date=2026-12-22&arr=12:00&dep=14:00&type=ID&ticket=single&bags=none', ['2 h']],
+  ['Virgin Atlantic to Delta', 'from=LHR&via=JFK&to=MIA&date=2026-12-22&arr=15:10&dep=18:00&ticket=single&bags=checked&inair=VS&outair=DL', ['Same terminal', 'Immigration at JFK Terminal 4']],
+  ['JetBlue late at night', 'from=LHR&via=JFK&to=MIA&date=2026-12-22&arr=23:10&dep=08:00&ticket=single&bags=checked&inair=B6&outair=B6', ['Terminal 4', 'Terminal 5', '22:30 to 05:00']],
+  ['GUA-MAD-CDG', 'from=GUA&via=MAD&to=CDG&date=2026-12-22&arr=12:10&dep=15:00&ticket=single&bags=checked&recheck=no&inair=IB&outair=IB', ['Terminal 4S', 'Terminal 4', 'Passport control', 'automatic train', 'may require permission to enter']],
+  ['GUA-MAD-LHR', 'from=GUA&via=MAD&to=LHR&date=2026-12-22&arr=12:10&dep=15:00&ticket=single&bags=none&inair=IB&outair=BA', ['Same terminal', 'airport transit visa']],
+  ['MAD-LHR-JFK', 'from=MAD&via=LHR&to=JFK&date=2026-12-22&arr=12:10&dep=15:00&ticket=single&bags=none&inair=IB&outair=BA', ['Same terminal', 'Every connecting passenger at Heathrow']],
+  ['MAD-LHR-EDI', 'from=MAD&via=LHR&to=EDI&date=2026-12-22&arr=12:10&dep=15:00&ticket=single&bags=none&inair=BA&outair=BA', ['Passport control', 'may require permission to enter']],
+  ['DUB-JFK-MIA precleared', 'from=DUB&via=JFK&to=MIA&date=2026-12-22&arr=12:10&dep=15:00&ticket=single&bags=checked&precleared=1&inair=EI&outair=AA', ['Already done at DUB', 'Terminal 6', 'Terminal 8']],
+  ['no terminal data', 'from=MIA&via=GUA&to=LIM&date=2026-12-22&arr=12:10&dep=15:00&ticket=single&bags=none&inair=AA&outair=AV', ['no official list of airlines by terminal', 'Not verified']],
   ['layover length only', 'from=LHR&via=BOS&to=DEN&date=2026-12-22&layover=120', ['2 h', '15 min before']],
 ];
 for (const [name, hash, expected] of journeys) {
@@ -237,7 +282,7 @@ await stats.close();
 
 // Responsive
 for (const [width, height] of [[320, 640], [375, 812], [390, 844], [768, 1024], [1024, 768]]) {
-  for (const path of ['', '#airport=DXB', shared.slice(shared.indexOf('#')), '#departure?at=GUA&date=2026-12-20&time=01:30&type=long&bags=checked&extra=30', 'analytics.html']) {
+  for (const path of ['', '#airport=DXB', shared.slice(shared.indexOf('#')), '#connection?from=GUA&via=CDG&to=MAD&date=2026-12-22&arr=12:10&dep=15:00&ticket=single&bags=checked&inair=AF&outair=AF&outterm=2G', '#departure?at=GUA&date=2026-12-20&time=01:30&type=long&bags=checked&extra=30', 'analytics.html']) {
     const small = await browser.newPage({ viewport: { width, height } });
     watch(small);
     await small.goto(new URL(path, url).href);

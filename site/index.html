@@ -62,6 +62,13 @@
             <div class="field"><label for="c-hours">Hours</label><input id="c-hours" type="number" min="0" max="48" inputmode="numeric"></div>
             <div class="field"><label for="c-mins">Minutes</label><input id="c-mins" type="number" min="0" max="59" inputmode="numeric"></div>
           </div>
+          <details class="extra" id="airlines"><summary>Add your airlines <span>Optional, shows your terminals</span></summary>
+            <div class="two-up">
+              <div class="field"><label for="c-inair">Arriving airline</label><input id="c-inair" class="airline" placeholder="Name or code"></div>
+              <div class="field"><label for="c-outair">Connecting airline</label><input id="c-outair" class="airline" placeholder="Name or code"></div>
+            </div>
+            <p class="fine">Choose the airline that flies the plane, not the one that sold the ticket. Your booking says "operated by".</p>
+          </details>
           <p class="problem" id="connection-error" role="alert" tabindex="-1" hidden></p>
           <button class="btn go" type="submit">Check my connection</button>
           <p class="hint"><button type="button" class="text" data-example="connection">See an example</button><span>Nothing you enter leaves your browser.</span></p>

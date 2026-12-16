@@ -14,7 +14,7 @@ export const token = (name) => getComputedStyle(document.documentElement).getPro
 export const SERIES = ['#1d6bf3', '#d9541e', '#0a8f7c'];
 export const NA = '<p class="na">Unavailable: no reliable, reusable figure was found.</p>';
 
-export let airports, insights, planner, byCode, places;
+export let airports, insights, planner, byCode, places, terminals;
 
 export const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
 export function cite(id, extra = '') {
@@ -32,33 +32,39 @@ export async function loadData() {
   [airports, insights, planner] = await Promise.all(['airports', 'insights', 'planner'].map((name) => load(`data/${name}.json`)));
   byCode = Object.fromEntries(airports.map((a) => [a.iata, a]));
 }
-/** The wider airport list, used only by the planners. */
-export async function loadPlaces(build) { places = build(await load('data/places.json'), airports); }
+/** The wider airport list, and airlines with their terminals. Used only by the planners. */
+export async function loadPlaces(build) {
+  const [list, halls] = await Promise.all(['places', 'terminals'].map((name) => load(`data/${name}.json`)));
+  places = build(list, airports); terminals = halls;
+}
 
-/** Accessible autocomplete. find(text) returns airports; choose(airport) runs when one is picked. */
-export function combobox(input, { find, choose, none }) {
+/** Accessible autocomplete. find(text) returns hits with an iata code; choose(hit) runs when one is picked. suggest() fills the list before anything is typed. */
+const airportHit = (a) => `<b>${a.iata}</b><span>${esc(a.city)}</span><small>${esc(a.name)}, ${esc(a.country)}</small>`;
+export function combobox(input, { find, choose, none, render = airportHit, label = 'Matching airports', suggest = null }) {
   const list = document.createElement('ul');
   list.id = `${input.id}-list`; list.className = 'hits'; list.hidden = true;
-  list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', 'Matching airports');
+  list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', label);
   input.after(list);
   for (const [k, v] of Object.entries({ role: 'combobox', 'aria-expanded': 'false', 'aria-controls': list.id, 'aria-autocomplete': 'list', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off' })) input.setAttribute(k, v);
   let hits = [], active = -1;
   const close = () => { list.hidden = true; active = -1; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
   const draw = () => {
     list.innerHTML = hits.length
-      ? hits.map((a, i) => `<li role="option" id="${list.id}-${i}" data-code="${a.iata}" aria-selected="${i === active}"><b>${a.iata}</b><span>${esc(a.city)}</span><small>${esc(a.name)}, ${esc(a.country)}</small></li>`).join('')
+      ? hits.map((a, i) => `<li role="option" id="${list.id}-${i}" data-code="${a.iata}" aria-selected="${i === active}">${render(a)}</li>`).join('')
       : `<li class="none" role="option" aria-disabled="true" aria-selected="false">${none}</li>`;
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
     if (active >= 0) input.setAttribute('aria-activedescendant', `${list.id}-${active}`); else input.removeAttribute('aria-activedescendant');
   };
+  const open = () => { if (!suggest) { close(); return; } hits = suggest(); active = -1; draw(); };
+  if (suggest) for (const event of ['focus', 'click']) input.addEventListener(event, () => { if (!input.value.trim() && list.hidden) open(); });
   const pick = (code) => { const a = hits.find((h) => h.iata === code); close(); choose(a); };
-  input.addEventListener('input', () => { hits = find(input.value); active = hits.length ? 0 : -1; if (input.value.trim()) draw(); else close(); });
+  input.addEventListener('input', () => { hits = find(input.value); active = hits.length ? 0 : -1; if (input.value.trim()) draw(); else open(); });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') close();
     else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hits.length && !list.hidden) {
       e.preventDefault();
-      active = (active + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length;
+      active = e.key === 'ArrowDown' ? (active + 1) % hits.length : (active <= 0 ? hits.length : active) - 1;
       draw();
     } else if (e.key === 'Enter' && !list.hidden && hits[active]) { e.preventDefault(); pick(hits[active].iata); }
   });

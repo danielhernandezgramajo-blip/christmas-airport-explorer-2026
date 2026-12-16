@@ -1,5 +1,6 @@
 """Build site/data/planner.json: the evidence used by the connection and departure planners,
-and site/data/places.json: the airports people can name as an origin or destination.
+site/data/places.json: the airports people can name as an origin or destination,
+and site/data/terminals.json: airlines, terminals, transfers between them and transit rules.
 
 Waiting and delay figures stay in the bands their publishers use. Percentiles are reported
 as the band that contains them, because exact minutes cannot be recovered from banded counts.
@@ -49,24 +50,31 @@ def summarise(counts: list[float], bands: list[tuple]) -> dict:
     return {"n": round(total), **result}
 
 
-def build_cbp() -> dict:
-    result = {}
+def build_cbp() -> tuple[dict, dict]:
+    """Waits by landing hour, for each airport and for each terminal whose building has not changed since."""
+    halls = {(row["iata"], row["cbp_terminal"]): row["code"] for row in rows(CURATED / "terminals.csv") if row["cbp_terminal"]}
+    seen, airports, terminals = set(), {}, defaultdict(dict)
     for code in US:
         hours = defaultdict(lambda: {"counts": [0] * len(CBP_BANDS), "us": [0, 0], "non": [0, 0]})
         for row in rows(RAW / f"cbp_{code}.csv"):
-            for key in (row["HourRange"][:2], "all"):
+            hall = halls.get((code, row["TerminalName"].strip()))
+            seen.add((code, row["TerminalName"].strip()))
+            for key in [(None, row["HourRange"][:2]), (None, "all")] + ([(hall, row["HourRange"][:2]), (hall, "all")] if hall else []):
                 cell = hours[key]
                 cell["counts"] = [a + int(row[col]) for a, (col, _, _) in zip(cell["counts"], CBP_BANDS)]
                 for group, prefix in (("us", "Usa"), ("non", "NonUsa")):
                     people = int(row[f"{prefix}PassengerCount"])
                     cell[group][0] += people
                     cell[group][1] += people * int(row[f"{prefix}PassengerAverageWait"])
-        result[code] = {
-            key: {**summarise(cell["counts"], CBP_BANDS),
-                  "avg_us": round(cell["us"][1] / cell["us"][0]) if cell["us"][0] else None,
-                  "avg_non": round(cell["non"][1] / cell["non"][0]) if cell["non"][0] else None}
-            for key, cell in sorted(hours.items()) if sum(cell["counts"]) >= MIN_PASSENGERS}
-    return result
+        for (hall, hour), cell in sorted(hours.items(), key=lambda item: (item[0][0] or "", item[0][1])):
+            if sum(cell["counts"]) < MIN_PASSENGERS:
+                continue
+            target = airports.setdefault(code, {}) if hall is None else terminals[code].setdefault(hall, {})
+            target[hour] = {**summarise(cell["counts"], CBP_BANDS), "avg_us": round(cell["us"][1] / cell["us"][0]) if cell["us"][0] else None,
+                            "avg_non": round(cell["non"][1] / cell["non"][0]) if cell["non"][0] else None}
+    if set(halls) - seen:
+        raise SystemExit(f"Terminal names not in the CBP files: {set(halls) - seen}")
+    return airports, terminals
 
 
 def build_caa() -> dict:
@@ -117,8 +125,36 @@ def build_us_arrivals() -> dict:
 
 def build_exceptions() -> dict:
     """Pilot routes on which some passengers keep their bags checked through, or skip a second security check."""
-    return {f"{row['from']}-{row['via']}": {"bags": row["skips_bags"] == "1", "security": row["skips_security"] == "1", "airlines": row["airlines"],
-                                            "source": row["source_id"]} for row in rows(CURATED / "us_transfer_exceptions.csv")}
+    result = defaultdict(list)
+    for row in rows(CURATED / "us_transfer_exceptions.csv"):
+        result[f"{row['from']}-{row['via']}"].append({"bags": row["skips_bags"] == "1", "security": row["skips_security"] == "1", "airlines": row["airlines"],
+                                                      "codes": row["codes"].split(), "source": row["source_id"]})
+    return result
+
+
+def build_terminals(waits: dict) -> dict:
+    """Airlines and terminals from each airport's own pages. Empty values are dropped, so a missing key means not known."""
+    tidy = lambda cell: {k: v for k, v in cell.items() if v not in ("", None, [], {})}
+    airports = defaultdict(lambda: {"terminals": {}, "airlines": defaultdict(list), "transfers": [], "rules": []})
+    for row in rows(CURATED / "terminals.csv"):
+        airports[row["iata"]]["terminals"][row["code"]] = row["name"]
+        airports[row["iata"]]["source"] = row["source_id"]
+    airlines = {row["code"]: row["name"] for row in rows(CURATED / "airlines.csv")}
+    for row in rows(CURATED / "airline_terminals.csv"):
+        airport, arrive, leave = airports[row["iata"]], row["arrival_terminals"].split(), row["departure_terminals"].split()
+        if set(arrive + leave) - set(airport["terminals"]) or row["airline"] not in airlines or not (arrive or leave):
+            raise SystemExit(f"Unknown terminal or airline: {row}")
+        airport["airlines"][row["airline"]].append(tidy({
+            "arr": arrive, "dep": leave, "applies": row["applies"].replace("any", ""), "routes": row["routes"].split(), "hours": row["hours"], "note": row["note"],
+            "source": row["source_id"], "checked": row["verified"], "from": row["valid_from"], "to": row["valid_to"]}))
+    for row in rows(CURATED / "terminal_transfers.csv"):
+        airports[row["iata"]]["transfers"].append(tidy({
+            "a": row["from"].split(), "b": row["to"].split(), "flow": row["flow"], "mode": row["mode"], "leaves": row["leaves_secure"], "security": row["security"],
+            "ride": row["ride"], "service": row["service"], "advice": int(row["advice_min"] or 0) or None, "text": row["text"], "source": row["source_id"]}))
+    for row in rows(CURATED / "transit_rules.csv"):
+        airports[row["iata"]]["rules"].append({"id": row["procedure"], "in": row["from_zone"], "out": row["to_zone"], "status": row["status"], "text": row["text"], "source": row["source_id"]})
+    documents = {row["region"]: {"airside": row["airside_visa"], "text": row["text"], "sources": row["source_ids"].split()} for row in rows(CURATED / "entry_documents.csv")}
+    return {"airlines": airlines, "airports": {code: tidy(cell) for code, cell in sorted(airports.items())}, "documents": documents, "immigration": waits}
 
 
 def build_places() -> dict:
@@ -144,17 +180,24 @@ def build_places() -> dict:
 
 def main() -> None:
     arrive, connect = build_guidance()
-    data = {"immigration": build_cbp(), "uk": build_caa(), "us_arrivals_on_time": build_us_arrivals(), "arrive": arrive, "connect": connect,
+    waits, by_terminal = build_cbp()
+    terminals = build_terminals(by_terminal)
+    data = {"immigration": waits, "uk": build_caa(), "us_arrivals_on_time": build_us_arrivals(), "arrive": arrive, "connect": connect,
             "deadlines": build_deadlines(), "exceptions": build_exceptions()}
     known = {row["id"] for row in rows(CURATED / "sources.csv")}
     used = {cell["source"] for group in arrive.values() for cell in group.values()} | {c["source"] for c in connect.values()}
     used |= {cell["source"] for group in data["deadlines"].values() for cell in group.values()}
-    used |= {cell["source"] for cell in data["exceptions"].values()}
+    used |= {cell["source"] for group in data["exceptions"].values() for cell in group}
+    used |= {source for cell in terminals["documents"].values() for source in cell["sources"]}
+    for airport in terminals["airports"].values():
+        used |= {airport["source"]} | {cell["source"] for cell in airport.get("transfers", []) + airport.get("rules", []) + [c for group in airport.get("airlines", {}).values() for c in group]}
     if used - known:
         raise SystemExit(f"Unknown sources: {used - known}")
     OUT.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    (ROOT / "site/data/terminals.json").write_text(json.dumps(terminals, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     places = build_places()
     (ROOT / "site/data/places.json").write_text(json.dumps(places, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    print(f"terminals.json: {sum(1 for a in terminals['airports'].values() if 'airlines' in a)} airports with airline terminals")
     print(f"places.json: {len(places['airports'])} airports")
     print(f"planner.json: immigration waits for {len(data['immigration'])} airports, delay bands for {len(data['uk'])}")
 

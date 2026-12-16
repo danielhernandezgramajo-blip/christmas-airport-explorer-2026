@@ -1,0 +1,29 @@
+iata,from,to,flow,mode,leaves_secure,security,ride,service,advice_min,text,source_id
+JFK,5,6,,walk,no,conditional,,,,An indoor corridor joins Terminals 5 and 6. The airport puts the walk between gates at about 3 to 5 min.,jfk_connect
+JFK,*,*,,train,yes,required,,,,"Take the free AirTrain. It runs outside security, so you are screened again.",jfk_connect
+LHR,*,*,,signs,no,required,,,,Follow the Flight Connections signs. Heathrow publishes no transfer time for connecting passengers that we could verify.,lhr_connect
+LGW,N,S,,train,yes,required,2 min,"Every few minutes, day and night",90,"A free shuttle train links the two terminals, outside security.",lgw_connect
+MAD,4,4S,,train,no,conditional,,,,"An automatic train links T4 and the T4S satellite, inside the secure area.",mad_connect
+MAD,1 2 3,4S,N>N,bus,maybe,required,,,,"With no bags to collect, a shuttle links T1 and T4S without entering Spain. With bags, you enter Spain and use the public bus.",mad_connect
+MAD,1 2 3,1 2 3,,walk,maybe,conditional,,,,These terminals are next to each other. Follow the connection signs.,mad_connect
+MAD,1 2 3,4 4S,,bus,yes,required,,"Free bus, every 5 min by day and 20 min from 22:00 to 06:00",,"You leave the transit area, so you enter Spain, take the free bus and pass security again.",mad_bus
+BCN,1,2,,bus,yes,required,,,,"You leave through baggage reclaim, take the free bus and pass security again.",bcn_connect
+CDG,2F,2G,,bus,maybe,conditional,,"Orange shuttle, 06:00 to 23:00",120,A shuttle links 2F and 2G for Schengen connections.,cdg_connect
+CDG,2E,2G,,bus,maybe,conditional,,,120,Shuttles link 2G with the gates of Terminal 2E.,cdg_connect
+CDG,2A 2B 2C 2D 2E 2F,2G,,bus,maybe,conditional,,,120,Follow the yellow Connecting Flights signs to the shuttle for 2G.,cdg_connect
+CDG,1,2G,,bus,maybe,conditional,,,150,Follow the yellow Connecting Flights signs. You change transport on the way.,cdg_connect
+CDG,1,2A 2B 2C 2D 2E 2F,,train,maybe,conditional,,"CDGVAL train, about every 4 min from 04:00 to 01:00; blue shuttle for international connections from 05:30 to 23:30",120,"Take the free CDGVAL train, or the blue shuttle if you connect between international flights.",cdg_connect
+CDG,3,*,,train,maybe,conditional,,"CDGVAL train, about every 4 min from 04:00 to 01:00",120,Take the free CDGVAL train.,cdg_connect
+CDG,2A 2B 2C 2D 2E 2F,2A 2B 2C 2D 2E 2F,,walk,maybe,conditional,,,90,Follow the yellow Connecting Flights signs between the halls of Terminal 2.,cdg_connect
+CDG,3,3,,walk,no,conditional,,,60,You stay in Terminal 3.,cdg_connect
+FRA,1,3,,train,maybe,conditional,,,,Take the free SkyLine train. We could not confirm whether you pass security again.,fra_transfer
+DXB,1,3,,signs,maybe,conditional,,,,Go to a transfer desk. Dubai Airports tells passengers who change terminal to ask their airline how they are moved.,dxb_transfer
+DXB,2,*,,signs,maybe,conditional,,,,Go to a transfer desk. Dubai Airports tells passengers who change terminal to ask their airline how they are moved.,dxb_transfer
+DFW,*,*,,train,no,not,"5 min on average, 9 min at most","Skylink, every 2 min, day and night",,Take Skylink. It links all five terminals inside security.,dfw_connect
+ORD,1 2 3,1 2 3,,walk,no,not,,,,"Terminals 1, 2 and 3 are joined on foot inside security.",ord_transfer
+ORD,5,1 2 3,,bus,maybe,conditional,,"Airside bus every 15 min, 11:30 to 21:30",,"Connecting passengers with a boarding pass can use the airside bus. At other times take the airport train, outside security, and be screened again.",ord_transfer
+LAX,2,3,,walk,no,not,,,,"Terminals 2 and 3 share one complex, and Terminal 2 gates can be reached from Terminal 3.",lax_terminals
+LAX,*,*,,signs,maybe,conditional,,,,"Follow the signs or ask airport staff. The new SkyLink train is not open yet, and we found no official transfer time.",lax_terminals
+ATL,*,*,,train,no,not,,,,All concourses are joined inside security by the Plane Train and a walkway.,atl_faq
+MIA,*,*,,signs,maybe,conditional,,,,We could not open the official transfer page. Ask your airline how to reach your next terminal.,mia_arrivals
+PTY,1,2,,signs,maybe,conditional,,,,Copa asks connecting passengers to check which terminal their next gate is in. We could not verify the route.,copa_t2

@@ -1,6 +1,7 @@
 // Planner logic. Pure functions with no page access, so they can be tested on their own.
 // Three kinds of number appear here and are never mixed up: recorded last season, published rules, and the traveller's own what-ifs.
 // Steps nobody publishes times for are listed by name and never given a number. Nothing here estimates the chance of missing a flight.
+import { canPreclear, domesticPair, isUS, preclearsHere, terminalName, transit } from './transit.js';
 
 export const LEVELS = {
   none: 'Not enough time', short: 'Very short connection', below: 'Shorter than advised', selfshort: 'Risky on separate tickets', little: 'Little room for delays',
@@ -31,13 +32,6 @@ export const band = ([low, high]) => (high === null ? `over ${low - 1} min` : hi
 export const listed = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
 
 /* ---------- Places ---------- */
-const SCHENGEN = new Set('AT BE BG HR CZ DK EE FI FR DE GR HU IS IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE CH'.split(' '));
-const COMMON_TRAVEL = new Set(['GB', 'IE', 'JE', 'GG', 'IM']);
-const US_AREA = new Set(['US', 'PR', 'VI']);
-// Airports where US entry checks can be done before departure (US Customs and Border Protection).
-const PRECLEARANCE = new Set('DUB SNN AUA BDA AUH NAS YYC YYZ YTZ YEG YHZ YUL YOW YVR YWG'.split(' '));
-const NO_EXIT_CHECKS = new Set(['US', 'PR', 'VI', 'GB', 'IE', 'CA']); // no routine passport control when leaving
-
 /** Turns places.json and airports.json into one lookup. Airports on the map also carry their own data. */
 export function buildPlaces(list, airports) {
   const extra = Object.fromEntries(airports.map((a) => [a.iata, a]));
@@ -46,10 +40,6 @@ export function buildPlaces(list, airports) {
     return [iata, { iata, city, name, country, region: area === 'Europe' ? 'Europe' : 'Other', ...extra[iata], cc, covered: !!extra[iata] }];
   }));
 }
-export const domesticPair = (a, b) => a.cc === b.cc || (US_AREA.has(a.cc) && US_AREA.has(b.cc));
-export const canPreclear = (from, via) => !!from && PRECLEARANCE.has(from.iata) && US_AREA.has(via.cc) && !US_AREA.has(from.cc);
-const isUS = (airport) => US_AREA.has(airport.cc);
-
 /** 'domestic', 'short' (within Europe) or 'long', from the two airports. */
 export function flightKind(from, to) {
   if (domesticPair(from, to)) return 'domestic';
@@ -113,43 +103,20 @@ export function validate(input, places) {
   return layover(input).error ?? null;
 }
 
-/* ---------- Connection: border checks ---------- */
-/** applies: 'yes', 'maybe' or 'no'. Geography alone does not settle it, so preclearance, Schengen and staying airside are handled first. */
-function borderCheck(input, { from, via, to, cross, leavesSecure }) {
-  const name = 'Passport control';
-  if (isUS(via)) {
-    if (!cross.in) return { applies: 'no' };
-    if (canPreclear(from, via) && input.precleared === 'yes') return { applies: 'no', cleared: true, source: 'cbp_preclearance' };
-    return { applies: 'yes', name: 'US immigration', measured: true, assumed: canPreclear(from, via) && input.precleared !== 'no' };
-  }
-  if (SCHENGEN.has(via.cc)) {
-    const cite = via.cc === 'NL' ? 'nl_transit' : 'eu_schengen';
-    const inside = (place, crosses) => (place ? SCHENGEN.has(place.cc) : crosses ? null : true);
-    const before = inside(from, cross.in), after = inside(to, cross.out);
-    if (before === null || after === null) return { applies: 'maybe', name, detail: 'It depends on whether each flight stays inside the Schengen area.', source: cite };
-    if (before && after) return { applies: 'no' };
-    if (before) return { applies: 'yes', name, detail: 'You leave the Schengen area here, so your passport is checked before the next flight.', source: cite };
-    if (after) return { applies: 'yes', name, entry: true, detail: 'You enter the Schengen area here. Non-EU travellers may also give fingerprints and a photo.', source: cite };
-    return leavesSecure === 'yes' ? { applies: 'yes', name, entry: true, detail: 'You enter the country to collect bags or check in again.' }
-      : leavesSecure === 'maybe' ? { applies: 'maybe', name, detail: 'Only if you leave the transit area, for example to check in again.', source: cite } : { applies: 'no', airside: true };
-  }
-  if (!cross.in && !cross.out) return { applies: 'no' };
-  if (!cross.in) return NO_EXIT_CHECKS.has(via.cc) ? { applies: 'no' } : { applies: 'maybe', name, detail: 'Many countries check passports before an international departure.' };
-  if (from && COMMON_TRAVEL.has(from.cc) && COMMON_TRAVEL.has(via.cc)) return { applies: 'maybe', name, detail: 'Checks vary between the UK, Ireland, the Channel Islands and the Isle of Man.' };
-  if (!cross.out) return { applies: 'yes', name, entry: true, detail: 'You enter the country here before your domestic flight.' };
-  return leavesSecure === 'yes' ? { applies: 'yes', name, entry: true, detail: 'You enter the country to collect bags or check in again.' }
-    : leavesSecure === 'maybe' ? { applies: 'maybe', name, detail: 'Only if you leave the transit area, for example to check in again.' } : { applies: 'no', airside: true };
-}
-
-/** Recorded US immigration waits for flights landing in the same hour last season. They describe last season, not this trip. */
-export function recordedWait(code, arrive, passport, data) {
+/* ---------- Connection: recorded immigration waits ---------- */
+/**
+ * Recorded US immigration waits for flights landing in the same hour last season. They describe last season, not this trip.
+ * hall: the arrival terminal's own record, when that terminal is known and was counted. Otherwise the figures cover the whole airport.
+ */
+export function recordedWait(code, arrive, passport, data, hall = null) {
   const hours = data.immigration[code];
   if (!hours) return null;
   const hour = arrive === null ? null : String(Math.floor((arrive % DAY) / 60)).padStart(2, '0');
-  const cell = hours[hour] ?? hours.all, citizen = passport === 'us';
+  const local = hall?.hours[hour ?? 'all'] ?? null;
+  const cell = local ?? hours[hour] ?? hours.all, citizen = passport === 'us';
   const typical = (citizen ? cell.avg_us : cell.avg_non) ?? cell.p50[1] ?? cell.p50[0];
   const open = cell.p90[1] === null;
-  return { ...cell, hour: hours[hour] ? hour : null, citizen, typical, slow: Math.max(open ? cell.p90[0] : cell.p90[1], typical), open };
+  return { ...cell, hour: local || hours[hour] ? hour : null, hall: local ? hall.name : null, citizen, typical, slow: Math.max(open ? cell.p90[0] : cell.p90[1], typical), open };
 }
 
 /* ---------- Connection: the assessment ---------- */
@@ -161,78 +128,60 @@ export function simulate(r, delay = 0, pace = 'typical') {
 }
 
 /**
- * input: { from, via, to, date, mode, arr, dep | layover, ticket, bags, passport, terminals, recheck, precleared, gate }
+ * input: { from, via, to, date, mode, arr, dep | layover, ticket, bags, passport, terminals, recheck, precleared, gate, inair, outair, interm, outterm }
+ * T: terminals.json, with the airline, terminal and transit rules.
  * Every choice may be missing or 'unknown'. Unknown steps are named in the result instead of being counted as zero.
  */
-export function assessConnection(input, places, data) {
+export function assessConnection(given, places, data, T) {
+  const known = (code) => (T.airlines[code] ? code : undefined), input = { ...given, inair: known(given.inair), outair: known(given.outair) };
   const from = places[input.from], via = places[input.via], to = places[input.to], us = isUS(via), code = via.iata;
   const cross = crossings(input, places), { arrive, minutes, depart } = layover(input);
-  const separate = input.ticket === 'separate', ticketUnknown = !['single', 'separate'].includes(input.ticket);
-  const checked = input.bags === 'checked', bagsUnknown = !['none', 'checked'].includes(input.bags);
-  const exception = from ? data.exceptions[`${from.iata}-${code}`] ?? null : null;
-  const different = input.terminals === 'different';
-
-  // Does the traveller have to leave the secure area to handle bags or check in?
-  const selfBags = checked && (input.recheck === 'yes' || (separate && input.recheck !== 'no'));
-  const leavesSecure = selfBags ? 'yes' : separate || ticketUnknown || (checked && input.recheck !== 'no') ? 'maybe' : 'no';
-  const border = borderCheck(input, { from, via, to, cross, leavesSecure });
-  const usArrival = us && border.applies === 'yes';
-  const wait = border.measured ? recordedWait(code, arrive, input.passport, data) : null;
+  const route = transit(T, input, { from, via, to, cross, arrive, depart }, data.exceptions), { list, move, separate, ticketUnknown, checked, bagsUnknown, selfBags } = route;
+  const entry = list.entry, usArrival = route.arriving, different = move.relation === 'different', exception = route.pilot;
+  const hallCode = move.arr.options.length === 1 ? move.arr.options[0] : null, hours = T.immigration[code]?.[hallCode];
+  const wait = usArrival ? recordedWait(code, arrive, input.passport, data, hours ? { name: terminalName(T, code, hallCode), hours } : null) : null;
+  const border = { applies: { required: 'yes', not: 'no' }[entry.status] ?? (route.mayClear ? 'yes' : 'maybe'), assumed: !!entry.assumed };
 
   const ownGate = Number.isInteger(input.gate), gate = ownGate ? input.gate : cross.out ? 30 : 15;
 
-  /* Steps, in order. need: 'yes' or 'maybe'. 'say' is how the step reads inside a sentence. */
-  const steps = [{ id: 'leave', name: 'Leave the plane', need: 'yes' }];
-  if (border.applies !== 'no') {
-    steps.push({ id: 'immigration', name: border.name, need: border.applies, say: wait ? null : border.measured ? 'US immigration' : 'passport control', wait: !!wait,
-      detail: wait ? null : border.detail ?? 'No recorded waits are published for this airport.', source: wait ? 'cbp_awt' : border.source });
-  } else if (border.cleared) steps.push({ id: 'immigration', name: 'US immigration', need: 'done', detail: `Already done at ${from.iata}, so you land like a domestic passenger.`, source: border.source });
-
-  const conflict = usArrival && checked && input.recheck === 'no';
-  if (usArrival && (checked || bagsUnknown)) {
-    const pilot = exception?.bags && !separate;
-    steps.push({ id: 'bags', name: 'Collect bags and hand them back', need: pilot || bagsUnknown ? 'maybe' : 'yes', say: 'bags',
-      detail: pilot ? `Some ${exception.airlines} passengers on this route can skip this. Ask your airline before you fly.`
-        : `${conflict ? 'You said your bags are tagged through. In the US you normally still collect them' : bagsUnknown ? 'If you check a bag, you normally collect it here' : 'You normally collect them here'}, clear customs, then hand them to the recheck desk.`,
-      source: pilot ? exception.source : { ORD: 'ord_intl', SEA: 'sea_connect' }[code] ?? 'cbp_irbs' });
-  } else if (selfBags) {
-    steps.push({ id: 'bags', name: separate ? 'Collect bags and check in again' : 'Collect and recheck bags', need: 'yes', say: 'bags and check-in', detail: 'Bag drop closes well before departure. Check your airline\'s deadline.' });
-  } else if (checked && input.recheck !== 'no') {
-    steps.push({ id: 'bags', name: 'Checked bags', need: 'maybe', detail: 'Ask at check-in whether they are tagged to your final airport.' });
-  } else if (checked && separate) {
-    steps.push({ id: 'bags', name: 'Checked bags', need: 'maybe', detail: 'You said they go straight through. On separate tickets, confirm that with both airlines.' });
-  }
-  if (separate && !checked) steps.push({ id: 'checkin', name: 'Check in for your next flight', need: 'maybe', say: 'check-in', detail: 'Check in online and save your boarding pass before you travel.' });
-
-  const heathrow = code === 'LHR';
-  const screening = usArrival || heathrow || selfBags ? 'yes' : us && !separate && !different ? 'no' : 'maybe';
-  if (screening !== 'no') {
-    const pilot = exception?.security && !separate;
-    steps.push({ id: 'security', name: 'Security', need: pilot ? 'maybe' : screening, say: 'security',
-      detail: pilot ? `Some ${exception.airlines} passengers on this route can skip a second check. Ask your airline.` : screening === 'maybe' ? border.entry ? 'Many airports check passengers again after an international flight.' : 'Only if your route takes you out of the secure area, or the airport checks transfer passengers.' : heathrow ? 'Every connecting passenger at Heathrow goes through security.' : 'You go through security again before your next flight.',
-      source: pilot ? exception.source : heathrow ? 'lhr_connect' : usArrival ? 'tsa_oss' : undefined });
-  }
-  if (PRECLEARANCE.has(code) && to && US_AREA.has(to.cc)) steps.push({ id: 'immigration', name: 'US checks before boarding', need: 'maybe', say: 'US checks before boarding', detail: `Many US flights from ${via.city} clear US immigration here, before you board.`, source: 'cbp_preclearance' });
-  steps.push(different ? { id: 'walk', name: 'Change terminal', need: 'yes', say: 'changing terminal', detail: 'Look up the route and the shuttle before you land.' }
-    : { id: 'walk', name: 'Get to your next gate', need: 'yes', say: 'getting to your gate', detail: input.terminals === 'same' ? null : 'Check whether it is in another terminal.' });
+  /* Steps, in order. need: 'yes', 'maybe' or 'done'. 'say' is how the step reads inside a sentence. Steps that are normally not needed stay out. */
+  const steps = [], need = { required: 'yes', conditional: 'maybe', unverified: 'maybe' };
+  const add = (id, name, rule, say, more = {}) => { if (rule.status !== 'not') steps.push({ id, name, need: need[rule.status], unverified: rule.status === 'unverified', say, detail: rule.text, source: rule.source, ...more }); };
+  steps.push({ id: 'leave', name: 'Leave the plane', need: 'yes' });
+  if (entry.done) steps.push({ id: 'immigration', name: 'US immigration', need: 'done', detail: entry.text, source: entry.source });
+  else if (us) add('immigration', 'US immigration', entry, wait ? null : 'US immigration', { need: 'yes', wait: !!wait, detail: wait && !route.mayClear ? null : entry.text, source: wait && !route.mayClear ? 'cbp_awt' : entry.source });
+  else add('immigration', 'Passport control', entry, 'passport control');
+  add('bags', list.bags.status === 'required' || usArrival ? 'Collect your bags' : 'Checked bags', list.bags, usArrival || selfBags ? 'bags' : null);
+  if (list.customs.status === 'required' || usArrival) add('customs', 'Clear customs', list.customs, 'customs', { need: 'yes' });
+  const change = () => add('transfer', different ? 'Change terminal' : 'Check if you change terminal', list.transfer, 'changing terminal', { row: move.row });
+  if (usArrival) add('recheck', separate ? 'Check in and drop your bags' : 'Hand your bags back', list.recheck, null);
+  change();
+  if (!usArrival && list.recheck.status === 'required') add('recheck', 'Check in and drop your bags', list.recheck, 'check-in');
+  else if (!usArrival || list.recheck.status === 'not') add('checkin', 'Check in for your next flight', separate ? list.checkin : { status: 'not' }, 'check-in');
+  add('security', 'Security', list.security, 'security', list.security.assumed ? { need: 'yes' } : {});
+  if (steps.some((x) => x.id === 'immigration')) { if (list.exit.status === 'required') add('exit', 'Exit passport control', list.exit, 'exit passport control'); } else add('immigration', 'Exit passport control', list.exit, 'passport control');
+  if (preclearsHere(via, to)) steps.push({ id: 'immigration', name: 'US checks before boarding', need: 'maybe', say: 'US checks before boarding', detail: `Many US flights from ${via.city} clear US immigration here, before you board.`, source: 'cbp_preclearance' });
+  steps.push({ id: 'walk', name: 'Get to your next gate', need: 'yes', say: 'getting to your gate', detail: move.single || move.relation === 'same' ? 'The same terminal does not mean a short walk. Check the gate when you land.' : null });
 
   const local = data.connect[code] ?? null;
-  const published = local?.same && !separate && !selfBags ? { minutes: different ? local.different : local.same, other: !different && input.terminals !== 'same' && local.different !== local.same ? local.different : null, text: local.text, source: local.source } : null;
+  const advised = local?.same ? (move.arr.options.length === 1 && move.dep.options.length === 1 ? move.row?.advice : null) ?? (different ? local.different : local.same) : null;
+  const published = advised && !separate && !selfBags ? { minutes: advised, other: !['same', 'different'].includes(move.relation) && local.different !== advised ? local.different : null, text: local.text, source: local.source } : null;
   // Separate tickets mean a fresh departure, so advice for passengers starting a trip is a fair comparison. It is not a minimum connection time.
   const compare = separate ? arrivalAdvice(data, via, to ? flightKind(via, to) : cross.out ? 'long' : 'domestic') : null;
 
   const r = { minutes, arrive, depart, gate, ownGate, gateTime: depart === null ? null : depart - gate, overnight: depart !== null && depart >= DAY, long: minutes > DAY,
-    from, via, to, cross, us, usArrival, border, wait, separate, ticketUnknown, checked, bagsUnknown, different, conflict, exception, selfBags, steps, local, published, compare,
+    from, via, to, cross, us, usArrival, border, wait, separate, ticketUnknown, checked, bagsUnknown, different, conflict: route.conflict, exception, selfBags, steps, local,
+    checks: list, move, documents: route.documents, inair: input.inair, outair: input.outair, published, compare,
     preclear: canPreclear(from, via), peak: via.forecast?.peak_dates?.includes(input.date) ?? false };
-  r.unknown = steps.filter((s) => s.say && s.need === 'yes').map((s) => s.say);
-  r.possible = steps.filter((s) => s.say && s.need === 'maybe').map((s) => s.say);
+  r.unknown = [...new Set(steps.filter((s) => s.say && s.need === 'yes').map((s) => s.say))];
+  r.possible = [...new Set(steps.filter((s) => s.say && s.need === 'maybe').map((s) => s.say))].filter((s) => !r.unknown.includes(s));
 
   const now = simulate(r), slowLate = simulate(r, 60, 'slow'), slowLast = simulate(r, MAX_DELAY, 'slow');
   const who = wait?.citizen ? 'US citizens' : 'visitors', about = (n) => duration(Math.max(5, 5 * Math.round(n / 5)));
-  const open = wait ? `Immigration took ${who} ${wait.typical} min on average last season. That would leave about` : 'You have about';
+  const open = wait ? `Immigration took ${who} ${wait.typical} min on average${wait.hall ? ` at ${wait.hall}` : ''} last season. That would leave about` : 'You have about';
   const spare = `${open} ${about(now.left)} for ${listed(r.unknown)}${r.possible.length ? `, and possibly ${listed(r.possible)}` : ''}.`;
   if (now.toGate <= 0) { r.level = 'none'; r.reason = 'The gate could close before you leave the first plane, even if you land on time.'; }
-  else if (now.left <= 0) { r.level = 'short'; r.reason = `Immigration took ${who} ${wait.typical} min on average last season. That alone would use all your time.`; }
+  else if (now.left <= 0) { r.level = 'short'; r.reason = `Immigration took ${who} ${wait.typical} min on average${wait.hall ? ` at ${wait.hall}` : ''} last season. That alone would use all your time.`; }
   else if (published && minutes < published.minutes) { r.level = 'below'; r.reason = local.text; }
   else if (separate && compare && minutes - now.immigration < compare.minutes) {
     r.level = 'selfshort';
@@ -254,15 +203,15 @@ function tips(r, input) {
   if (r.usArrival && r.checked && !r.exception?.bags) add('Collect your bags first', `Pick them up after immigration, even if the tag says ${end}, and hand them to the recheck desk.`);
   if (r.exception && !r.separate && r.usArrival) add('Ask about the faster transfer', `Some ${r.exception.airlines} passengers on this route keep their bags checked through.`);
   if (r.preclear && input.precleared !== 'yes' && input.precleared !== 'no') add('Ask about US preclearance', `If you clear US immigration at ${r.from.iata}, you skip it at ${r.via.iata}.`);
+  if (r.different) add('Plan the terminal change', r.move.row?.leaves === 'yes' ? 'You leave the secure area to change terminal. Keep your next boarding pass ready.' : 'Look up the route before you land, and keep your next boarding pass ready.');
   if (r.overnight) add('Plan the night', 'Check that the terminal stays open and when security starts again.');
   if (r.level === 'little') add('Know your plan B', `Look up the next flight to ${end} now.`);
-  if (r.border.entry && !r.us) add('Check entry rules', 'You may need a visa or permit for this country, even for a connection.');
   if (r.checked && !r.usArrival && !r.separate && input.recheck !== 'no' && !r.selfBags) add('Ask about your bags', `At check-in, ask if they are tagged to ${end}.`);
-  if (r.different) add('Plan the terminal change', 'Look up the shuttle or walking route before you land.');
   if (r.wait) add('Try the faster line', 'See if you can use Mobile Passport Control, a free official app, or Global Entry.');
-  if (!r.different && input.terminals !== 'same') add('Check both terminals', 'Your airline\'s app shows where you land and where you leave.');
+  if (!['same', 'different'].includes(r.move.relation)) add('Check both terminals', 'Your airline\'s app shows where you land and where you leave.');
   if (!r.separate) add('Act early if you are late', 'Open your airline\'s app as soon as you land and ask about the next flight.');
   add('Check the gate when you land', 'Gates change. Look at the screens or your airline\'s app before you start walking.');
+  add('Check in online', 'Save both boarding passes to your phone before you travel.');
   return list.slice(0, 3);
 }
 
@@ -300,7 +249,7 @@ export function planDeparture(input, places, data) {
   return {
     airport, to, kind, depart, advice, extra, arrive, rule, dayBefore: arrive !== null && arrive < 0,
     bagBy: input.bags !== 'none' && rule?.bag ? depart - rule.bag : null, gateBy: rule?.gate ? depart - rule.gate : null,
-    preclear: !!to && PRECLEARANCE.has(airport.iata) && US_AREA.has(to.cc), peak: airport.forecast?.peak_dates?.includes(input.date) ?? false,
+    preclear: preclearsHere(airport, to), peak: airport.forecast?.peak_dates?.includes(input.date) ?? false,
   };
 }
 
@@ -311,6 +260,7 @@ const CODE = /^[A-Z]{3}$/, TIME = /^\d{2}:\d{2}$/, DATE = /^\d{4}-\d{2}-\d{2}$/;
 const CONNECTION = {
   from: CODE, via: CODE, to: CODE, date: DATE, arr: TIME, dep: TIME, layover: /^\d{1,4}$/, type: /^[DI]{2}$/, ticket: /^(single|separate)$/, bags: /^(none|checked)$/,
   recheck: /^(yes|no)$/, terminals: /^(same|different)$/, precleared: /^[01]$/, gate: /^\d{1,3}$/,
+  inair: /^[A-Z0-9]{2}$/, outair: /^[A-Z0-9]{2}$/, interm: /^[A-Z0-9]{1,3}$/, outterm: /^[A-Z0-9]{1,3}$/,
 };
 const DEPARTURE = { at: CODE, to: CODE, date: DATE, time: TIME, type: /^(domestic|short|long)$/, bags: CONNECTION.bags, extra: /^(0|30|60)$/ };
 const encode = (fields, input) => new URLSearchParams(Object.keys(fields).filter((k) => fields[k].test(String(input[k] ?? ''))).map((k) => [k, input[k]])).toString().replace(/%3A/g, ':');

@@ -1,6 +1,7 @@
 // HolidayFlight home page. Connects the two planners, the map and the journey cards.
-import { $, esc, int, fmt, longDay, link, loadData, loadPlaces, combobox, searchIn, airports, insights, planner, places } from './common.js';
+import { $, esc, int, fmt, longDay, link, loadData, loadPlaces, combobox, searchIn, airports, insights, planner, places, terminals } from './common.js';
 import { LEVELS, MAX_DELAY, arrivalRecord, assessConnection, band, buildPlaces, clock, delayAdvice, duration, fromHash, planDeparture, simulate, toHash, validate } from './planner.js';
+import { STATUS, terminalName } from './transit.js';
 import { select, setupExplorer } from './explore.js';
 import { drawCard } from './card.js';
 
@@ -10,6 +11,8 @@ const ICONS = {
   bags: '<rect x="5" y="8" width="14" height="12" rx="2"/><path d="M9 8V5a1 1 0 011-1h4a1 1 0 011 1v3M9 12v4M15 12v4"/>',
   checkin: '<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M14 6v12M8 10h3M8 14h3"/>',
   security: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  customs: '<path d="M5 8h14v12H5zM9 8V5a1 1 0 011-1h4a1 1 0 011 1v3"/><path d="M9 14l2 2 4-4"/>', recheck: '<path d="M6 11h12v9H6zM12 3v6M9.500 6.500L12 9l2.500-2.500"/>', exit: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 12h6M12.500 9l3 3-3 3"/>',
+  transfer: '<rect x="6" y="4" width="12" height="13" rx="3"/><path d="M6 11h12M9 20l1.500-3M15 20l-1.500-3M9.500 14h.01M14.500 14h.01"/>',
   walk: '<path d="M4 17h10M4 12h16M15 7l5 5-5 5"/>', gate: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', home: '<path d="M4 11l8-7 8 7M6 10v10h12V10"/>',
 };
 const icon = (name) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
@@ -19,7 +22,7 @@ const placeLabel = (a) => `${a.city} (${a.iata})`;
 const shareBase = () => location.href.split('#')[0];
 const current = { connection: null, departure: null };
 // Follow-up answers. They start unknown, refine the result, and the passport one is never put in a link.
-const UNKNOWN = { ticket: 'unknown', bags: 'unknown', passport: 'unknown', terminals: 'unknown', recheck: 'unknown', precleared: 'unknown', gate: null, type: null };
+const UNKNOWN = { ticket: 'unknown', bags: 'unknown', passport: 'unknown', terminals: 'unknown', recheck: 'unknown', precleared: 'unknown', gate: null, type: null, interm: null, outterm: null };
 let answers = { ...UNKNOWN }, extras = { bags: 'unknown', extra: 0, type: null }, sim = { delay: 0, pace: 'typical' };
 
 /* ---------- Form helpers ---------- */
@@ -31,6 +34,21 @@ function readPlace(id) {
   const code = /\(([A-Z]{3})\)$/.exec(text)?.[1] ?? (/^[a-z]{3}$/i.test(text) && places[text.toUpperCase()] ? text.toUpperCase() : null);
   return code ?? find(text)[0]?.iata ?? '?';
 }
+/* Airlines. Those the connecting airport lists come first. */
+const airlineLabel = (code) => `${terminals.airlines[code]} (${code})`;
+function airlineHits() {
+  const here = terminals.airports[readPlace('c-via')]?.airlines ?? {}, reach = (code) => Object.values(terminals.airports).filter((a) => a.airlines?.[code]).length;
+  return Object.entries(terminals.airlines).map(([iata, city]) => ({ iata, city, name: city, country: '', here: !!here[iata], reach: reach(iata) })).sort((a, b) => b.here - a.here || b.reach - a.reach || a.city.localeCompare(b.city));
+}
+const UNSURE = { iata: '?', city: "I don't know" };
+const airlineHit = (a) => (a === UNSURE ? `<b>?</b><span>I don't know</span><small>You can still check your connection</small>` : `<b>${a.iata}</b><span>${esc(a.city)}</span><small>${a.here ? `Listed at ${readPlace('c-via')}` : 'Not in our list for this airport'}</small>`);
+function readAirline(id) {
+  const text = $(id).value.trim();
+  if (!text) return undefined;
+  const code = /\(([A-Z0-9]{2})\)$/.exec(text)?.[1] ?? text.toUpperCase();
+  return terminals.airlines[code] ? code : searchIn(airlineHits(), text)[0]?.iata ?? '?';
+}
+const writeAirline = (id, code) => { $(id).value = terminals.airlines[code] ? airlineLabel(code) : ''; };
 const writePlace = (id, code) => { $(id).value = places[code] ? placeLabel(places[code]) : ''; };
 function showError(view, message) {
   $(`${view}-error`).textContent = message ?? '';
@@ -57,11 +75,13 @@ const tipList = (tips) => `<ol class="tips">${tips.map((t) => `<li><b>${esc(t.ti
 /* ---------- Connection ---------- */
 function readConnection() {
   const h = $('c-hours').value, m = $('c-mins').value, byLength = mode() === 'duration';
-  return { ...answers, from: readPlace('c-from'), via: readPlace('c-via'), to: readPlace('c-to'), date: $('c-date').value, mode: mode(), arr: $('c-arr').value, dep: $('c-dep').value,
+  return { ...answers, from: readPlace('c-from'), via: readPlace('c-via'), to: readPlace('c-to'), date: $('c-date').value, inair: readAirline('c-inair'), outair: readAirline('c-outair'), mode: mode(), arr: $('c-arr').value, dep: $('c-dep').value,
     layover: byLength && (h !== '' || m !== '') ? +h * 60 + +m : null };
 }
 function writeConnection(input) {
   for (const key of ['from', 'via', 'to']) writePlace(`c-${key}`, input[key]);
+  for (const key of ['inair', 'outair']) writeAirline(`c-${key}`, input[key]);
+  $('airlines').open = !!(input.inair || input.outair);
   if (input.date) $('c-date').value = input.date;
   $('c-arr').value = input.arr ?? '';
   $('c-dep').value = input.dep ?? '';
@@ -78,22 +98,64 @@ function questions(r) {
   if (r.preclear) rows.push(question(`Will you clear US immigration in ${r.from.city}?`, 'precleared', answers.precleared, [['yes', 'Yes'], ['no', 'No'], know]));
   if (r.wait) rows.push(question('Do you have a US passport?', 'passport', answers.passport, [['us', 'Yes'], ['other', 'No'], ['unknown', 'Skip']]));
   if (r.checked && !r.usArrival) rows.push(question(`Are your bags tagged to ${end}?`, 'recheck', answers.recheck, [['no', 'Yes'], ['yes', 'No'], know]));
-  rows.push(question('Do you change terminal?', 'terminals', answers.terminals, [['different', 'Yes'], ['same', 'No'], know]));
+  if (r.move.codes.length !== 1 && (answers.terminals !== 'unknown' || !['same', 'different'].includes(r.move.relation))) rows.push(question('Do you change terminal?', 'terminals', answers.terminals, [['different', 'Yes'], ['same', 'No'], know]));
   return rows.join('');
 }
 function legs(list, big) {
   return `<div class="legs${list.length === 1 ? ' one' : ''}">${list.map((a, i) => `${i ? `<span class="leg" aria-hidden="true">${PLANE}</span><span class="sr">to</span>` : ''}<div class="${big === a ? 'via' : ''}"><b>${a.iata}</b><small>${esc(a.city)}</small></div>`).join('')}</div>`;
 }
 const NEED = { maybe: 'May apply', done: 'Done' };
+/* Terminals. Expected ones come from the airport's own list; the traveller can always replace them. */
+const names = (r, list) => list.map((c) => terminalName(terminals, r.via.iata, c));
+const either = (list) => (list.length < 2 ? list.join('') : list.length === 2 ? list.join(' or ') : 'Several possible');
+function terminalBox(r, key, side, title, airline) {
+  const { codes } = r.move, found = names(r, side.options), several = side.options.length > 1;
+  const tag = side.own ? ['own', 'Your choice'] : !side.options.length ? ['none', 'Not known'] : several ? ['maybe', 'Check your booking'] : ['rec', 'Expected terminal'];
+  const why = side.own ? (side.expected.length && !side.expected.includes(side.options[0]) ? `The airport lists ${either(names(r, side.expected))} for this airline.` : '') : side.options.length ? (key === 'outterm' && side.note === r.move.arr.note ? '' : side.note ?? '') : side.why === 'unlisted' ? `We found no terminal for ${terminals.airlines[airline]} at ${r.via.iata}.` : 'Add the airline, or choose the terminal.';
+  return `<div class="term"><p class="t-top">${title}${tag[0] === 'none' ? '' : `<span class="tag ${tag[0]}">${tag[1]}</span>`}</p><p class="t-name">${found.length ? esc(several ? found.map((n) => n.replace(/^Terminal /, '')).join(' or ').replace(/^/, /^Terminal/.test(found[0]) ? 'Terminal ' : '') : found[0]) : 'Not known'}</p>
+    ${airline ? `<p class="t-air">${esc(terminals.airlines[airline])}</p>` : ''}${why ? `<p class="fine">${esc(why)}</p>` : ''}
+    <label class="sr" for="t-${key}">${title}: choose the terminal</label><select id="t-${key}" data-term="${key}"><option value="">${side.own ? 'Use the airport\'s list' : side.options.length === 1 ? 'Not right? Choose another' : 'Choose your terminal'}</option>${codes.map((c) => `<option value="${c}"${side.own && side.options[0] === c ? ' selected' : ''}>${esc(terminalName(terminals, r.via.iata, c))}</option>`).join('')}</select></div>`;
+}
+const MODES = { train: 'By train', bus: 'By bus', walk: 'On foot', signs: 'Follow the signs' };
+function terminalBlock(r) {
+  const m = r.move, code = r.via.iata, data = terminals.airports[code], links = officialLinks(r.via);
+  const addAirlines = !r.inair || !r.outair ? `<button type="button" class="btn alt" data-airlines>${r.inair || r.outair ? 'Add the other airline' : 'Add your airlines'}</button>` : '';
+  if (!data) return `<section class="terms" aria-labelledby="terms-title"><h3 id="terms-title">Your terminals at ${code}</h3><p>We found no official list of airlines by terminal for ${esc(r.via.city)}, so we cannot say whether you change terminal. Your booking or your airline's app will show it.</p>${links.length ? `<p class="links">${links.join('')}</p>` : ''}</section>`;
+  const guide = [...new Set([m.row?.source, ...data.rules?.map((x) => x.source) ?? [], data.source].filter(Boolean))].slice(0, 3).map((id) => link(insights.sources[id].url, `${insights.sources[id].publisher}: ${insights.sources[id].title}`));
+  if (m.single) return `<section class="terms" aria-labelledby="terms-title"><h3 id="terms-title">Your terminals at ${code}</h3><p>${esc(r.via.city)} has one terminal building, so you do not change terminal. Gates can still be far apart. ${source(data.source)}</p><p class="links">${[...guide, ...links].join('')}</p></section>`;
+  const row = m.relation === 'different' ? m.row : null, sec = r.checks.security;
+  const hop = { same: 'Same terminal', different: 'Change terminal', either: 'You may change terminal', unknown: 'Check if you change' }[m.relation];
+  const facts = m.relation === 'same' || m.relation === 'unknown' ? [] : [
+    ['Getting there', row ? `${MODES[row.mode]}. ${esc(row.text)} ${source(row.source)}` : m.relation === 'either' ? 'Check both terminals on your booking first.' : 'Choose your terminals above to see the route.'],
+    row?.service && ['Service', esc(row.service)],
+    row && ['Ride time', row.ride ? `${esc(row.ride)}. That is the ride only, not walking, waiting or checks.` : 'Not published. We do not estimate it.'],
+    row && ['Secure area', { yes: 'You leave it.', no: 'You stay inside it.', maybe: 'It depends on your route. Follow the signs.' }[row.leaves]],
+    ['Security again', { required: 'Yes.', not: 'Normally not.', conditional: 'It depends on your route.', unverified: 'We could not verify it.' }[sec.status]],
+  ].filter(Boolean);
+  const checked = m.arr.checked ?? m.dep.checked, from = m.arr.source && !m.arr.own ? m.arr.source : m.dep.source;
+  return `<section class="terms" aria-labelledby="terms-title"><h3 id="terms-title">Your terminals at ${code}</h3>
+    <div class="term-flow">${terminalBox(r, 'interm', m.arr, 'You land', r.inair)}<p class="hop ${m.relation}">${icon(m.relation === 'same' ? 'walk' : 'transfer')}<span>${hop}</span></p>${terminalBox(r, 'outterm', m.dep, 'You leave', r.outair)}</div>
+    ${addAirlines ? `<p class="t-add">${addAirlines}</p>` : ''}
+    ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
+    <p class="fine">${checked ? `Expected terminals come from the airport's airline list, checked ${fmt(checked, { day: 'numeric', month: 'long', year: 'numeric' })}. They are not confirmed flight information. ${source(from)} ` : ''}Your boarding pass decides.</p>
+    <p class="links">${[...guide, ...links].join('')}</p></section>`;
+}
+function documentAlert(r) {
+  const d = r.documents;
+  return d ? `<aside class="alert ${d.tone}" aria-label="Travel documents">${icon('immigration')}<div><p><b>${esc(d.title)}</b></p><p>${esc(d.text)} We cannot tell you what your passport needs.</p>${d.sources.length ? `<p class="links">${d.sources.map((id) => link(insights.sources[id].url, `${insights.sources[id].publisher}: ${insights.sources[id].title}`)).join('')}</p>` : ''}</div></aside>` : '';
+}
+const CHECKS = [['entry', 'Entry immigration'], ['exit', 'Exit passport control'], ['customs', 'Customs'], ['bags', 'Baggage collection'], ['recheck', 'Baggage recheck'], ['checkin', 'Check-in'], ['security', 'Security screening'], ['transfer', 'Terminal transfer']];
+const checkTable = (r) => `<details class="checks"><summary>See all eight checks</summary><ul>${CHECKS.map(([id, name]) => { const c = r.checks[id]; return `<li><p class="st"><b>${name}</b><span class="tag s-${c.status}">${STATUS[c.status]}</span></p><p>${esc(c.text)} ${source(c.source)}</p></li>`; }).join('')}</ul></details>`;
 function stepList(r) {
   const row = (s) => {
-    const tag = s.wait ? '<span class="tag rec">Recorded last season</span>' : s.need === 'yes' ? '<span class="tag">Time not published</span>' : `<span class="tag ${s.need}">${NEED[s.need]}</span>`;
-    const text = s.wait ? `Average ${r.wait.typical} min for ${r.wait.citizen ? 'US citizens' : 'visitors'}. ${r.wait.open ? 'At least 1 in 10 passengers waited over 2 hours' : `9 in 10 passengers waited ${r.wait.slow} min or less`}.` : s.detail;
+    const tag = s.wait ? '<span class="tag rec">Recorded last season</span>' : s.need === 'yes' ? '<span class="tag">Time not published</span>' : s.unverified ? '<span class="tag maybe">Not verified</span>' : `<span class="tag ${s.need}">${NEED[s.need]}</span>`;
+    const ride = s.row?.ride && r.different ? ` The ride itself takes ${s.row.ride}.` : '';
+    const text = s.wait ? `Average ${r.wait.typical} min for ${r.wait.citizen ? 'US citizens' : 'visitors'}. ${r.wait.open ? 'At least 1 in 10 passengers waited over 2 hours' : `9 in 10 passengers waited ${r.wait.slow} min or less`}${r.wait.hall ? ` at ${r.wait.hall}` : `, across all of ${r.via.iata}`}.${s.detail ? ` ${s.detail}` : ''}` : s.detail && s.detail + ride;
     return `<li class="${s.need}">${icon(s.id)}<div><p class="st"><b>${s.name}</b>${tag}</p>${text ? `<p>${esc(text)}${s.source ? ` ${source(s.source)}` : ''}</p>` : ''}</div></li>`;
   };
-  return `<ol class="steps"><li class="end"><i></i><div><p class="st"><b>Land in ${esc(r.via.city)}</b>${r.arrive === null ? '' : `<time>${clock(r.arrive)}</time>`}</p></div></li>${r.steps.map(row).join('')}
+  return `<ol class="steps"><li class="end"><i></i><div><p class="st"><b>${r.move.arr.options.length === 1 && !r.move.single ? `Land at ${esc(names(r, r.move.arr.options)[0])}` : `Land in ${esc(r.via.city)}`}</b>${r.arrive === null ? '' : `<time>${clock(r.arrive)}</time>`}</p></div></li>${r.steps.map(row).join('')}
     <li class="gate">${icon('gate')}<div><p class="st"><b>Gate may close</b>${r.gateTime === null ? `<time>${r.gate} min before</time>` : `<time>${clock(r.gateTime)}</time>`}</p><p>${r.ownGate ? `${r.gate} min before departure, as you set it.` : `Our example: ${r.gate} min before departure. Your boarding pass decides.`}</p></div></li>
-    <li class="end"><i></i><div><p class="st"><b>Next flight leaves</b>${r.depart === null ? '' : `<time>${clock(r.depart)}${r.overnight ? ' next day' : ''}</time>`}</p></div></li></ol>`;
+    <li class="end"><i></i><div><p class="st"><b>Next flight leaves${r.move.dep.options.length === 1 && !r.move.single ? ` from ${esc(names(r, r.move.dep.options)[0])}` : ''}</b>${r.depart === null ? '' : `<time>${clock(r.depart)}${r.overnight ? ' next day' : ''}</time>`}</p></div></li></ol>`;
 }
 function simulator(r) {
   const waitNote = r.wait ? `<fieldset class="seg pace"><legend>Immigration wait last season</legend><label><input type="radio" name="pace" value="typical" checked><span>Average<small>${r.wait.typical} min</small></span></label><label><input type="radio" name="pace" value="slow"><span>Slower<small>${r.wait.open ? `over ${r.wait.slow - 1}` : r.wait.slow} min</small></span></label></fieldset>` : '';
@@ -120,7 +182,7 @@ function updateSim({ speak = false } = {}) {
   const row = (cls, name, note, value) => `<div class="${cls}"><dt><i></i>${name}<small>${note}</small></dt><dd>${value}</dd></div>`;
   $('parts').innerHTML = row('p-left', short ? 'You are short by' : 'Left for everything else', short ? 'Before counting any other step' : r.unknown.join(', ').replace(/^./, (c) => c.toUpperCase()), short ? `−${duration(s.left)}` : duration(s.left))
     + row('p-delay', 'Arrival delay', 'Your what-if', duration(s.delay))
-    + (r.wait ? row('p-queue', 'US immigration', sim.pace === 'slow' ? (r.wait.open ? 'At least 1 in 10 passengers waited this long' : '9 in 10 passengers waited this long or less') : `Average for ${r.wait.citizen ? 'US citizens' : 'visitors'} last season`, r.wait.open && sim.pace === 'slow' ? `Over ${duration(s.immigration - 1)}` : duration(s.immigration)) : border ? row('p-none', border.name, 'Comes out of the time left', 'No data') : '')
+    + (r.wait ? row('p-queue', 'US immigration', sim.pace === 'slow' ? (r.wait.open ? 'At least 1 in 10 passengers waited this long' : '9 in 10 passengers waited this long or less') : `Average for ${r.wait.citizen ? 'US citizens' : 'visitors'} last season${r.wait.hall ? `, ${r.wait.hall}` : ''}`, r.wait.open && sim.pace === 'slow' ? `Over ${duration(s.immigration - 1)}` : duration(s.immigration)) : border ? row('p-none', border.name, 'Comes out of the time left', 'No data') : '')
     + row('p-gate', 'Gate buffer', r.ownGate ? 'Your setting' : 'Our example, check your boarding pass', duration(s.gate))
     + `<div class="sum"><dt>From landing until the gate may close</dt><dd>${s.toGate < 0 ? `−${duration(s.toGate)}` : duration(s.toGate)}</dd></div>`;
   $('sim-say').textContent = advice.text; $('sim-say').className = `say ${advice.tone}`;
@@ -130,11 +192,11 @@ function insight(r) {
   const parts = [], w = r.wait, delays = arrivalRecord(r.via, r.cross.in, planner);
   if (w) {
     const split = [[100 - w.over30, 'w1', 'up to 30 min'], [w.over30 - w.over60, 'w2', '31 to 60 min'], [w.over60, 'w3', 'over an hour']];
-    parts.push(`<h3>Immigration at ${r.via.iata} last season</h3>
+    parts.push(`<h3>Immigration at ${w.hall ? `${r.via.iata} ${w.hall}` : r.via.iata} last season</h3>
       <div class="two-figures"><p><b>${w.avg_non} min</b>average for visitors</p><p><b>${w.avg_us} min</b>average for US citizens</p></div>
       <div class="split-bar" role="img" aria-label="${split.map(([n, , t]) => `${Math.round(n)}% waited ${t}`).join(', ')}">${split.map(([n, c]) => `<i class="${c}" style="flex:${Math.max(n, 0.01)}"></i>`).join('')}</div>
       <ul class="split-key">${split.map(([n, c, t]) => `<li><i class="${c}"></i><b>${Math.round(n)}%</b> ${t}</li>`).join('')}</ul>
-      <p class="fine">Averages are by passport. The bar covers all ${int(w.n)} passengers counted on flights that landed ${w.hour ? `between ${w.hour}:00 and ${w.hour}:59` : 'at any hour'}, 15 December 2025 to 5 January 2026. It is a record, not a forecast for your date, and it does not include security. ${source('cbp_awt')}</p>`);
+      <p class="fine">Averages are by passport. The bar covers all ${int(w.n)} passengers counted on flights that landed ${w.hour ? `between ${w.hour}:00 and ${w.hour}:59` : 'at any hour'}, 15 December 2025 to 5 January 2026. ${w.hall ? `They cover ${w.hall} only.` : `They cover the whole airport, because ${r.move.arr.options.length === 1 ? 'we have no separate record we can use for your terminal and hour' : 'your arrival terminal is not known'}.`} It is a record, not a forecast for your date, and it does not include security. ${source('cbp_awt')}</p>`);
   }
   if (delays?.kind === 'bands') parts.push(`<h3>How late flights ran at ${r.via.iata}</h3><p><b class="figure">${delays.over30}%</b> of ${r.cross.in ? 'international' : 'domestic'} arrivals were over 30 minutes late, and ${delays.over60}% over an hour.</p><p class="fine">${int(delays.n)} flights, December 2025 and January 2026. ${source(delays.source)}</p>`);
   else if (delays) parts.push(`<h3>How late flights ran at ${r.via.iata}</h3><p><b class="figure">${delays.onTime}%</b> of domestic flights landed less than 15 minutes late in December 2025.</p><p class="fine">${source(delays.source)}</p>`);
@@ -165,7 +227,7 @@ function details(r) {
     <p class="links">${links.join('')}${link('analytics.html#methodology', 'Full method and sources')}</p></details>`;
 }
 function renderConnection(input) {
-  const r = assessConnection(input, places, planner), stops = [r.from, r.via, r.to].filter(Boolean);
+  const r = assessConnection(input, places, planner, terminals), stops = [r.from, r.via, r.to].filter(Boolean);
   const title = LEVELS[r.level];
   current.connection = { r, input, url: () => shareBase() + toHash('connection', input), file: `holidayflight-${stops.map((a) => a.iata).join('-')}`.toLowerCase(),
     card: { stops: stops.map((a) => [a.iata, a.city]), date: input.date, level: r.level, big: duration(r.minutes), label: `layover in ${r.via.city}`, verdict: title, tip: `${r.tips[0].title}. ${r.tips[0].text}`,
@@ -184,6 +246,8 @@ function renderConnection(input) {
         </dl><button type="button" class="btn alt" data-share="connection">Share</button></div>
     </article>
     <p class="limit">Based on past records and published rules. It is not a forecast, and it cannot say whether you will make the flight.</p>
+    ${documentAlert(r)}
+    ${terminalBlock(r)}
     <div class="cols">
       <div class="col">
         <section class="ask"><h3>Answer what you know</h3><p class="fine">Each answer updates the result.</p>${questions(r)}</section>
@@ -192,7 +256,7 @@ function renderConnection(input) {
       </div>
       <div class="col">
         ${simulator(r)}
-        <section><h3>Your steps in ${esc(r.via.city)}</h3>${stepList(r)}</section>
+        <section><h3>Your steps in ${esc(r.via.city)}</h3>${stepList(r)}${checkTable(r)}</section>
       </div>
     </div>
     ${details(r)}
@@ -203,10 +267,12 @@ function renderConnection(input) {
   updateSim();
 }
 function runConnection({ fresh = true } = {}) {
-  const input = readConnection(), error = validate(input, places);
+  const input = readConnection(), lost = [['inair', 'arriving'], ['outair', 'connecting']].find(([k]) => input[k] === '?');
+  const error = validate(input, places) ?? (lost ? `We could not find your ${lost[1]} airline. Clear that field if you are not sure.` : null);
   showError('connection', error);
   if (error) { $('connection-error').focus(); return; }
   for (const key of ['from', 'via', 'to']) if (input[key]) writePlace(`c-${key}`, input[key]);
+  for (const key of ['inair', 'outair']) writeAirline(`c-${key}`, input[key]);
   if (fresh) sim = { delay: 0, pace: 'typical' };
   renderConnection(input);
   finish('connection', input, fresh);
@@ -311,7 +377,7 @@ async function saveImage(view) {
 
 /* ---------- Start-up ---------- */
 const EXAMPLES = {
-  connection: { from: 'LHR', via: 'JFK', to: 'MIA', date: '2026-12-22', arr: '15:10', dep: '18:00', ticket: 'single', bags: 'checked' },
+  connection: { from: 'LHR', via: 'JFK', to: 'MIA', date: '2026-12-22', arr: '15:10', dep: '18:00', ticket: 'single', bags: 'checked', inair: 'BA', outair: 'AA' },
   departure: { at: 'LHR', to: 'JFK', date: '2026-12-22', time: '16:30', bags: 'checked' },
 };
 const run = { connection: runConnection, departure: runDeparture }, write = { connection: writeConnection, departure: writeDeparture };
@@ -339,6 +405,11 @@ async function start() {
     input.addEventListener('focus', () => input.select());
     input.addEventListener('change', () => { const code = readPlace(input.id); if (places[code]) writePlace(input.id, code); });
   }
+  for (const input of document.querySelectorAll('.airline')) {
+    combobox(input, { find: (text) => searchIn(airlineHits(), text), suggest: () => [UNSURE, ...airlineHits().slice(0, 7)], render: airlineHit, label: 'Matching airlines', none: "No match. Leave it empty if you don't know.", choose: (a) => { writeAirline(input.id, a.iata); } });
+    input.addEventListener('focus', () => input.select());
+    input.addEventListener('change', () => { const code = readAirline(input.id); if (terminals.airlines[code]) writeAirline(input.id, code); });
+  }
   setupExplorer();
   syncMode();
   for (const view of ['connection', 'departure']) {
@@ -347,6 +418,7 @@ async function start() {
       e.preventDefault();
       const route = view === 'connection' ? ['c-from', 'c-via', 'c-to'].map(readPlace).join() : '', last = current.connection?.input;
       if (view === 'connection' && last && route !== [last.from, last.via, last.to].join()) answers = { ...UNKNOWN };
+      if (view === 'connection' && last && (readAirline('c-inair') !== last.inair || readAirline('c-outair') !== last.outair)) answers = { ...answers, interm: null, outterm: null, terminals: 'unknown' };
       run[view]();
     });
     $(`tab-${view}`).addEventListener('click', () => showTab(view));
@@ -356,6 +428,14 @@ async function start() {
     if (e.target.name === 'mode') syncMode();
     else if (e.target.id === 'delay') { sim.delay = +e.target.value; updateSim({ speak: true }); }
     else if (e.target.name === 'pace') { sim.pace = e.target.value; updateSim({ speak: true }); }
+  });
+  document.addEventListener('change', (e) => {
+    const key = e.target.dataset?.term;
+    if (!key) return;
+    answers[key] = e.target.value || null;
+    answers.terminals = 'unknown';
+    runConnection({ fresh: false });
+    $(`t-${key}`).focus({ preventScroll: true });
   });
   document.addEventListener('submit', (e) => {
     if (e.target.id !== 'gate-form') return;
@@ -377,6 +457,7 @@ async function start() {
       $(plan === 'connection' ? 'c-from' : 'd-to').focus({ preventScroll: true });
     } else if (b.dataset.set) setAnswer(b);
     else if (example) { write[example](EXAMPLES[example]); run[example](); }
+    else if (b.dataset.airlines !== undefined) { $('airlines').open = true; $('airlines').scrollIntoView({ block: 'center' }); $($('c-inair').value ? 'c-outair' : 'c-inair').focus({ preventScroll: true }); }
     else if (s) share(s); else if (copy) copyLink(copy); else if (image) saveImage(image);
   });
   addEventListener('hashchange', openFromAddress);

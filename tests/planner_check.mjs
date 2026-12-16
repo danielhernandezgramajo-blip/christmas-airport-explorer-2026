@@ -3,13 +3,18 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const read = (path) => readFileSync(new URL(`../site/${path}`, import.meta.url), 'utf8');
-const P = await import(`data:text/javascript,${encodeURIComponent(read('assets/planner.js'))}`);
+const module = (source) => `data:text/javascript,${encodeURIComponent(source)}`;
+const transitUrl = module(read('assets/transit.js'));
+const X = await import(transitUrl), P = await import(module(read('assets/planner.js').replace('./transit.js', transitUrl.replaceAll("'", '%27'))));
+const T = JSON.parse(read('data/terminals.json'));
 const data = JSON.parse(read('data/planner.json')), places = P.buildPlaces(JSON.parse(read('data/places.json')), JSON.parse(read('data/airports.json')));
+const sources = new Set(Object.keys(JSON.parse(read('data/insights.json')).sources));
 const base = { from: 'SEA', via: 'ATL', to: 'ORD', date: '2026-12-22', arr: '12:00', dep: '14:00', mode: 'time' };
-const go = (change) => { const input = { ...base, ...change }; assert.equal(P.validate(input, places), null); return P.assessConnection(input, places, data); };
+const go = (change) => { const input = { ...base, ...change }; assert.equal(P.validate(input, places), null); return P.assessConnection(input, places, data, T); };
 const step = (r, id) => r.steps.find((s) => s.id === id);
 let count = 0;
-const test = (name, run) => { run(); count += 1; console.log(`PASS  ${name}`); };
+let bad = 0;
+const test = (name, run) => { try { run(); count += 1; console.log(`PASS  ${name}`); } catch (e) { bad += 1; console.log(`FAIL  ${name}\n${e.stack.split('\n').filter((l) => !l.includes('data:text')).slice(0, 12).join('\n').slice(0, 700)}`); } };
 const JFK = { from: 'LHR', via: 'JFK', to: 'MIA', arr: '15:10', dep: '18:00', ticket: 'single', bags: 'checked', passport: 'other' };
 
 /* The journeys named in the product brief */
@@ -17,7 +22,7 @@ test('LHR-JFK-MIA is conditional, never reassuring', () => {
   const r = go(JFK);
   assert.equal(r.minutes, 170); assert.equal(r.gate, 15); assert.equal(r.wait.typical, 45); assert.equal(r.level, 'depends');
   assert.equal(P.simulate(r).left, 110); assert.equal(P.simulate(r, 0, 'slow').left, 65);
-  assert.deepEqual(r.unknown, ['bags', 'security', 'getting to your gate']);
+  assert.deepEqual(r.unknown, ['bags', 'customs', 'security', 'getting to your gate']);
   for (const id of ['bags', 'security', 'walk', 'leave']) assert.equal(step(r, id).need, 'yes', id);
   assert.match(r.reason, /no reliable published times/); assert.match(r.tips[0].title, /Collect your bags/);
 });
@@ -129,6 +134,102 @@ test('arrival records separate domestic and international', () => {
   assert.equal(P.arrivalRecord(places.JFK, true, data), null); assert.equal(P.arrivalRecord(places.JFK, false, data).kind, 'share');
 });
 
+/* Airlines, terminals and transit: the journeys in the terminal brief */
+const status = (r) => Object.fromEntries(Object.values(r.checks).map((c) => [c.id, c.status]));
+const ids = (r) => r.steps.map((s) => s.id).join(' ');
+test('LHR-JFK-MIA on British Airways and American stays in Terminal 8', () => {
+  const r = go({ ...JFK, inair: 'BA', outair: 'AA' });
+  assert.deepEqual([r.move.arr.options, r.move.dep.options, r.move.relation], [['8'], ['8'], 'same']);
+  assert.equal(r.wait.hall, 'Terminal 8'); assert.equal(r.wait.typical, T.immigration.JFK['8']['15'].avg_non); assert.match(r.reason, /Terminal 8/);
+  assert.equal(ids(r), 'leave immigration bags customs recheck security walk'); assert.equal(step(r, 'walk').need, 'yes');
+  assert.deepEqual(status(r), { entry: 'required', exit: 'not', customs: 'required', bags: 'required', recheck: 'required', checkin: 'not', security: 'required', transfer: 'not' });
+});
+test('LHR-JFK-MIA on Virgin Atlantic and Delta stays in Terminal 4', () => { const r = go({ ...JFK, inair: 'VS', outair: 'DL' }); assert.deepEqual([r.move.arr.options, r.move.dep.options, r.move.relation, r.wait.hall], [['4'], ['4'], 'same', 'Terminal 4']); });
+test('JFK with different terminals: AirTrain, outside security, screened again', () => {
+  const r = go({ ...JFK, inair: 'BA', outair: 'DL' });
+  assert.equal(r.move.relation, 'different'); assert.equal(r.move.row.leaves, 'yes'); assert.equal(r.move.row.security, 'required'); assert.match(r.move.row.text, /AirTrain/); assert.equal(r.move.row.ride, undefined);
+  assert.equal(ids(r), 'leave immigration bags customs recheck transfer security walk'); assert.ok(r.unknown.includes('changing terminal'));
+  const home = go({ from: 'SEA', via: 'JFK', to: 'MIA', inair: 'AS', outair: 'DL', ticket: 'single', bags: 'none' }); assert.equal(status(home).security, 'required'); assert.equal(status(home).entry, 'not');
+});
+test('JetBlue at JFK depends on the time and type of flight', () => {
+  const at = (change) => go({ ...JFK, inair: 'B6', outair: 'B6', mode: 'time', ...change }).move.arr.options;
+  assert.deepEqual(at({ arr: '15:10' }), ['5']); assert.deepEqual(at({ arr: '22:30', dep: '07:00' }), ['4']); assert.deepEqual(at({ arr: '04:59', dep: '09:00' }), ['4']); assert.deepEqual(at({ arr: '05:00', dep: '09:00' }), ['5']);
+  assert.deepEqual(at({ from: 'BOS', arr: '23:00', dep: '07:00' }), ['5']);
+  const open = go({ ...JFK, inair: 'B6', outair: 'B6', arr: '', dep: '', mode: 'duration', layover: 170 }); assert.deepEqual(open.move.arr.options, ['4', '5']); assert.equal(open.move.relation, 'either'); assert.equal(status(open).transfer, 'conditional'); assert.equal(open.wait.hall, null);
+});
+test('GUA-MAD-CDG on Iberia crosses the Schengen border and changes building', () => {
+  const r = go({ from: 'GUA', via: 'MAD', to: 'CDG', dep: '15:00', inair: 'IB', outair: 'IB', ticket: 'single', bags: 'checked', recheck: 'no' });
+  assert.deepEqual([r.move.arr.options, r.move.dep.options], [['4S'], ['4']]); assert.equal(r.move.row.mode, 'train'); assert.equal(r.move.row.leaves, 'no');
+  assert.deepEqual(status(r), { entry: 'required', exit: 'not', customs: 'conditional', bags: 'not', recheck: 'not', checkin: 'not', security: 'required', transfer: 'required' });
+  assert.equal(r.documents.tone, 'warn'); assert.equal(r.documents.title, 'Your connection may require permission to enter this country.');
+});
+test('GUA-MAD-LHR stays outside Schengen and inside T4S', () => {
+  const r = go({ from: 'GUA', via: 'MAD', to: 'LHR', dep: '15:00', inair: 'IB', outair: 'BA', ticket: 'single', bags: 'none' });
+  assert.deepEqual([r.move.arr.options, r.move.dep.options, r.move.relation], [['4S'], ['4S'], 'same']); assert.equal(status(r).entry, 'not'); assert.equal(status(r).exit, 'not'); assert.equal(status(r).security, 'required');
+  assert.match(r.documents.title, /airport transit visa/);
+  const bus = go({ from: 'GUA', via: 'MAD', to: 'LHR', dep: '15:00', inair: 'IB', outair: 'FR', ticket: 'single', bags: 'none' }); assert.equal(status(bus).entry, 'conditional'); assert.equal(status(bus).transfer, 'required');
+});
+test('MAD-LHR-JFK keeps the passenger airside, with security', () => {
+  const r = go({ from: 'MAD', via: 'LHR', to: 'JFK', dep: '15:00', inair: 'IB', outair: 'BA', ticket: 'single', bags: 'checked', recheck: 'no' });
+  assert.deepEqual([r.move.arr.options, r.move.dep.options], [['5'], ['5']]); assert.equal(status(r).security, 'required'); assert.equal(status(r).entry, 'not'); assert.ok(!step(r, 'immigration')); assert.match(r.documents.title, /airport transit visa/);
+});
+test('MAD-LHR-EDI enters the UK before the domestic flight', () => {
+  const r = go({ from: 'MAD', via: 'LHR', to: 'EDI', dep: '15:00', inair: 'BA', outair: 'BA', ticket: 'single', bags: 'checked', recheck: 'no' });
+  assert.equal(status(r).entry, 'required'); assert.equal(status(r).exit, 'not'); assert.equal(status(r).security, 'required'); assert.equal(r.documents.tone, 'warn');
+});
+test('DUB-JFK-MIA with and without confirmed preclearance', () => {
+  const trip = { ...JFK, from: 'DUB', inair: 'EI', outair: 'AA' }, yes = go({ ...trip, precleared: 'yes' }), no = go({ ...trip, precleared: 'no' }), unsure = go(trip);
+  assert.deepEqual([status(yes).entry, status(yes).customs, yes.wait], ['not', 'not', null]); assert.equal(step(yes, 'immigration').need, 'done'); assert.equal(status(yes).security, 'required'); // Terminals 6 and 8
+  assert.equal(status(no).entry, 'required'); assert.equal(status(no).bags, 'required'); assert.equal(status(unsure).entry, 'conditional'); assert.equal(step(unsure, 'immigration').need, 'yes'); assert.ok(unsure.wait);
+  assert.equal(status(go({ ...trip, precleared: 'yes', outair: 'EI' })).security, 'not');
+});
+test('a self-transfer with a bag enters the country, collects, checks in and is screened', () => {
+  const r = go({ from: 'JFK', via: 'LHR', to: 'MAD', dep: '17:00', inair: 'VS', outair: 'IB', ticket: 'separate', bags: 'checked' });
+  assert.deepEqual(status(r), { entry: 'required', exit: 'not', customs: 'required', bags: 'required', recheck: 'required', checkin: 'required', security: 'required', transfer: 'required' });
+  assert.equal(ids(r), 'leave immigration bags customs transfer recheck security walk'); assert.deepEqual([r.move.arr.options, r.move.dep.options], [['3'], ['5']]);
+});
+test('a codeshare follows the operating airline', () => { assert.deepEqual(go({ ...JFK, inair: 'VS' }).move.arr.options, ['4']); assert.deepEqual(go({ ...JFK, inair: 'AF', from: 'CDG' }).move.arr.options, ['1']); });
+test('unknown terminal data is unable to verify, never no', () => {
+  for (const [via, from, to] of [['GUA', 'MIA', 'LIM'], ['NRT', 'LHR', 'SYD'], ['BOS', 'LHR', 'DEN'], ['ATL', 'GUA', 'ORD'], ['MIA', 'GUA', 'LHR']]) {
+    const r = go({ via, from, to, dep: '17:00', inair: 'AA', outair: 'DL', ticket: 'single', bags: 'none' }); assert.equal(r.move.relation, 'unknown'); assert.equal(status(r).transfer, 'unverified'); assert.ok(r.possible.includes('changing terminal'), via);
+  }
+  const r = go({ via: 'NRT', from: 'LHR', to: 'SYD', dep: '17:00', ticket: 'single', bags: 'none' }); assert.equal(status(r).entry, 'unverified'); assert.equal(status(r).security, 'unverified'); assert.ok(step(r, 'immigration').unverified);
+  assert.equal(go({ ...JFK, inair: 'ZZ' }).move.arr.why, 'airline'); assert.equal(go({ ...JFK, inair: 'FR' }).move.arr.why, 'unlisted');
+});
+test('the Schengen border is judged by direction', () => {
+  const at = (from, to) => { const s = status(go({ from, via: 'AMS', to, dep: '15:00', ticket: 'single', bags: 'none' })); return [s.entry, s.exit]; };
+  assert.deepEqual(at('CDG', 'MAD'), ['not', 'not']); assert.deepEqual(at('JFK', 'MAD'), ['required', 'not']); assert.deepEqual(at('MAD', 'JFK'), ['not', 'required']); assert.deepEqual(at('JFK', 'LHR'), ['not', 'not']); assert.deepEqual(at('OTP', 'SOF'), ['not', 'not']); assert.deepEqual(at('DUB', 'LCA'), ['not', 'not']);
+});
+test('Gatwick has no airside transit', () => { const r = go({ from: 'BCN', via: 'LGW', to: 'JFK', dep: '17:00', inair: 'VY', outair: 'B6', ticket: 'single', bags: 'none' }); assert.equal(status(r).entry, 'required'); assert.equal(r.documents.tone, 'warn'); });
+test('the traveller can correct any terminal', () => {
+  const r = go({ ...JFK, inair: 'BA', outair: 'AA', outterm: '4' }); assert.ok(r.move.dep.own); assert.deepEqual(r.move.dep.expected, ['8']); assert.equal(r.move.relation, 'different');
+  assert.equal(go({ ...JFK, inair: 'BA', outair: 'AA', terminals: 'different' }).move.relation, 'different'); assert.equal(go({ ...JFK, outterm: '99' }).move.dep.own, false);
+  const ba = go({ from: 'MAD', via: 'LHR', to: 'MIA', dep: '17:00', inair: 'BA', outair: 'BA', ticket: 'single', bags: 'none' }); assert.deepEqual(ba.move.dep.options, ['3', '5']); assert.equal(ba.move.relation, 'either');
+});
+test('faster bag routes apply only to the airlines that run them', () => {
+  const trip = { from: 'LHR', via: 'DFW', to: 'AUS', bags: 'checked', ticket: 'single', arr: '12:00', dep: '15:00' };
+  assert.equal(status(go({ ...trip, inair: 'BA' })).bags, 'conditional'); assert.equal(status(go({ ...trip, inair: 'VS' })).bags, 'required'); assert.equal(status(go({ from: 'HND', via: 'ATL', to: 'ORD', bags: 'checked', ticket: 'single', inair: 'DL' })).bags, 'conditional');
+});
+test('Paris uses the published time for each pair of terminals', () => {
+  const at = (interm, outterm, dep = '13:20') => go({ from: 'GUA', via: 'CDG', to: 'MAD', dep, interm, outterm, ticket: 'single', bags: 'none' });
+  assert.equal(at('1', '2F').published.minutes, 120); assert.equal(at('1', '2G').published.minutes, 150); assert.equal(at('3', '3').published.minutes, 60); assert.equal(at('2E', '2F').published.minutes, 90); assert.equal(at('2E', '2E').published.minutes, 90); assert.equal(at('1', '2F').level, 'below');
+});
+test('every airport, airline pair and answer gives eight sourced or explained checks', () => {
+  let n = 0;
+  for (const via of [...Object.keys(T.airports), 'NRT', 'YYZ', 'BOS', 'ZRH', 'DUB']) for (const from of ['LHR', 'SEA', 'CDG', 'GUA', 'DUB']) for (const to of ['ORD', 'EDI', 'BCN', 'LIM']) {
+    if ([from, to].includes(via)) continue;
+    const codes = Object.keys(T.airports[via]?.airlines ?? { AA: 1 });
+    for (const inair of [undefined, codes[0], codes.at(-1)]) for (const ticket of ['single', 'separate', 'unknown']) for (const bags of ['none', 'checked']) {
+      const r = go({ from, via, to, inair, outair: codes[n % codes.length], ticket, bags, dep: '17:30' }); n += 1;
+      assert.equal(Object.keys(r.checks).length, 8);
+      for (const c of Object.values(r.checks)) { assert.ok(X.STATUS[c.status], c.id); assert.ok(c.text && !/undefined|null|NaN/.test(c.text), `${via} ${c.id} ${c.text}`); if (c.source) assert.ok(sources.has(c.source), c.source); }
+      for (const c of Object.values(r.checks)) if (c.status === 'required' || c.status === 'unverified') assert.ok(r.steps.some((s) => s.name) && !r.reason.includes('undefined'));
+      assert.ok(r.tips.length === 3 && r.unknown.length);
+    }
+  }
+  assert.ok(n > 1000);
+});
+
 /* Departure */
 const plan = (at, change) => P.planDeparture({ at, to: 'JFK', date: '2026-12-22', time: '16:30', bags: 'checked', extra: 0, ...change }, places, data);
 test('departure: 3 h before an international 16:30 is 13:30', () => assert.equal(P.clock(plan('LHR').arrive), '13:30'));
@@ -147,16 +248,22 @@ test('links survive a round trip', () => {
   for (const [k, v] of Object.entries(input)) if (k !== 'passport') assert.equal(back[k], v, k);
   assert.equal(P.fromHash(P.toHash('connection', { ...base, mode: 'duration', layover: 95 })).input.layover, 95);
 });
+test('links carry airlines and terminals, and drop anything else', () => {
+  const back = P.fromHash(P.toHash('connection', { ...JFK, date: '2026-12-22', mode: 'time', inair: 'BA', outair: 'B6', interm: '8', outterm: '5' })).input;
+  assert.deepEqual([back.inair, back.outair, back.interm, back.outterm], ['BA', 'B6', '8', '5']);
+  assert.deepEqual(P.fromHash('#connection?via=JFK&inair=British&interm=%3Cb%3E').input, { via: 'JFK', mode: 'time' });
+});
 test('links never carry passport answers or free text', () => {
   assert.doesNotMatch(P.toHash('connection', JFK), /passport|own/); assert.doesNotMatch(P.toHash('connection', { ...base, from: 'Ana <x>', note: 'ABC123' }), /Ana|ABC123/);
   assert.deepEqual(P.fromHash('#connection?via=<script>&arr=99').input, { mode: 'time' }); assert.equal(P.fromHash('#airport=LHR'), null);
 });
 test('links shared before HolidayFlight still open', () => {
   const old = P.fromHash('#connection?via=JFK&from=LHR&to=MIA&date=2026-12-22&arr=15:10&dep=18:00&type=ID&ticket=single&bags=checked&recheck=unknown&terminals=unknown&passport=other&own=20').input;
-  assert.equal(P.validate(old, places), null); assert.equal(P.assessConnection(old, places, data).level, 'depends'); assert.ok(!('passport' in old));
+  assert.equal(P.validate(old, places), null); assert.equal(P.assessConnection(old, places, data, T).level, 'depends'); assert.ok(!('passport' in old));
   const bare = P.fromHash('#connection?via=ATL&date=2026-12-22&arr=12:00&dep=14:00&type=ID&ticket=single&bags=none&precleared=1').input;
-  assert.equal(P.validate(bare, places), null); assert.ok(P.assessConnection(bare, places, data).cross.in);
-  for (const type of ['DD', 'DI', 'ID', 'II']) for (const via of ['JFK', 'AMS', 'LHR', 'PTY']) P.assessConnection({ via, date: '2026-12-22', arr: '12:00', dep: '14:00', mode: 'time', type }, places, data);
+  assert.equal(P.validate(bare, places), null); assert.ok(P.assessConnection(bare, places, data, T).cross.in);
+  for (const type of ['DD', 'DI', 'ID', 'II']) for (const via of ['JFK', 'AMS', 'LHR', 'PTY']) P.assessConnection({ via, date: '2026-12-22', arr: '12:00', dep: '14:00', mode: 'time', type }, places, data, T);
   const leave = P.fromHash('#departure?at=GUA&date=2026-12-20&time=01:30&type=long&bags=checked&extra=30').input; assert.equal(P.clock(P.planDeparture(leave, places, data).arrive), '22:00');
 });
-console.log(`${count} planner checks passed`);
+console.log(`${count} planner checks passed${bad ? `, ${bad} failed` : ''}`);
+process.exit(bad ? 1 : 0);

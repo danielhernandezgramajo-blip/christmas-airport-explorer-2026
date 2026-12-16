@@ -166,10 +166,53 @@ def test_place_countries_agree_with_the_map():
 
 def test_transfer_exceptions_are_sourced():
     codes = {a[0] for a in PLACES["airports"]}
-    for route, rule in PLANNER["exceptions"].items():
+    for route, rule in [(route, rule) for route, rules in PLANNER["exceptions"].items() for rule in rules]:
         assert set(route.split("-")) <= codes and rule["source"] in INSIGHTS["sources"] and (rule["bags"] or rule["security"]), route
 
 
 def test_jfk_afternoon_matches_the_published_example():
     cell = PLANNER["immigration"]["JFK"]["15"]
     assert (cell["n"], cell["avg_non"], cell["over30"], cell["over60"]) == (63015, 45, 30.7, 14.0)
+
+
+TERMINALS = json.loads((ROOT / "site/data/terminals.json").read_text(encoding="utf-8"))
+
+
+def test_every_terminal_row_is_known_sourced_and_dated():
+    sources, listed = INSIGHTS["sources"], {(r["iata"], r["code"]) for r in curated("terminals.csv")}
+    names = {r["code"] for r in curated("airlines.csv")}
+    seen = set()
+    for row in curated("airline_terminals.csv"):
+        arrive, leave = row["arrival_terminals"].split(), row["departure_terminals"].split()
+        assert arrive or leave, row
+        assert all((row["iata"], t) in listed for t in arrive + leave), row
+        assert row["airline"] in names and row["source_id"] in sources and sources[row["source_id"]]["url"].startswith("https://")
+        assert date(2026, 12, 1) <= date.fromisoformat(row["verified"]) <= date(2026, 12, 31)
+        assert row["applies"] in ("any", "domestic", "international", "schengen", "non_schengen")
+        assert re.fullmatch(r"(\d\d:\d\d-\d\d:\d\d)?", row["hours"]) and re.fullmatch(r"([A-Z]{3}( |$))*", row["routes"])
+        key = (row["iata"], row["airline"], row["applies"], row["routes"], row["hours"])
+        assert key not in seen, key
+        seen.add(key)
+
+
+def test_terminal_coverage_is_stated_honestly():
+    covered = {code for code, a in TERMINALS["airports"].items() if "airlines" in a}
+    assert covered == set("JFK LHR LGW MAD BCN CDG FRA DXB DFW ORD LAX PTY".split())
+    assert {c for c, a in TERMINALS["airports"].items() if len(a["terminals"]) == 1} == {"AMS", "DOH", "IST"}
+    assert "GUA" not in TERMINALS["airports"] and "airlines" not in TERMINALS["airports"]["MIA"] and "airlines" not in TERMINALS["airports"]["ATL"]
+
+
+def test_transit_rules_and_transfers_are_sourced():
+    statuses = {"required", "not", "conditional"}
+    for row in curated("transit_rules.csv"):
+        assert row["status"] in statuses and row["text"] and row["source_id"] in INSIGHTS["sources"]
+    for row in curated("terminal_transfers.csv"):
+        assert row["leaves_secure"] in {"yes", "no", "maybe"} and row["security"] in statuses and row["source_id"] in INSIGHTS["sources"]
+    for cell in TERMINALS["documents"].values():
+        assert cell["sources"] and all(s in INSIGHTS["sources"] for s in cell["sources"])
+
+
+def test_terminal_waits_add_up_to_the_airport_where_every_hall_is_listed():
+    for code in ("ATL", "MIA", "DFW", "ORD"):
+        assert sum(hall["all"]["n"] for hall in TERMINALS["immigration"][code].values()) == pytest.approx(PLANNER["immigration"][code]["all"]["n"], abs=3)
+    assert set(TERMINALS["immigration"]["JFK"]) == {"4", "8"}

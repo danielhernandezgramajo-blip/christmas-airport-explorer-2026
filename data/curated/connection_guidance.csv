@@ -4,4 +4,4 @@ AMS,50,50,"KLM gives a minimum of 40 minutes for Schengen flights and 50 minutes
 LHR,,,"Every connecting passenger goes through security. Airlines set the minimum time, and it does not cover flights booked separately.",lhr_connect
 ORD,,,"Arriving from abroad, you clear immigration, collect your bags and pass security again. O'Hare says this rarely takes more than two hours.",ord_intl
 SEA,,,"Arriving from abroad, you collect your bags, clear customs, recheck them and pass security again.",sea_connect
-CDG,,,"Air France offers a Short Connection Pass that moves you through security faster.",airfrance_connect
+CDG,90,120,"Paris Aéroport advises about 90 minutes within Terminals 1 and 2, 60 within Terminal 3, and 90 to 150 between terminals.",cdg_connect
