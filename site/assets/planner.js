@@ -142,7 +142,10 @@ export function assessConnection(given, places, data, T) {
   const wait = usArrival ? recordedWait(code, arrive, input.passport, data, hours ? { name: terminalName(T, code, hallCode), hours } : null) : null;
   const border = { applies: { required: 'yes', not: 'no' }[entry.status] ?? (route.mayClear ? 'yes' : 'maybe'), assumed: !!entry.assumed };
 
-  const ownGate = Number.isInteger(input.gate), gate = ownGate ? input.gate : cross.out ? 30 : 15;
+  const ownGate = Number.isInteger(input.gate), rule = data.gates?.[input.outair], ruled = rule?.[cross.out ? 'international' : 'domestic'] ?? null;
+  // The traveller's own setting wins, then what the connecting airline publishes, then a general example.
+  const gate = ownGate ? input.gate : ruled ?? (cross.out ? 30 : 15);
+  const gateRule = !ownGate && ruled ? { airline: T.airlines[input.outair], minutes: ruled, kind: rule.kind, source: rule.source } : null;
 
   /* Steps, in order. need: 'yes', 'maybe' or 'done'. 'say' is how the step reads inside a sentence. Steps that are normally not needed stay out. */
   const steps = [], need = { required: 'yes', conditional: 'maybe', unverified: 'maybe' };
@@ -169,7 +172,7 @@ export function assessConnection(given, places, data, T) {
   // Separate tickets mean a fresh departure, so advice for passengers starting a trip is a fair comparison. It is not a minimum connection time.
   const compare = separate ? arrivalAdvice(data, via, to ? flightKind(via, to) : cross.out ? 'long' : 'domestic') : null;
 
-  const r = { minutes, arrive, depart, gate, ownGate, gateTime: depart === null ? null : depart - gate, overnight: depart !== null && depart >= DAY, long: minutes > DAY,
+  const r = { minutes, arrive, depart, gate, ownGate, gateRule, sameAirline: ticketUnknown && !!input.inair && input.inair === input.outair, gateTime: depart === null ? null : depart - gate, overnight: depart !== null && depart >= DAY, long: minutes > DAY,
     from, via, to, cross, us, usArrival, border, wait, separate, ticketUnknown, checked, bagsUnknown, different, conflict: route.conflict, exception, selfBags, steps, local,
     checks: list, move, documents: route.documents, inair: input.inair, outair: input.outair, published, compare,
     preclear: canPreclear(from, via), peak: via.forecast?.peak_dates?.includes(input.date) ?? false };
@@ -191,14 +194,14 @@ export function assessConnection(given, places, data, T) {
     r.level = separate ? 'self' : slowLast.left >= 60 ? 'roomy' : 'depends';
     r.reason = `${spare} We found no reliable published times for ${r.unknown.length + r.possible.length > 1 ? 'those steps' : 'that'}.`;
   }
-  r.tips = tips(r, input);
+  r.tips = tips(r, { ...input, inairName: T.airlines[input.inair] });
   return r;
 }
 function tips(r, input) {
   const list = [], add = (title, text) => list.push({ title, text });
   const end = r.to?.iata ?? 'your final airport';
   if (['none', 'short', 'below'].includes(r.level) || (r.level === 'selfshort')) add(r.separate ? 'Move one of your flights' : 'Ask for a later connection', r.separate ? 'Or ask whether both can go on one booking.' : 'Contact your airline now, before seats fill up.');
-  if (r.ticketUnknown) add('Check your booking', 'One booking reference for both flights means one ticket. Two references mean you check in twice.');
+  if (r.ticketUnknown) add('Check your booking', r.sameAirline ? `Flying ${input.inairName} twice does not prove it is one ticket. Look for one booking reference covering both flights.` : 'One booking reference for both flights means one ticket. Two references mean you check in twice.');
   if (r.separate) add('Protect the second flight', 'If you miss it, that airline may not rebook you. Read its rules and your insurance.');
   if (r.usArrival && r.checked && !r.exception?.bags) add('Collect your bags first', `Pick them up after immigration, even if the tag says ${end}, and hand them to the recheck desk.`);
   if (r.exception && !r.separate && r.usArrival) add('Ask about the faster transfer', `Some ${r.exception.airlines} passengers on this route keep their bags checked through.`);
@@ -215,12 +218,21 @@ function tips(r, input) {
   return list.slice(0, 3);
 }
 
+/** How the published gate rule reads, and what the deadline is called. Airlines mean different things by it. */
+export const gateLabel = (r) => ({ gate: 'Be at the gate', aboard: 'Be on board' }[r.gateRule?.kind] ?? 'Gate may close');
+export function gateText(r) {
+  if (r.ownGate) return `${r.gate} min before departure, as you set it.`;
+  if (!r.gateRule) return `Our example: ${r.gate} min before departure. Your boarding pass decides.`;
+  const { airline, minutes, kind } = r.gateRule;
+  return `${airline} ${{ closes: 'closes boarding', gate: 'asks you to be at the gate', aboard: 'asks you to be on board' }[kind]} ${minutes} min before departure. Your boarding pass decides.`;
+}
+
 /** Plain advice for one position of the delay slider. */
 export function delayAdvice(r, s) {
   if (s.left <= 0) return { tone: 'bad', text: `${s.left < 0 ? `You would be ${duration(s.left)} short` : 'You would have no time left'}, before counting any other step. Ask your airline about the next flight as soon as you know.` };
   if (r.published && r.minutes - s.delay < r.published.minutes) return { tone: 'warn', text: `This would leave less than the published ${r.published.minutes} min for connecting here.` };
   if (r.separate && r.compare && r.minutes - s.delay - s.immigration < r.compare.minutes) return { tone: 'warn', text: `This leaves less than the ${duration(r.compare.minutes)} advised for starting a trip here.` };
-  return { tone: s.delay ? 'note' : 'plain', text: `It has to cover ${listed(r.unknown)}. At ${duration(s.runsOut)} late, nothing would be left.` };
+  return { tone: s.delay ? 'note' : 'plain', text: `${s.delay ? `Landing ${duration(s.delay)} late` : 'Landing on time'} leaves ${duration(s.left)} for ${listed(r.unknown)}. At ${duration(s.runsOut)} late, nothing would be left.` };
 }
 
 /** What is known about arrival delays at this airport for this kind of flight. */

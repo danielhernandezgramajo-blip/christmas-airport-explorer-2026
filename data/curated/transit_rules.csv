@@ -17,3 +17,38 @@ DOH,security,*,*,required,Hand luggage is screened before you enter the terminal
 IST,entry,I,I,not,You stay in the international transfer area.,ist_transfer
 IST,security,I,I,required,Istanbul lists a transfer security check between two international flights.,ist_transfer
 PTY,entry,I,I,not,Copa says you skip immigration and customs if you stay in the transit area.,copa_transit
+BOG,entry,I,I,not,"Follow the yellow connection signs. If your bags are tagged to your final airport, they lead to security, not to passport control.",bog_connect
+BOG,entry,I,D,required,You enter Colombia here before your domestic flight.,avianca_airport
+BOG,exit,D,I,required,"El Dorado lists security first, then passport control, before an international flight.",bog_connect
+BOG,security,I,*,required,"Bogotá screens every passenger connecting from abroad, hand luggage included.",bog_security
+BOG,security,D,I,required,El Dorado lists a security check before your international flight.,bog_connect
+BOG,bags,*,*,not,"Read your bag tag. If it says BOG, you collect the bag here and check it in again. Otherwise it travels on.",bog_connect
+MEX,bags,I,D,required,You collect your bags here and take them through customs before a domestic flight.,mex_faq
+MEX,bags,I,I,not,The airport says bags on an international transit are checked to your final airport. Confirm it with your airline.,mex_faq
+GRU,bags,I,D,conditional,LATAM passengers collect their bags here and hand them in again before a domestic flight. Ask other airlines.,latam_bags
+GRU,bags,I,I,not,LATAM sends bags on to the final airport between two international flights. Ask other airlines.,latam_bags
+LIS,security,N,*,required,Lisbon checks passengers arriving from outside the Schengen area.,lis_connect
+LIS,security,S,*,not,Lisbon lists no security check for flights arriving from the Schengen area.,lis_connect
+LIS,security,D,*,not,Lisbon lists no security check after a domestic flight.,lis_connect
+LIS,entry,N,N,not,Lisbon lists only a security check between two flights outside Schengen.,lis_connect
+LIS,bags,*,*,not,Ask the airline of your first flight whether your bags go straight to your final airport.,lis_connect
+YYZ,entry,I,I,required,"You see Canadian border control here, even between two international flights.",ac_yyz
+YYZ,entry,I,D,required,You enter Canada here before your domestic flight.,ac_yyz_dom
+YYZ,customs,I,*,required,"Canada checks immigration and customs together: a kiosk first, then a border officer.",ac_yyz
+YYZ,bags,I,I,not,Air Canada says you do not collect checked bags between two international flights. Ask other airlines.,ac_yyz
+YYZ,bags,I,D,conditional,It depends where you fly from. Air Canada lists the places whose passengers can leave their bags checked through.,ac_yyz_dom
+YYZ,security,*,*,conditional,Toronto Pearson says not every connecting passenger is checked again. Its connection guide shows your route.,yyz_connect
+SIN,entry,I,I,not,You stay in the transit area if both flights are on one booking and your bags are tagged through.,sin_transit
+SIN,security,*,*,required,Changi checks every transit passenger before the gate.,sin_transit
+SIN,bags,*,*,not,"Your bags must be tagged through to stay in transit. If not, you enter Singapore to collect them.",sin_transit
+HKG,entry,I,I,not,"With your next boarding pass in hand, you follow the transfer signs and stay in the transit area.",hkg_transfer
+HKG,security,*,*,required,Every transfer passenger goes through security before the next gate.,hkg_transfer
+HND,entry,I,I,not,Follow the International Transit signs. You stay in the transit area.,hnd_int_int
+HND,entry,I,D,required,"You complete every arrival step, immigration included, before your domestic flight.",hnd_int_dms
+HND,security,I,I,required,You pass the international transit security check.,hnd_int_int
+HND,security,I,D,required,You pass a security check before your domestic flight.,hnd_int_dms
+HND,bags,I,D,conditional,You complete the arrival steps here. Ask your airline whether that includes collecting your bags.,hnd_int_dms
+MUC,entry,N,N,not,"Munich says there is usually no passport control here, if you stay in the gate area.",muc_connect
+MUC,security,*,*,conditional,"Munich checks connecting passengers again in some cases, and does not say which.",muc_connect
+MUC,bags,*,*,not,"On one booking, Munich says your bags are moved for you.",muc_connect
+ZRH,security,*,*,conditional,Zurich decides by the country you fly in from. The 100 ml liquid limit still applies to connecting passengers.,zrh_transfer

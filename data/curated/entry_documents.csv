@@ -6,3 +6,7 @@ CA,some,Travellers connecting in Canada may need an eTA or a transit visa.,ca_tr
 AE,entry,You may need a UAE visa if you leave the transit area.,ae_transit
 QA,entry,Hamad says no transit visa is needed if you stay inside the airport. Leaving it may need one.,doh_transfer
 TR,some,"Türkiye asks for no transit visa if you stay in the transit lounge, but embassies list exceptions for some nationalities and routes.",tr_transit
+CO,some,"Some nationalities need a transit visa for Colombia, even for a short stay in the transit area. Official pages differ on when, so ask your airline before you fly.",co_transit co_transit_note
+BR,entry,Brazil asks for no visa if you stay in the international transit area. Leaving it may need one.,br_law
+SG,entry,Singapore sets no entry conditions for passengers who stay in transit. Collecting bags or checking in again means entering the country.,sg_transit
+HK,some,"Some nationalities need a visa for Hong Kong, even if they stay in the transit area.",hk_visa

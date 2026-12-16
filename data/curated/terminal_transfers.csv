@@ -27,3 +27,14 @@ LAX,*,*,,signs,maybe,conditional,,,,"Follow the signs or ask airport staff. The 
 ATL,*,*,,train,no,not,,,,All concourses are joined inside security by the Plane Train and a walkway.,atl_faq
 MIA,*,*,,signs,maybe,conditional,,,,We could not open the official transfer page. Ask your airline how to reach your next terminal.,mia_arrivals
 PTY,1,2,,signs,maybe,conditional,,,,Copa asks connecting passengers to check which terminal their next gate is in. We could not verify the route.,copa_t2
+BOG,1,2,,bus,yes,required,,"Airport bus, 05:00 to 23:00",,Take the airport bus between Terminals 1 and 2. You go through security again.,avianca_clic
+MEX,1,2,,train,maybe,conditional,,"Aerotrén, 05:00 to 23:00",,Take the Aerotrén. It carries connecting passengers who show a boarding pass.,mex_guide
+LIS,1,2,,bus,yes,required,About 3 min,"Free bus every 12 min, 03:30 to 00:30",,Take the free bus from the departures area. You go through security again.,lis_t2bus
+YYZ,1,3,,train,yes,required,2 to 8 min between stations,"Free, day and night",,Take the Terminal Link train. It runs outside security.,yyz_train
+SIN,1 2 3,1 2 3,,train,no,not,,"Free Skytrain, 05:00 to 02:00",,"Take the Skytrain inside the transit area, or walk.",sin_move
+SIN,4,1 2 3,,bus,no,conditional,10 to 18 min,"Free transit bus, about every 8 min",,Take the transit bus. It needs bags and boarding passes to your final airport. Otherwise you enter Singapore first.,sin_move
+HND,2,3,I>I,bus,no,required,,,,"Follow the International Transit signs to the transit bus, which stays inside the secure area.",hnd_int_int
+HND,3,1 2,I>D,bus,yes,required,,Counter hours vary by airline,,"After entry, use the domestic transfer counter on the second floor and its security check, then the bus. If they are closed, take the free shuttle.",hnd_int_dms
+HND,1 2,3,D>I,bus,maybe,conditional,,,,"Follow the International Transit signs to the bus for Terminal 3, or take the free shuttle.",hnd_dms_int
+HND,1,2,,walk,yes,required,,,,Take the underground passage or the free shuttle. Both run outside security.,hnd_move
+MUC,1,2,,bus,maybe,conditional,5 to 7 min,"Free bus every 10 to 20 min, 06:00 to 23:00",,Take the free bus between the terminals. The signs to your gate lead to it.,muc_connect

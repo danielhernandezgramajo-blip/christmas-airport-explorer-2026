@@ -59,9 +59,10 @@ export function terminals(T, input, { from, via, to, cross, arrive, depart }) {
     return { ...expected, own: false, expected: expected.options };
   };
   const clock = (n) => (n === null || n === undefined ? null : n % 1440);
+  const note = T.airports[via.iata]?.note ?? null;
   const a = end(input.interm, input.inair, { direction: 'arrive', other: from, crosses: cross.in, minute: clock(arrive), date: input.date });
   const d = end(input.outterm, input.outair, { direction: 'leave', other: to, crosses: cross.out, minute: clock(depart), date: input.date });
-  return { codes, arr: a, dep: d, single: codes.length === 1 };
+  return { codes, arr: a, dep: d, single: codes.length === 1, note };
 }
 const fits = (list, code) => list.includes('*') || list.includes(code);
 export function transferBetween(T, iata, a, b, flow) {
@@ -114,7 +115,7 @@ export function transit(T, input, ctx, exceptions = {}) {
 
   /* 1. Entry immigration */
   const cleared = us && canPreclear(from, via) && input.precleared === 'yes', mayClear = us && canPreclear(from, via) && !['yes', 'no'].includes(input.precleared);
-  const entryRule = ruleFor(T, code, 'entry', a, b);
+  const entryRule = ruleFor(T, code, 'entry', a, b), exitRule = ruleFor(T, code, 'exit', a, b), bagRule = ruleFor(T, code, 'bags', a, b), customsRule = ruleFor(T, code, 'customs', a, b);
   if (us) {
     if (a === 'D') set('entry', 'not', 'You arrive on a domestic flight.');
     else if (cleared) set('entry', 'not', `Already done at ${from.iata}, so you land like a domestic passenger.`, 'cbp_preclearance', { done: true });
@@ -123,6 +124,7 @@ export function transit(T, input, ctx, exceptions = {}) {
   else if (schengen && a === 'S') set('entry', 'not', 'You arrive from inside the Schengen area.', 'eu_schengen');
   else if (!schengen && from && COMMON_TRAVEL.has(from.cc) && COMMON_TRAVEL.has(via.cc)) set('entry', 'conditional', 'Checks vary between the UK, Ireland, the Channel Islands and the Isle of Man.');
   else if (a === '?' || b === '?') set('entry', 'conditional', 'It depends on whether each flight stays inside the Schengen area.', 'eu_schengen');
+  else if (b === 'D' && entryRule) set('entry', entryRule.status, entryRule.text, entryRule.source);
   else if (b === 'D' || b === 'S') set('entry', 'required', schengen ? 'You enter the Schengen area here. Non-EU travellers may also give fingerprints and a photo.' : 'You enter the country here before your domestic flight.', schengen ? 'eu_schengen' : null);
   else if (entryRule?.status === 'required') set('entry', 'required', entryRule.text, entryRule.source);
   else if (landside === 'yes') set('entry', 'required', because, byBags === 'yes' ? null : move.row?.source);
@@ -138,6 +140,7 @@ export function transit(T, input, ctx, exceptions = {}) {
   else if (NO_EXIT_CHECKS.has(via.cc)) set('exit', 'not', 'This country has no routine passport control when you leave. Your airline checks your documents.');
   else if (schengen && b === 'S') set('exit', 'not', 'Your next flight stays inside the Schengen area.', 'eu_schengen');
   else if (schengen && (a === 'S' || a === 'D') && b === 'N') set('exit', 'required', 'You leave the Schengen area here, so your passport is checked before the next flight.', via.cc === 'NL' ? 'nl_transit' : 'eu_schengen');
+  else if (exitRule) set('exit', exitRule.status, exitRule.text, exitRule.source);
   else if (a === 'D') set('exit', 'conditional', 'Many countries check passports before an international departure.');
   else if (enters === 'yes' && code !== 'BCN') set('exit', schengen ? 'required' : 'conditional', 'Having entered the country, you leave it again before your next flight.', schengen ? 'eu_schengen' : null);
   else if (enters === 'no' || code === 'BCN') set('exit', 'not', 'You do not enter the country, so you do not leave it.', list.entry.source);
@@ -154,22 +157,29 @@ export function transit(T, input, ctx, exceptions = {}) {
     const status = skip || bagsUnknown ? 'conditional' : 'required', where = skip ? pilot.source : recheckSource;
     set('bags', status, text, where);
     set('recheck', status, skip ? 'Only if you have to collect your bags.' : separate ? 'On separate tickets, drop your bags at your next airline\'s counter.' : 'After customs, hand your bags back at the recheck desk.', where);
+  } else if (bagRule?.status === 'required' || (bagRule?.status === 'conditional' && !selfBags)) {
+    // Some airports make every checked bag stop here before a domestic flight, whatever the tag says.
+    const status = bagRule.status === 'required' && checked ? 'required' : 'conditional';
+    set('bags', status, bagRule.text, bagRule.source);
+    set('recheck', status, status === 'required' ? 'After customs, hand your bags back to your airline.' : 'Only if you have to collect your bags.', bagRule.source);
   } else if (selfBags) {
-    set('bags', 'required', 'Your bags are not tagged to your final airport, so you collect them here.');
+    set('bags', 'required', 'Your bags are not tagged to your final airport, so you collect them here.', bagRule?.source);
     set('recheck', 'required', 'Bag drop closes well before departure. Check your airline\'s deadline.');
   } else if (checked && input.recheck === 'no' && !separate) {
-    set('bags', 'not', 'You said your bags are tagged to your final airport.'); set('recheck', 'not', 'You said your bags are tagged to your final airport.');
+    set('bags', 'not', 'You said your bags are tagged to your final airport.', bagRule?.source); set('recheck', 'not', 'You said your bags are tagged to your final airport.');
   } else {
-    const text = separate && checked ? 'You said they go straight through. On separate tickets, confirm that with both airlines.' : bagsUnknown ? 'It depends on whether you check a bag, and how it is tagged.' : 'Ask at check-in whether they are tagged to your final airport.';
-    set('bags', 'conditional', text, { AMS: 'ams_transfer', LHR: 'lhr_connect', CDG: 'cdg_connect' }[code] ?? null); set('recheck', 'conditional', 'Only if you have to collect your bags.');
+    const text = separate && checked ? 'You said they go straight through. On separate tickets, confirm that with both airlines.' : bagsUnknown ? 'It depends on whether you check a bag, and how it is tagged.' : bagRule?.text ?? 'Ask at check-in whether they are tagged to your final airport.';
+    set('bags', 'conditional', text, { AMS: 'ams_transfer', LHR: 'lhr_connect', CDG: 'cdg_connect' }[code] ?? bagRule?.source); set('recheck', 'conditional', 'Only if you have to collect your bags.');
   }
   if (a === 'D') set('customs', 'not', 'You arrive on a domestic flight.');
   else if (cleared) set('customs', 'not', `Already done at ${from.iata}.`, 'cbp_preclearance');
   else if (us) set('customs', mayClear ? 'conditional' : 'required', mayClear ? `Unless you clear customs at ${from.iata} before you fly.` : 'You clear customs at the first US airport, with any bags you checked.', mayClear ? 'cbp_preclearance' : 'cbp_entry');
+  else if (customsRule) set('customs', customsRule.status, customsRule.text, customsRule.source);
   else if (schengen && a === 'S' && ![from?.cc, via.cc].some((c) => NOT_IN_EU_CUSTOMS.has(c))) set('customs', 'not', 'You arrive from inside the EU customs area.');
-  else if (enters === 'no' && b !== 'D' && b !== 'S' && byBags === 'no') set('customs', 'not', 'You stay in the transit area and your bags travel on.', list.entry.source);
+  else if (enters === 'no' && b !== 'D' && b !== 'S' && byBags === 'no') set('customs', 'not', noBags ? 'You stay in the transit area, so you do not pass customs.' : 'You stay in the transit area and your bags travel on.', list.entry.source);
   else if (list.bags.status === 'required') set('customs', 'required', 'You take your bags through customs when you leave the baggage hall.');
   else if (entry === 'unverified' && b !== 'D') set('customs', 'unverified', `We found no published rule for connecting passengers in ${via.city}.`);
+  else if (noBags) set('customs', 'conditional', enters === 'yes' ? 'You may walk through customs on your way out, even with no checked bags.' : 'Only if you enter the country during your connection.');
   else set('customs', 'conditional', 'It depends on where your bags are checked. Follow the signs at the airport.');
 
   /* 6. Check-in */
@@ -184,15 +194,17 @@ export function transit(T, input, ctx, exceptions = {}) {
   else if (selfBags) set('security', 'required', 'You check in again, so you go through security like any departing passenger.');
   else if (secure?.status === 'required') set('security', 'required', secure.text, secure.source);
   else if (move.security === 'required') set('security', 'required', 'Changing terminal here means going through security again.', move.row?.source);
+  else if (secure?.status === 'conditional') set('security', 'conditional', secure.text, secure.source);
   else if (separate || ticketUnknown && !us) set('security', 'conditional', 'Only if you leave the secure area, for example to check in again.');
-  else if (move.relation !== 'same' && move.security && move.security !== 'not') set('security', move.security === 'unverified' && !us ? 'unverified' : 'conditional', 'Only if your change of terminal takes you out of the secure area, or the airport checks transfer passengers.', move.row?.source);
+  else if (move.relation !== 'same' && move.security === 'unverified' && !us) set('security', 'unverified', `We found no published rule for connecting passengers in ${via.city}. Many airports check them again.`);
+  else if (move.relation !== 'same' && move.security && move.security !== 'not') set('security', 'conditional', 'Only if your change of terminal takes you out of the secure area, or the airport checks transfer passengers.', move.row?.source);
   else if (secure) set('security', secure.status, secure.text, secure.source);
   else if (us) set('security', 'not', cleared ? 'You were screened before boarding, and you stay inside the secure area.' : 'You arrive inside the secure area and stay there.', move.relation !== 'same' ? move.row?.source ?? move.rows[0]?.source : null);
   else set('security', 'unverified', `We found no published rule for connecting passengers in ${via.city}. Many airports check them again.`);
 
   /* 8. Terminal transfer */
   const names = (t) => t.options.map((c) => terminalName(T, code, c));
-  if (move.single) set('transfer', 'not', 'The airport has one terminal building. Gates can still be far apart.', move.arr.source);
+  if (move.single) set('transfer', 'not', move.note ?? 'The airport has one terminal building. Gates can still be far apart.', move.arr.source);
   else if (move.relation === 'same') set('transfer', 'not', move.stated ? 'You said both flights use the same terminal.' : `Both flights are expected at ${names(move.arr)[0]}. Gates can still be far apart.`, move.stated ? null : move.arr.source);
   else if (move.relation === 'different') set('transfer', 'required', move.row?.text ?? 'Look up the route and the shuttle before you land.', move.row?.source);
   else if (move.relation === 'either') set('transfer', 'conditional', 'Your airline uses more than one terminal. Check both on your booking.', move.arr.source ?? move.dep.source);

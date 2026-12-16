@@ -242,6 +242,34 @@ test('departure: bag deadlines only where verified', () => { assert.equal(P.cloc
 test('departure: general advice is marked as general', () => { assert.ok(plan('LHR').advice.specific); assert.ok(!plan('PTY').advice.specific); });
 test('departure: invalid input is refused', () => { for (const bad of [{ at: 'XXX' }, { at: '' }, { to: '' }, { to: 'LHR' }, { time: '' }, { date: 'x' }]) assert.ok(plan('LHR', bad).error, JSON.stringify(bad)); });
 
+/* Bogotá and the other hubs added before launch */
+const BOG = { from: 'BCN', via: 'BOG', to: 'GUA', date: '2026-12-18', arr: '20:25', dep: '22:40', inair: 'AV', outair: 'AV' };
+test('BCN-BOG-GUA: same terminal, security required, entry left open', () => {
+  const r = go(BOG), c = r.checks;
+  assert.equal(r.minutes, 135); assert.equal(P.clock(r.gateTime), '22:20'); assert.equal(r.gate, 20); assert.equal(r.level, 'depends');
+  assert.deepEqual([r.move.arr.options, r.move.dep.options, r.move.relation], [['1'], ['1'], 'same']);
+  assert.equal(c.security.status, 'required'); assert.equal(c.security.source, 'bog_security'); assert.equal(c.entry.status, 'conditional'); assert.equal(c.bags.status, 'conditional');
+  assert.match(r.reason, /no reliable published times/); assert.ok(r.documents);
+});
+test('BCN-BOG-GUA: one airline is not taken as one ticket', () => { const r = go(BOG); assert.ok(r.sameAirline); assert.equal(r.checks.checkin.status, 'conditional'); assert.equal(r.tips[0].title, 'Check your booking'); });
+test('BCN-BOG-GUA on one ticket with tagged bags stays airside', () => {
+  const c = go({ ...BOG, ticket: 'single', bags: 'checked', recheck: 'no' }).checks;
+  assert.deepEqual(['entry', 'exit', 'bags', 'customs', 'security'].map((k) => c[k].status), ['not', 'not', 'not', 'not', 'required']);
+});
+test('BCN-BOG-GUA on separate tickets enters Colombia', () => {
+  const r = go({ ...BOG, ticket: 'separate', bags: 'checked' }); assert.equal(r.level, 'selfshort');
+  assert.deepEqual(['entry', 'bags', 'customs', 'security'].map((k) => r.checks[k].status), ['required', 'required', 'required', 'required']);
+});
+test('a published gate deadline is used, and a personal one wins', () => { assert.equal(go(BOG).gateRule.source, 'avianca_airport'); assert.equal(go({ ...BOG, gate: 45 }).gate, 45); assert.match(P.gateText(go({ ...BOG, outair: 'CM' })), /Our example/); });
+test('baggage rules differ by airport', () => {
+  assert.equal(go({ from: 'GUA', via: 'MEX', to: 'GDL', ticket: 'single', bags: 'checked', recheck: 'no' }).checks.bags.status, 'required');
+  assert.equal(go({ from: 'LHR', via: 'GRU', to: 'GIG', ticket: 'single', bags: 'checked', recheck: 'no' }).checks.bags.status, 'conditional');
+  assert.equal(go({ from: 'LHR', via: 'SIN', to: 'SYD', inair: 'SQ', outair: 'SQ', ticket: 'single', bags: 'checked', recheck: 'no' }).checks.bags.status, 'not');
+});
+test('Toronto has border control between two international flights', () => assert.equal(go({ from: 'LHR', via: 'YYZ', to: 'MEX', inair: 'AC', outair: 'AC', ticket: 'single', bags: 'none' }).checks.entry.status, 'required'));
+test('Asiana changes terminal in Singapore on 17 December', () => { const t = (date) => go({ from: 'ICN', via: 'SIN', to: 'SYD', inair: 'OZ', outair: 'SQ', date }).move.arr.options; assert.deepEqual([t('2026-12-16'), t('2026-12-17')], [['3'], ['4']]); });
+test('San Salvador and Guatemala stay unverified', () => { for (const via of ['SAL', 'GUA']) { const c = go({ from: 'BCN', via, to: 'SJO', ticket: 'single', bags: 'checked', recheck: 'no' }).checks; assert.equal(c.entry.status, 'unverified'); assert.equal(c.security.status, 'unverified'); } });
+
 /* Links */
 test('links survive a round trip', () => {
   const input = { ...JFK, date: '2026-12-22', mode: 'time', terminals: 'same', precleared: 'no', gate: 20 }, back = P.fromHash(P.toHash('connection', input)).input;

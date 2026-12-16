@@ -37,7 +37,8 @@ The logic is in `site/assets/planner.js`. It gives the time available. It does n
 - **No reassuring result.** An earlier version let a traveller's own allowance produce "Comfortable" or "Reasonable". That was misleading, because the allowance covered steps nobody had measured. The allowance and both labels were removed.
 - **Unknown steps.** Leaving the plane, passport control outside the US, bags, security and walking are named in the result. They are never counted as zero, and never given an estimate.
 - **Immigration.** US Customs and Border Protection counts passengers in waiting-time bands, by the hour their flight landed. The average is the published average for US citizens or for everyone else, weighted by passengers. The slower wait is the top of the band holding the 90th percentile of all passengers. Hours with fewer than 1,000 passengers use all hours. The slider keeps the scheduled landing hour. These are records of last season, not forecasts for a 2026 date.
-- **Gate buffer.** An illustrative 15 minutes for domestic and 30 minutes for international flights. Travellers can replace it. American Airlines is cited as one example, not as an airport rule.
+- **Gate buffer.** The traveller's own figure comes first, then the deadline published by the connecting airline (`airline_gate_rules.csv`, 17 airlines), then an illustrative 15 minutes for domestic and 30 for international flights. Airlines publish different things: the time boarding closes, the time to be at the gate, or the time to be on board. The label says which. One airline's rule is never applied to another airline.
+- **One airline is not one ticket.** Flying the same airline twice never changes the result. The page asks about the booking instead.
 - **US arrivals.** Passengers normally collect checked bags and pass security again, even when bags are tagged through. If an old link says otherwise, the result explains the conflict. Flights from preclearance airports ask whether immigration is done before departure. Routes in the One Stop Security and remote baggage screening pilots show those steps as "May apply", because only some passengers qualify. They are listed in `data/curated/us_transfer_exceptions.csv`.
 - **Passport control elsewhere.** The Schengen area, the Common Travel Area and staying airside are considered before the country of each airport. Where the answer is not certain, the step shows as "May apply".
 - **Arrival advice.** Used for connections only on separate tickets, where the traveller checks in again. It is not a minimum connection time.
@@ -65,27 +66,36 @@ The logic is in `site/assets/transit.js`, and the facts are in `data/curated/`:
 | `airline_terminals.csv` | Airport, airline, arrival and departure terminals, type of flight, routes, hours, note, source, date verified, and start and end dates where published |
 | `terminals.csv` | Terminal names, and the matching name in the US immigration file |
 | `terminal_transfers.csv` | How to change terminal, whether you leave the secure area, security, published ride time, published connection time |
-| `transit_rules.csv` | Airport rules for passport control and security |
+| `transit_rules.csv` | Airport rules for passport control, exit, security, bags and customs |
+| `airline_gate_rules.csv` | Published gate or boarding deadline by airline, with what the deadline means |
 | `entry_documents.csv` | General travel document alerts by country |
 
 **Expected terminals.** The most specific published line wins: route, then hours, then type of flight. If several terminals remain, all are shown and the traveller is asked to check. The traveller's own choice always replaces the expected terminal. Airlines are the operating airline, not the one that sold the ticket.
 
 | Airport | Airlines listed |
 |---|---|
+| SIN | 89 |
 | DXB | 88 |
 | LHR | 82 |
 | MAD | 80 |
 | FRA | 77 |
 | BCN | 76 |
 | LAX | 71 |
+| MUC | 70 |
 | JFK | 69 |
 | CDG | 60 |
+| YYZ | 52 |
 | LGW | 50 |
 | ORD | 47 |
+| LIS | 40 |
+| HND | 35 |
+| GRU | 33 |
+| BOG | 29 |
 | DFW | 20 |
+| MEX | 12 |
 | PTY | 1 |
 
-Amsterdam, Doha and Istanbul have one terminal building. Atlanta and Miami have terminal names but no airline list: Atlanta's page gives no concourses, and Miami's site could not be opened. No official list was found for La Aurora.
+Amsterdam, Doha, Istanbul, Zurich and Hong Kong have one set of gates. Atlanta and Miami have terminal names but no airline list: Atlanta's page gives no concourses, and Miami's site could not be opened. No official list or transit procedure was found for La Aurora or San Salvador, so their checks stay at Unable to verify. Mexico City's list comes from its flight board on 16 December 2026. Singapore, Munich and São Paulo list check-in terminals.
 
 **Eight checks.** Entry immigration, exit passport control, customs, baggage collection, baggage recheck, check-in, security and terminal transfer are judged separately. Each is Required, Normally not required, Conditional or Unable to verify, with a reason and, where there is one, a source.
 
@@ -94,6 +104,9 @@ Amsterdam, Doha and Istanbul have one terminal building. Atlanta and Miami have 
 - Zones are domestic, Schengen and outside Schengen. Terminal changes outside the secure area can also mean entering the country.
 - Gatwick has no airside transit, so international connections pass UK border control there. At Heathrow, most connections on one booking stay airside, and everyone passes security.
 - Madrid, Barcelona, Doha, Istanbul and Dubai follow the rules on each airport's own connection page. They are not applied to other airports in the region.
+- Bogotá screens every passenger connecting from abroad. Two international flights with bags tagged through stay airside; collecting bags or checking in again means entering Colombia.
+- Canada runs border control at Toronto even between two international flights.
+- Mexico City and São Paulo publish bag rules for international to domestic connections. São Paulo's comes from LATAM and is shown as Conditional for everyone.
 - Bag exceptions on US routes apply only to the airlines that run them.
 
 **Terminal records for immigration.** Terminal figures are used for JFK Terminals 4 and 8, Atlanta Concourses E and F, the three Miami terminals, and Los Angeles Terminals 7 and B. JFK Terminals 1, 5 and 7 are left out because airlines or arrival halls have moved since last season. If an hour has fewer than 1,000 passengers at the terminal, the airport figure for that hour is used and labelled.
@@ -120,6 +133,10 @@ The planners accept about 3,200 airports with scheduled flights, from OurAirport
 
 Monthly or seasonal totals are never split into daily estimates.
 
+## Languages
+
+The Spanish version translates finished English sentences in the browser (`site/assets/es.js`). It cannot change a calculation. A sentence without a translation stays in English, and a browser test fails if the Bogotá journey has any.
+
 ## Validation
 
 `scripts/build_data.py` stops if coordinates are out of range, a source is missing, or published ranks disagree with passenger totals. `tests/test_data.py` then checks coordinates against reference positions, recalculates derived figures, confirms that missing values are stored as null, and confirms that no OAG figures are present. `tests/browser_check.mjs` checks twenty sample journeys, the delay slider, older shared links, search, filters, all 60 panels, keyboard use, WCAG 2.2 AA rules that can be tested automatically, and narrow screens.
@@ -131,6 +148,8 @@ Automated accessibility checks find only some problems. The site has not been te
 ## Known data issues
 
 - Madrid's introduction says changing terminal means entering Spain, but its detailed list gives an airside shuttle between T1 and T4S for flights outside Schengen without bags. The site shows this as Conditional.
+- Official pages differ on transit visas in Bogotá. The foreign ministry treats the transit area as outside immigration entry and asks some nationalities for a transit visa; the airport's notice, seen only in search results, says some travellers must enter Colombia. The site gives no answer and sends the traveller to the airline.
+- Cathay Pacific still has older pages that say gates close 10 minutes before departure. The page with the rule in force since 1 June 2026 says 15, which is used.
 - Paris Aéroport lists two terminals for some airlines, such as 2C and 3. Both are shown.
 - Pages from Miami Airport, Copa, the US State Department, the EU, the UAE and Türkiye could not be opened directly, so those facts were read through search results.
 

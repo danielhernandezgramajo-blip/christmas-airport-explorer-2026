@@ -213,11 +213,13 @@ footer{border-top:1px solid var(--line);margin-top:88px!important;padding-top:28
   .bar{height:56px;padding:0 16px}nav{gap:20px}.wrap{padding:56px 16px 0}
   .hero-in{padding:8px 12px 28px;gap:18px}.pitch{padding:0 6px}.season{font-size:.88rem}.pitch h1{font-size:2.1rem}.lede{margin-top:8px;font-size:1rem}
   .hero.slim{padding:28px 16px}.booker{padding:8px 16px 18px;border-radius:20px}.tabs{margin:0 -8px 16px}.tabs button{font-size:.95rem}.booker form{gap:12px}
-  .answer{padding:16px 12px 0}.pass{grid-template-columns:1fr;border-radius:20px}.pass-main{padding:20px 18px 22px}.legs{gap:6px}.legs small{font-size:.84rem}.lay{margin-top:18px}.verdict{padding:15px 16px;margin-top:18px}
+  .answer{padding:16px 12px 0}.pass{grid-template-columns:1fr;border-radius:20px}.pass-main{padding:20px 18px 22px}.legs{gap:6px}.legs small{font-size:.84rem;width:min-content;min-width:100%}.lay{margin-top:18px}.verdict{padding:15px 16px;margin-top:18px}
   .stub{border-left:0;border-top:3px dotted #a9c4ea;gap:16px;padding:18px}.stub dl{flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:14px}.stub:before,.stub:after{left:auto;top:-15px;bottom:auto}.stub:before{left:-14px}.stub:after{right:-14px}.stub .btn{margin:0}.stub dd{font-size:1.3rem}.stub dt{font-size:.85rem}
   .limit,.cols,.answer>details{margin-left:6px;margin-right:6px}.col>section{padding-top:32px}.method{grid-template-columns:1fr}.send{padding:22px 18px}.send .acts{width:100%}.send .acts .btn:first-child{flex:1 1 100%}.send .acts .btn{flex:1}
   .chips button{padding:0 15px}#airports{padding-top:64px;scroll-margin-top:-20px}.map-head{grid-template-columns:1fr}.map-head .filters button{align-self:end}.stage{margin:0 12px}
 }
+@media (max-width:430px){.bar{gap:10px}.brand{gap:7px;font-size:1.1rem}.brand svg{width:22px}nav{gap:13px}nav a{font-size:.88rem}}
+@media (max-width:370px){.home nav a:first-child{display:none}}
 @media (max-width:350px){.two-up{grid-template-columns:1fr}.legs b{font-size:2rem}}
 /* Airlines, terminals and transit checks */
 details.extra{margin:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:1rem}details.extra summary{padding:12px 0;font-weight:600;font-size:.95rem}details.extra summary span{font-weight:400;color:var(--muted);font-size:.85rem;margin-left:6px}details.extra[open]{padding-bottom:14px}
@@ -231,3 +233,5 @@ details.extra{margin:0;border-top:1px solid var(--line);border-bottom:1px solid 
 .checks{margin-top:6px}.checks summary{font-weight:600;font-size:.95rem}.checks ul{list-style:none;padding:0;margin-top:6px}.checks li{padding:12px 0;border-top:1px solid var(--line)}.checks li p:not(.st){color:var(--muted);font-size:.9rem;margin-top:2px}.checks .tag{margin:0;border:0;border-radius:99px;padding:2px 10px;font-size:.8rem;background:var(--surface)}.checks .s-required{background:var(--navy);color:#fff;font-weight:600}.checks .s-conditional{background:#fff0cc;color:#6b4700;font-weight:600}.checks .s-unverified{background:#fff;box-shadow:inset 0 0 0 1px var(--control)}
 @media (max-width:680px){.term-flow{grid-template-columns:1fr}.hop{flex-direction:row;max-width:none;padding:12px 20px;justify-content:flex-start;gap:12px}.terms,.alert{margin-left:6px;margin-right:6px}.terms{padding-top:30px}.alert{grid-template-columns:minmax(0,1fr);padding:16px}.alert .ico{display:none}.facts{grid-template-columns:1fr}}
 @media print{.bar,.hero,#airports,.send,.ask,.stub .btn{display:none}}
+.marks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 8px;max-width:none}.marks div{background:var(--soft,#f2f5fa);border-radius:12px;padding:10px 12px}.marks dt{color:var(--muted);font-size:.85rem}.marks dd{margin:0;font-weight:700}
+.q-row p.fine{font-weight:400;font-size:.88rem;margin-top:8px}

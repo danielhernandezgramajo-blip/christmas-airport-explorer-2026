@@ -1,9 +1,10 @@
 // HolidayFlight home page. Connects the two planners, the map and the journey cards.
-import { $, esc, int, fmt, longDay, link, loadData, loadPlaces, combobox, searchIn, airports, insights, planner, places, terminals } from './common.js';
-import { LEVELS, MAX_DELAY, arrivalRecord, assessConnection, band, buildPlaces, clock, delayAdvice, duration, fromHash, planDeparture, simulate, toHash, validate } from './planner.js';
+import { $, SPANISH, esc, int, fmt, longDay, link, loadData, loadPlaces, combobox, searchIn, airports, insights, planner, places, terminals } from './common.js';
+import { LEVELS, MAX_DELAY, arrivalRecord, assessConnection, band, buildPlaces, clock, delayAdvice, duration, fromHash, gateLabel, gateText, planDeparture, simulate, toHash, validate } from './planner.js';
 import { STATUS, terminalName } from './transit.js';
 import { select, setupExplorer } from './explore.js';
 import { drawCard } from './card.js';
+import { CITIES, startSpanish, tr } from './es.js';
 
 const ICONS = {
   leave: '<path d="M4 20h16M6 20V5h8v15M14 8l5 3v9M10 12h.01"/>',
@@ -19,6 +20,8 @@ const icon = (name) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
 const PLANE = '<svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12c0-1-1.400-1.600-3-1.600h-4.600L9.200 3H7.300l2.400 7.400H5.400L3.600 8H2.200l1 4-1 4h1.400l1.800-2.400h4.300L7.300 21h1.900l5.200-7.400H19c1.600 0 3-.600 3-1.600z"/></svg>';
 const source = (id) => (id ? link(insights.sources[id].url, insights.sources[id].publisher) : '');
 const placeLabel = (a) => `${a.city} (${a.iata})`;
+/** The card has room for two lines, so a tip is cut at a full stop, not mid-sentence. */
+const firstSentence = (text) => /^.*?[.?!](?= [A-Z]|$)/.exec(text)?.[0] ?? text;
 const shareBase = () => location.href.split('#')[0];
 const current = { connection: null, departure: null };
 // Follow-up answers. They start unknown, refine the result, and the passport one is never put in a link.
@@ -67,7 +70,7 @@ function showTab(view, focus = false) {
 }
 /** Pressed-button choices. Each carries the answer it sets. */
 const chips = (group, name, value, options) => `<div class="chips" role="group" aria-label="${esc(group)}">${options.map(([v, text]) => `<button type="button" data-set="${name}" data-value="${v}" aria-pressed="${String(value) === String(v)}">${text}</button>`).join('')}</div>`;
-const question = (text, name, value, options) => `<div class="q-row"><p>${esc(text)}</p>${chips(text, name, value, options)}</div>`;
+const question = (text, name, value, options, note = '') => `<div class="q-row"><p>${esc(text)}</p>${chips(text, name, value, options)}${note ? `<p class="fine">${esc(note)}</p>` : ''}</div>`;
 const shareBlock = (view, title) => `<section class="send"><div><h3>${title}</h3><p>The link holds airports, dates, times and trip choices. It never includes passport answers.</p></div>
   <div class="acts"><button type="button" class="btn" data-share="${view}">Share</button><button type="button" class="btn alt" data-copy="${view}">Copy link</button><button type="button" class="btn alt" data-image="${view}">Save image</button><span class="said" role="status" id="${view}-said"></span></div></section>`;
 const tipList = (tips) => `<ol class="tips">${tips.map((t) => `<li><b>${esc(t.title)}</b><span>${t.html ?? esc(t.text)}</span></li>`).join('')}</ol>`;
@@ -93,7 +96,7 @@ function writeConnection(input) {
 }
 function questions(r) {
   const rows = [], know = ['unknown', "Don't know"], end = r.to?.iata ?? 'your final airport';
-  rows.push(question('Are both flights on one booking?', 'ticket', answers.ticket, [['single', 'Yes'], ['separate', 'No, separate'], know]));
+  rows.push(question('Are both flights on one booking?', 'ticket', answers.ticket, [['single', 'Yes'], ['separate', 'No, separate'], know], r.sameAirline ? 'The same airline on both flights does not always mean one booking.' : ''));
   rows.push(question('Are you checking a bag?', 'bags', answers.bags, [['checked', 'Yes'], ['none', 'No'], know]));
   if (r.preclear) rows.push(question(`Will you clear US immigration in ${r.from.city}?`, 'precleared', answers.precleared, [['yes', 'Yes'], ['no', 'No'], know]));
   if (r.wait) rows.push(question('Do you have a US passport?', 'passport', answers.passport, [['us', 'Yes'], ['other', 'No'], ['unknown', 'Skip']]));
@@ -110,7 +113,7 @@ const names = (r, list) => list.map((c) => terminalName(terminals, r.via.iata, c
 const either = (list) => (list.length < 2 ? list.join('') : list.length === 2 ? list.join(' or ') : 'Several possible');
 function terminalBox(r, key, side, title, airline) {
   const { codes } = r.move, found = names(r, side.options), several = side.options.length > 1;
-  const tag = side.own ? ['own', 'Your choice'] : !side.options.length ? ['none', 'Not known'] : several ? ['maybe', 'Check your booking'] : ['rec', 'Expected terminal'];
+  const tag = side.own ? ['own', 'You entered this'] : !side.options.length ? ['none', 'Not known'] : several ? ['maybe', 'Check your booking'] : ['rec', 'Expected, not confirmed'];
   const why = side.own ? (side.expected.length && !side.expected.includes(side.options[0]) ? `The airport lists ${either(names(r, side.expected))} for this airline.` : '') : side.options.length ? (key === 'outterm' && side.note === r.move.arr.note ? '' : side.note ?? '') : side.why === 'unlisted' ? `We found no terminal for ${terminals.airlines[airline]} at ${r.via.iata}.` : 'Add the airline, or choose the terminal.';
   return `<div class="term"><p class="t-top">${title}${tag[0] === 'none' ? '' : `<span class="tag ${tag[0]}">${tag[1]}</span>`}</p><p class="t-name">${found.length ? esc(several ? found.map((n) => n.replace(/^Terminal /, '')).join(' or ').replace(/^/, /^Terminal/.test(found[0]) ? 'Terminal ' : '') : found[0]) : 'Not known'}</p>
     ${airline ? `<p class="t-air">${esc(terminals.airlines[airline])}</p>` : ''}${why ? `<p class="fine">${esc(why)}</p>` : ''}
@@ -121,15 +124,17 @@ function terminalBlock(r) {
   const m = r.move, code = r.via.iata, data = terminals.airports[code], links = officialLinks(r.via);
   const addAirlines = !r.inair || !r.outair ? `<button type="button" class="btn alt" data-airlines>${r.inair || r.outair ? 'Add the other airline' : 'Add your airlines'}</button>` : '';
   if (!data) return `<section class="terms" aria-labelledby="terms-title"><h3 id="terms-title">Your terminals at ${code}</h3><p>We found no official list of airlines by terminal for ${esc(r.via.city)}, so we cannot say whether you change terminal. Your booking or your airline's app will show it.</p>${links.length ? `<p class="links">${links.join('')}</p>` : ''}</section>`;
-  const guide = [...new Set([m.row?.source, ...data.rules?.map((x) => x.source) ?? [], data.source].filter(Boolean))].slice(0, 3).map((id) => link(insights.sources[id].url, `${insights.sources[id].publisher}: ${insights.sources[id].title}`));
-  if (m.single) return `<section class="terms" aria-labelledby="terms-title"><h3 id="terms-title">Your terminals at ${code}</h3><p>${esc(r.via.city)} has one terminal building, so you do not change terminal. Gates can still be far apart. ${source(data.source)}</p><p class="links">${[...guide, ...links].join('')}</p></section>`;
+  // Official pages about this airport that the answers above really used, then its airline list.
+  const pages = new Set([data.source, ...[...data.rules ?? [], ...data.transfers ?? []].map((x) => x.source)]), used = ['entry', 'security', 'bags', 'transfer'].map((id) => r.checks[id].source);
+  const guide = [...new Set([m.row?.source, ...used, data.source].filter((id) => pages.has(id)))].slice(0, 3).map((id) => link(insights.sources[id].url, `${insights.sources[id].publisher}: ${insights.sources[id].title}`));
+  if (m.single) return `<section class="terms" aria-labelledby="terms-title"><h3 id="terms-title">Your terminals at ${code}</h3><p>${data.note ? `You do not change terminal between flights. ${esc(data.note)}` : `${esc(r.via.city)} has one terminal building, so you do not change terminal. Gates can still be far apart.`} ${source(data.source)}</p><p class="links">${[...guide, ...links].join('')}</p></section>`;
   const row = m.relation === 'different' ? m.row : null, sec = r.checks.security;
   const hop = { same: 'Same terminal', different: 'Change terminal', either: 'You may change terminal', unknown: 'Check if you change' }[m.relation];
   const facts = m.relation === 'same' || m.relation === 'unknown' ? [] : [
     ['Getting there', row ? `${MODES[row.mode]}. ${esc(row.text)} ${source(row.source)}` : m.relation === 'either' ? 'Check both terminals on your booking first.' : 'Choose your terminals above to see the route.'],
     row?.service && ['Service', esc(row.service)],
     row && ['Ride time', row.ride ? `${esc(row.ride)}. That is the ride only, not walking, waiting or checks.` : 'Not published. We do not estimate it.'],
-    row && ['Secure area', { yes: 'You leave it.', no: 'You stay inside it.', maybe: 'It depends on your route. Follow the signs.' }[row.leaves]],
+    row && ['Secure area', r.selfBags ? 'You leave it to collect your bags and check in again.' : { yes: 'You leave it.', no: 'You stay inside it.', maybe: 'It depends on your route. Follow the signs.' }[row.leaves]],
     ['Security again', { required: 'Yes.', not: 'Normally not.', conditional: 'It depends on your route.', unverified: 'We could not verify it.' }[sec.status]],
   ].filter(Boolean);
   const checked = m.arr.checked ?? m.dep.checked, from = m.arr.source && !m.arr.own ? m.arr.source : m.dep.source;
@@ -137,7 +142,7 @@ function terminalBlock(r) {
     <div class="term-flow">${terminalBox(r, 'interm', m.arr, 'You land', r.inair)}<p class="hop ${m.relation}">${icon(m.relation === 'same' ? 'walk' : 'transfer')}<span>${hop}</span></p>${terminalBox(r, 'outterm', m.dep, 'You leave', r.outair)}</div>
     ${addAirlines ? `<p class="t-add">${addAirlines}</p>` : ''}
     ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
-    <p class="fine">${checked ? `Expected terminals come from the airport's airline list, checked ${fmt(checked, { day: 'numeric', month: 'long', year: 'numeric' })}. They are not confirmed flight information. ${source(from)} ` : ''}Your boarding pass decides.</p>
+    <p class="fine">${checked ? `Expected terminals come from official pages, checked ${fmt(checked, { day: 'numeric', month: 'long', year: 'numeric' })}. They are not confirmed flight information. ${source(from)} ` : ''}Your boarding pass decides.</p>
     <p class="links">${[...guide, ...links].join('')}</p></section>`;
 }
 function documentAlert(r) {
@@ -145,6 +150,7 @@ function documentAlert(r) {
   return d ? `<aside class="alert ${d.tone}" aria-label="Travel documents">${icon('immigration')}<div><p><b>${esc(d.title)}</b></p><p>${esc(d.text)} We cannot tell you what your passport needs.</p>${d.sources.length ? `<p class="links">${d.sources.map((id) => link(insights.sources[id].url, `${insights.sources[id].publisher}: ${insights.sources[id].title}`)).join('')}</p>` : ''}</div></aside>` : '';
 }
 const CHECKS = [['entry', 'Entry immigration'], ['exit', 'Exit passport control'], ['customs', 'Customs'], ['bags', 'Baggage collection'], ['recheck', 'Baggage recheck'], ['checkin', 'Check-in'], ['security', 'Security screening'], ['transfer', 'Terminal transfer']];
+const GLOSSARY = '<p class="fine"><b>Immigration</b> checks your passport. <b>Customs</b> checks what you bring into the country. <b>Security</b> screens you and your hand luggage.</p>';
 const checkTable = (r) => `<details class="checks"><summary>See all eight checks</summary><ul>${CHECKS.map(([id, name]) => { const c = r.checks[id]; return `<li><p class="st"><b>${name}</b><span class="tag s-${c.status}">${STATUS[c.status]}</span></p><p>${esc(c.text)} ${source(c.source)}</p></li>`; }).join('')}</ul></details>`;
 function stepList(r) {
   const row = (s) => {
@@ -154,7 +160,7 @@ function stepList(r) {
     return `<li class="${s.need}">${icon(s.id)}<div><p class="st"><b>${s.name}</b>${tag}</p>${text ? `<p>${esc(text)}${s.source ? ` ${source(s.source)}` : ''}</p>` : ''}</div></li>`;
   };
   return `<ol class="steps"><li class="end"><i></i><div><p class="st"><b>${r.move.arr.options.length === 1 && !r.move.single ? `Land at ${esc(names(r, r.move.arr.options)[0])}` : `Land in ${esc(r.via.city)}`}</b>${r.arrive === null ? '' : `<time>${clock(r.arrive)}</time>`}</p></div></li>${r.steps.map(row).join('')}
-    <li class="gate">${icon('gate')}<div><p class="st"><b>Gate may close</b>${r.gateTime === null ? `<time>${r.gate} min before</time>` : `<time>${clock(r.gateTime)}</time>`}</p><p>${r.ownGate ? `${r.gate} min before departure, as you set it.` : `Our example: ${r.gate} min before departure. Your boarding pass decides.`}</p></div></li>
+    <li class="gate">${icon('gate')}<div><p class="st"><b>${gateLabel(r)}</b>${r.gateTime === null ? `<time>${r.gate} min before</time>` : `<time>${clock(r.gateTime)}</time>`}</p><p>${esc(gateText(r))} ${source(r.gateRule?.source)}</p></div></li>
     <li class="end"><i></i><div><p class="st"><b>Next flight leaves${r.move.dep.options.length === 1 && !r.move.single ? ` from ${esc(names(r, r.move.dep.options)[0])}` : ''}</b>${r.depart === null ? '' : `<time>${clock(r.depart)}${r.overnight ? ' next day' : ''}</time>`}</p></div></li></ol>`;
 }
 function simulator(r) {
@@ -165,7 +171,7 @@ function simulator(r) {
     ${waitNote}
     <div class="strip" id="strip" aria-hidden="true"></div>
     <dl class="parts" id="parts"></dl>
-    <p class="say" id="sim-say"></p><p class="sr" role="status" id="sim-live"></p></section>`;
+    <p class="say" id="sim-say"></p>${r.wait ? '' : `<dl class="marks">${[30, 60, 90].map((n) => { const s = simulate(r, n); return `<div><dt>${duration(n)} late</dt><dd>${s.left > 0 ? duration(s.left) : 'None'}</dd></div>`; }).join('')}</dl><p class="fine">Time left if you land late. We found no official waiting times for ${esc(r.via.city)}, so this is the time you have, not the time you need.</p>`}<p class="sr" role="status" id="sim-live"></p></section>`;
 }
 let liveTimer;
 function updateSim({ speak = false } = {}) {
@@ -183,8 +189,8 @@ function updateSim({ speak = false } = {}) {
   $('parts').innerHTML = row('p-left', short ? 'You are short by' : 'Left for everything else', short ? 'Before counting any other step' : r.unknown.join(', ').replace(/^./, (c) => c.toUpperCase()), short ? `−${duration(s.left)}` : duration(s.left))
     + row('p-delay', 'Arrival delay', 'Your what-if', duration(s.delay))
     + (r.wait ? row('p-queue', 'US immigration', sim.pace === 'slow' ? (r.wait.open ? 'At least 1 in 10 passengers waited this long' : '9 in 10 passengers waited this long or less') : `Average for ${r.wait.citizen ? 'US citizens' : 'visitors'} last season${r.wait.hall ? `, ${r.wait.hall}` : ''}`, r.wait.open && sim.pace === 'slow' ? `Over ${duration(s.immigration - 1)}` : duration(s.immigration)) : border ? row('p-none', border.name, 'Comes out of the time left', 'No data') : '')
-    + row('p-gate', 'Gate buffer', r.ownGate ? 'Your setting' : 'Our example, check your boarding pass', duration(s.gate))
-    + `<div class="sum"><dt>From landing until the gate may close</dt><dd>${s.toGate < 0 ? `−${duration(s.toGate)}` : duration(s.toGate)}</dd></div>`;
+    + row('p-gate', 'Gate buffer', r.ownGate ? 'Your setting' : r.gateRule ? `Published by ${esc(r.gateRule.airline)}` : 'Our example, check your boarding pass', duration(s.gate))
+    + `<div class="sum"><dt>From landing until the gate deadline</dt><dd>${s.toGate < 0 ? `−${duration(s.toGate)}` : duration(s.toGate)}</dd></div>`;
   $('sim-say').textContent = advice.text; $('sim-say').className = `say ${advice.tone}`;
   if (speak) { clearTimeout(liveTimer); liveTimer = setTimeout(() => { $('sim-live').textContent = `${late}. ${short ? `Short by ${duration(s.left)}` : `${duration(s.left)} left`}. ${advice.text}`; }, 500); }
 }
@@ -214,7 +220,8 @@ function details(r) {
     ['What that means', 'It is time available, not time needed. We never add an estimate for a step without published times.'],
     r.wait && ['Slower wait', `${r.wait.open ? 'At least 1 in 10 passengers waited longer than 2 hours.' : `At least 9 in 10 of all passengers waited ${r.wait.slow} min or less. The source groups waits in bands, so this is the top of the band.`}`],
     r.wait && answers.passport === 'unknown' && ['Passport', 'You have not told us, so we use the longer average, for visitors.'],
-    r.ticketUnknown && ['Booking', 'Until you tell us, we assume one ticket.'],
+    r.ticketUnknown && ['Booking', 'You have not told us. Steps that only separate tickets need are marked "May apply".'],
+    ['Gate deadline', r.ownGate ? 'Your own setting.' : r.gateRule ? `${esc(gateText(r))} ${source(r.gateRule.source)}` : `${r.outair ? `We found no published deadline for ${esc(terminals.airlines[r.outair])}. ` : ''}We use a general example of ${r.gate} min.`],
     r.border.assumed && ['US preclearance', `We assume you clear immigration at ${r.via.iata}, not ${r.from.iata}. ${source('cbp_preclearance')}`],
     r.published && ['Published connection time', `${esc(r.published.text)} It meets or misses that guidance only; it does not make the connection certain. ${source(r.published.source)}`],
     !r.published && r.local && [`Advice from ${r.via.iata}`, `${esc(r.local.text)} ${source(r.local.source)}`],
@@ -223,15 +230,14 @@ function details(r) {
   ].filter(Boolean);
   return `<details><summary>How we worked this out</summary><dl class="method">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <form id="gate-form" class="gate-form"><label for="c-gate">Gate closes this many minutes before departure</label><input id="c-gate" type="number" min="0" max="120" inputmode="numeric" value="${r.gate}"><button class="btn alt" type="submit">Update</button></form>
-    <p class="fine">Gate rules differ by airline. For example, American closes boarding 15 min before US domestic flights and 30 min before international ones. ${source('aa_gate')}</p>
     <p class="links">${links.join('')}${link('analytics.html#methodology', 'Full method and sources')}</p></details>`;
 }
 function renderConnection(input) {
   const r = assessConnection(input, places, planner, terminals), stops = [r.from, r.via, r.to].filter(Boolean);
   const title = LEVELS[r.level];
   current.connection = { r, input, url: () => shareBase() + toHash('connection', input), file: `holidayflight-${stops.map((a) => a.iata).join('-')}`.toLowerCase(),
-    card: { stops: stops.map((a) => [a.iata, a.city]), date: input.date, level: r.level, big: duration(r.minutes), label: `layover in ${r.via.city}`, verdict: title, tip: `${r.tips[0].title}. ${r.tips[0].text}`,
-      rows: [r.arrive !== null && ['Lands', clock(r.arrive)], r.depart !== null && ['Leaves', `${clock(r.depart)}`], r.gateTime !== null && ['Gate may close', clock(r.gateTime)]].filter(Boolean), note: 'From past records and published rules. Not a forecast.' } };
+    card: { stops: stops.map((a) => [a.iata, a.city]), date: input.date, level: r.level, big: duration(r.minutes), label: `layover in ${r.via.city}`, verdict: title, tip: `${r.tips[0].title}. ${firstSentence(r.tips[0].text)}`,
+      rows: [r.arrive !== null && ['Lands', clock(r.arrive)], r.depart !== null && ['Leaves', `${clock(r.depart)}`], r.gateTime !== null && [gateLabel(r), clock(r.gateTime)]].filter(Boolean), note: 'From past records and published rules. Not a forecast.' } };
   $('connection-result').innerHTML = `
     <article class="pass ${r.level}">
       <div class="pass-main">
@@ -241,7 +247,7 @@ function renderConnection(input) {
         <div class="verdict"><h2 tabindex="-1" id="connection-verdict">${title}</h2><p>${esc(r.reason)}</p></div>
       </div>
       <div class="stub"><dl>${r.arrive === null ? '' : `<div><dt>Lands</dt><dd>${clock(r.arrive)}</dd></div>`}
-        <div><dt>Gate may close</dt><dd>${r.gateTime === null ? `${r.gate} min before` : clock(r.gateTime)}</dd></div>
+        <div><dt>${gateLabel(r)}</dt><dd>${r.gateTime === null ? `${r.gate} min before` : clock(r.gateTime)}</dd></div>
         ${r.depart === null ? '' : `<div><dt>Leaves</dt><dd>${clock(r.depart)}${r.overnight ? '<small>next day</small>' : ''}</dd></div>`}
         </dl><button type="button" class="btn alt" data-share="connection">Share</button></div>
     </article>
@@ -256,7 +262,7 @@ function renderConnection(input) {
       </div>
       <div class="col">
         ${simulator(r)}
-        <section><h3>Your steps in ${esc(r.via.city)}</h3>${stepList(r)}${checkTable(r)}</section>
+        <section><h3>Your steps in ${esc(r.via.city)}</h3>${GLOSSARY}${stepList(r)}${checkTable(r)}</section>
       </div>
     </div>
     ${details(r)}
@@ -351,12 +357,12 @@ function runDeparture({ fresh = true } = {}) {
 const say = (view, text) => { $(`${view}-said`).textContent = text; };
 async function imageFile(view) {
   const { card, file } = current[view];
-  const blob = await drawCard({ ...card, date: fmt(card.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), address: shareBase().replace(/^https?:\/\//, '').replace(/(index\.html)?$/, '').replace(/\/$/, '') });
+  const blob = await drawCard({ ...card, tr: SPANISH ? tr : (text) => text, date: fmt(card.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), address: shareBase().replace(/^https?:\/\//, '').replace(/(index\.html)?$/, '').replace(/\/$/, '') });
   return new File([blob], `${file}.png`, { type: 'image/png' });
 }
 async function copyLink(view) {
   const url = current[view].url();
-  try { await navigator.clipboard.writeText(url); say(view, 'Link copied'); } catch { say(view, ''); prompt('Copy this link:', url); }
+  try { await navigator.clipboard.writeText(url); say(view, 'Link copied'); } catch { say(view, ''); prompt(SPANISH ? tr('Copy this link:') : 'Copy this link:', url); }
 }
 async function share(view) {
   if (!navigator.share) return copyLink(view);
@@ -394,11 +400,30 @@ function setAnswer(button) {
   run[set.startsWith('x-') ? 'departure' : 'connection']({ fresh: false });
   document.querySelector(`[data-set="${set}"][data-value="${value}"]`)?.focus({ preventScroll: true });
 }
+/** Cities can be found by their English or Spanish name. The Spanish page also shows the Spanish one. */
+function nameCities() {
+  const country = new Intl.DisplayNames(['es'], { type: 'region' });
+  for (const place of Object.values(places)) {
+    place.other = CITIES[place.iata];
+    if (!SPANISH) continue;
+    if (place.other) [place.city, place.other] = [place.other, place.city];
+    place.country = country.of(place.cc) ?? place.country;
+  }
+  for (const airport of airports) { airport.other = places[airport.iata].other; if (SPANISH) airport.city = places[airport.iata].city; }
+}
+function languageLink() {
+  const a = $('language');
+  if (SPANISH) { a.textContent = 'English'; a.lang = 'en'; a.hreflang = 'en'; }
+  a.addEventListener('click', (e) => { e.preventDefault(); location.href = `${location.pathname}${SPANISH ? '' : '?lang=es'}${location.hash}`; });
+}
 async function start() {
+  languageLink();
+  if (SPANISH) startSpanish();
   const today = new Date(), iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   for (const id of ['c-date', 'd-date']) $(id).value ||= iso > '2026-12-22' ? iso : '2026-12-22';
   await loadData();
   await loadPlaces(buildPlaces);
+  nameCities();
   pool = [...airports.map((a) => places[a.iata]), ...Object.values(places).filter((a) => !a.covered)];
   for (const input of document.querySelectorAll('.place')) {
     combobox(input, { find, none: 'No match. Try the city or the three-letter code on your booking.', choose: (a) => { writePlace(input.id, a.iata); } });

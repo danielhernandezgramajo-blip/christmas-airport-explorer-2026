@@ -177,16 +177,16 @@ await air.focus('#c-outair'); await air.keyboard.type('DL'); await air.keyboard.
 check('airlines are found by name and by code', await air.inputValue('#c-inair') === 'British Airways (BA)' && await air.inputValue('#c-outair') === 'Delta Air Lines (DL)');
 await air.click('#connection-form button[type=submit]');
 let shown = await terms();
-check('JFK: Terminal 8 to Terminal 4 by AirTrain, with no invented ride time', ['Terminal 8', 'Terminal 4', 'Expected terminal', 'AirTrain', 'You leave it', 'Not published'].every((s) => shown.includes(s)), shown);
+check('JFK: Terminal 8 to Terminal 4 by AirTrain, with no invented ride time', ['Terminal 8', 'Terminal 4', 'Expected, not confirmed', 'AirTrain', 'You leave it', 'Not published'].every((s) => shown.includes(s)), shown);
 check('waits come from the arrival terminal', (await air.locator('#connection-result').innerText()).includes('Immigration at JFK Terminal 8'));
-check('the walkthrough lists only the stages that apply, in order', (await air.locator('.steps > li b').allInnerTexts()).join('|') === 'Land at Terminal 8|Leave the plane|US immigration|Collect your bags|Clear customs|Hand your bags back|Change terminal|Security|Get to your next gate|Gate may close|Next flight leaves from Terminal 4', (await air.locator('.steps > li b').allInnerTexts()).join('|'));
+check('the walkthrough lists only the stages that apply, in order', (await air.locator('.steps > li b').allInnerTexts()).join('|') === 'Land at Terminal 8|Leave the plane|US immigration|Collect your bags|Clear customs|Hand your bags back|Change terminal|Security|Get to your next gate|Be at the gate|Next flight leaves from Terminal 4', (await air.locator('.steps > li b').allInnerTexts()).join('|'));
 check('the simulator names the terminal change', (await air.locator('#parts').innerText()).includes('changing terminal'));
 check('entry permission alert with official links', (await air.locator('.alert').innerText()).includes('Your connection may require permission to enter this country.') && await air.locator('.alert a').count() >= 1);
 await air.locator('.checks summary').click();
 check('eight separate checks', await air.locator('.checks li').count() === 8);
 await air.selectOption('#t-outterm', '8');
 shown = await terms();
-check('a terminal can be corrected', shown.includes('Same terminal') && shown.includes('Your choice') && await air.evaluate(() => document.activeElement.id === 't-outterm'));
+check('a terminal can be corrected', shown.includes('Same terminal') && shown.includes('You entered this') && await air.evaluate(() => document.activeElement.id === 't-outterm'));
 const moved = new URL(air.url()).hash;
 check('links carry airlines and terminals only', /inair=BA&outair=DL&outterm=8/.test(moved), moved);
 await air.locator('.checks summary').click();
@@ -259,6 +259,29 @@ const onResult = await other.evaluate(() => axe.run(document, { runOnly: ['wcag2
 check('axe WCAG 2.2 AA, connection result', !onResult.length, onResult.join(' | '));
 await other.close();
 
+// Bogotá, shared link, English and Spanish
+const bogota = '#connection?from=BCN&via=BOG&to=GUA&date=2026-12-18&arr=20:25&dep=22:40&inair=AV&outair=AV';
+const bog = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+watch(bog);
+await bog.goto(new URL(bogota, url).href); await bog.waitForSelector('#connection-result .verdict');
+const bogText = () => bog.locator('#connection-result').innerText();
+const english = await bogText();
+check('BCN-BOG-GUA in English', ['2 h 15 min', '22:20', 'Terminal 1', 'Same terminal', 'Expected, not confirmed', 'Bogotá screens every passenger', 'does not always mean one booking', 'Immigration checks your passport'].every((s) => english.includes(s)), english);
+check('English is the default language', await bog.evaluate(() => document.documentElement.lang === 'en-GB' || document.documentElement.lang === 'en'));
+await bog.click('#language'); await bog.waitForSelector('html[lang=es] #connection-result .verdict');
+check('switching to Spanish keeps the journey', bog.url().includes('?lang=es') && bog.url().endsWith(bogota), bog.url());
+const spanish = await bogText();
+check('BCN-BOG-GUA in Spanish', ['Misma terminal', 'Prevista, sin confirmar', '22:20', 'de escala en Bogotá', 'Ciudad de Guatemala', 'Bogotá inspecciona a todo pasajero'].every((s) => spanish.includes(s)), spanish);
+check('nothing on the Spanish page is left in English', !(await bog.evaluate(async () => [...(await import('./assets/es.js')).missing].filter((s) => /\b(the|your|you|flight|with|from)\b/.test(s)))).length);
+await bog.fill('#c-from', 'londres');
+check('Spanish city names can be searched', (await bog.locator('#c-from-list li').first().innerText()).includes('Londres'));
+await bog.addScriptTag({ path: axe });
+const spanishAxe = await bog.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }).then((r) => r.violations.map((v) => `${v.id}: ${v.nodes[0].html.slice(0, 120)}`)));
+check('axe WCAG 2.2 AA, Spanish result', !spanishAxe.length, spanishAxe.join(' | '));
+await bog.click('#language'); await bog.waitForSelector('html:not([lang=es]) #connection-result .verdict');
+check('switching back restores the plain address', !bog.url().includes('lang='), bog.url());
+await bog.close();
+
 // Analytics page
 const stats = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 watch(stats);
@@ -282,7 +305,7 @@ await stats.close();
 
 // Responsive
 for (const [width, height] of [[320, 640], [375, 812], [390, 844], [768, 1024], [1024, 768]]) {
-  for (const path of ['', '#airport=DXB', shared.slice(shared.indexOf('#')), '#connection?from=GUA&via=CDG&to=MAD&date=2026-12-22&arr=12:10&dep=15:00&ticket=single&bags=checked&inair=AF&outair=AF&outterm=2G', '#departure?at=GUA&date=2026-12-20&time=01:30&type=long&bags=checked&extra=30', 'analytics.html']) {
+  for (const path of ['', '#airport=DXB', shared.slice(shared.indexOf('#')), '#connection?from=GUA&via=CDG&to=MAD&date=2026-12-22&arr=12:10&dep=15:00&ticket=single&bags=checked&inair=AF&outair=AF&outterm=2G', '#connection?from=BCN&via=BOG&to=GUA&date=2026-12-18&arr=20:25&dep=22:40&inair=AV&outair=AV', '?lang=es#connection?from=BCN&via=BOG&to=GUA&date=2026-12-18&arr=20:25&dep=22:40&inair=AV&outair=AV', '#departure?at=GUA&date=2026-12-20&time=01:30&type=long&bags=checked&extra=30', 'analytics.html']) {
     const small = await browser.newPage({ viewport: { width, height } });
     watch(small);
     await small.goto(new URL(path, url).href);

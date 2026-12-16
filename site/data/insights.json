@@ -1124,6 +1124,447 @@
    "licence": "Facts cited with a link",
    "used_for": "Routes where bags are not collected in the US",
    "accessed": "2026-12-16"
+  },
+  "bog_connect": {
+   "publisher": "El Dorado Airport",
+   "title": "Connecting flights planner",
+   "url": "https://eldorado.aero/en/vuelos/conexiones",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Bogotá: steps, terminals and airlines for each type of connection",
+   "accessed": "2026-12-16"
+  },
+  "bog_security": {
+   "publisher": "OPAIN (El Dorado Airport operator)",
+   "title": "Security plan, annex 1: access control and inspection",
+   "url": "https://www.opain.co/archivos/anexo_1_control_de_acceso_e_inspeccion.pdf",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Bogotá: screening of connecting passengers",
+   "accessed": "2026-12-16"
+  },
+  "avianca_clic": {
+   "publisher": "Avianca",
+   "title": "Connections with Clic flights",
+   "url": "https://ayuda.avianca.com/hc/en-us/articles/13002844134811-What-should-I-know-if-I-have-a-Clic-Air-flight",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Bogotá: Terminal 1 and 2, and the bus between them",
+   "accessed": "2026-12-16"
+  },
+  "avianca_airport": {
+   "publisher": "Avianca",
+   "title": "Airport times and steps",
+   "url": "https://www.avianca.com/es/experiencia-avianca/en-el-aeropuerto/tiempos-y-procesos",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Boarding deadline; immigration lane for short connections in Bogotá",
+   "accessed": "2026-12-16"
+  },
+  "co_transit": {
+   "publisher": "Colombian Ministry of Foreign Affairs",
+   "title": "Statement on transit visas at El Dorado",
+   "url": "https://cancilleria.gov.co/sala-de-prensa/noticias/la-congestion-de-pasajeros-en-el-aeropuerto-el-dorado-no-se-relaciona-con-la-exencion-de-visas-de-transito",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Permission to transit Colombia. Read through search results only",
+   "accessed": "2026-12-16"
+  },
+  "co_transit_note": {
+   "publisher": "Colombian Ministry of Foreign Affairs",
+   "title": "Airport transit rules for Cuban nationals",
+   "url": "https://www.cancilleria.gov.co/newsroom/news/requisitos-nacionales-cubanos-transito-aeroportuario-colombia",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Permission to transit Colombia. Read through search results only",
+   "accessed": "2026-12-16"
+  },
+  "mex_board": {
+   "publisher": "Mexico City Airport",
+   "title": "Official flight board",
+   "url": "https://www.aicm.com.mx/pasajeros/vuelos",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Mexico City: terminal of each flight on 16 December 2026",
+   "accessed": "2026-12-16"
+  },
+  "mex_faq": {
+   "publisher": "Mexico City Airport",
+   "title": "Frequently asked questions",
+   "url": "https://www.aicm.com.mx/aicm_en/faqs",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Mexico City: baggage on connections",
+   "accessed": "2026-12-16"
+  },
+  "mex_guide": {
+   "publisher": "Mexico City Airport",
+   "title": "Passenger guide",
+   "url": "https://www.aicm.com.mx/wp-content/uploads/2023/09/GuiaDelPasajero.pdf",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Mexico City: train between terminals",
+   "accessed": "2026-12-16"
+  },
+  "gru_airlines": {
+   "publisher": "GRU Airport",
+   "title": "Airlines",
+   "url": "https://www.gru.com.br/en/passenger/discover-gru/cias-aereas",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "São Paulo: airlines by terminal",
+   "accessed": "2026-12-16"
+  },
+  "latam_bags": {
+   "publisher": "LATAM Airlines",
+   "title": "Collecting bags on a connection",
+   "url": "https://www.latamairlines.com/br/pt/central-ajuda/perguntas/bagagem/voos-conexao-escala/retirada-conexao",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "São Paulo: baggage on connections. Read through search results only",
+   "accessed": "2026-12-16"
+  },
+  "br_law": {
+   "publisher": "Presidency of Brazil",
+   "title": "Migration Law 13.445/2017, article 13",
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13445.htm",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Permission to transit Brazil. Read through search results only",
+   "accessed": "2026-12-16"
+  },
+  "lis_connect": {
+   "publisher": "Lisbon Airport",
+   "title": "Flight connections",
+   "url": "https://www.lisbonairport.pt/en/lis/passenger-guide/what-you-need-to-know/connecting-flights",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Lisbon: steps for each type of connection",
+   "accessed": "2026-12-16"
+  },
+  "lis_t2": {
+   "publisher": "Lisbon Airport",
+   "title": "Airlines in Terminal 2",
+   "url": "https://www.lisbonairport.pt/en/lis/flights-destinations/airlines/airlines-operating-in-t2",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Lisbon: airlines by terminal",
+   "accessed": "2026-12-16"
+  },
+  "lis_t2bus": {
+   "publisher": "Lisbon Airport",
+   "title": "Terminal 2",
+   "url": "https://www.lisbonairport.pt/en/lis/access-parking/getting-to-and-from-the-airport/terminal-2",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Lisbon: bus between terminals",
+   "accessed": "2026-12-16"
+  },
+  "yyz_airlines": {
+   "publisher": "Toronto Pearson Airport",
+   "title": "Airlines",
+   "url": "https://www.torontopearson.com/en/airlines",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Toronto: airlines by terminal",
+   "accessed": "2026-12-16"
+  },
+  "yyz_train": {
+   "publisher": "Toronto Pearson Airport",
+   "title": "Terminal Link train",
+   "url": "https://www.torontopearson.com/en/transportation-and-parking/terminal-link-train",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Toronto: train between terminals",
+   "accessed": "2026-12-16"
+  },
+  "yyz_connect": {
+   "publisher": "Toronto Pearson Airport",
+   "title": "Connection guide",
+   "url": "https://www.torontopearson.com/en/connections/guide",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Toronto: security and border steps on connections",
+   "accessed": "2026-12-16"
+  },
+  "ac_yyz": {
+   "publisher": "Air Canada",
+   "title": "Toronto: between two international flights",
+   "url": "https://www.aircanada.com/ca/en/aco/home/fly/at-the-airport/airport-information/toronto-pearson-international-airport/int-int.html",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Toronto: border control and baggage",
+   "accessed": "2026-12-16"
+  },
+  "ac_yyz_dom": {
+   "publisher": "Air Canada",
+   "title": "Toronto: international flight to Canada",
+   "url": "https://www.aircanada.com/ca/en/aco/home/fly/at-the-airport/airport-information/toronto-pearson-international-airport/int-ca.html",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Toronto: border control and baggage",
+   "accessed": "2026-12-16"
+  },
+  "sin_airlines": {
+   "publisher": "Changi Airport",
+   "title": "Airline information",
+   "url": "https://www.changiairport.com/en/fly/airline-information.html",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Singapore: airlines by terminal",
+   "accessed": "2026-12-16"
+  },
+  "sin_transit": {
+   "publisher": "Changi Airport",
+   "title": "Transit guide",
+   "url": "https://www.changiairport.com/en/fly/transit-guide.html",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Singapore: transit rules",
+   "accessed": "2026-12-16"
+  },
+  "sin_move": {
+   "publisher": "Changi Airport",
+   "title": "Transferring between terminals",
+   "url": "https://www.changiairport.com/en/at-changi/transport-and-directions/transferring-between-terminals-jewel.html",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Singapore: train and bus between terminals",
+   "accessed": "2026-12-16"
+  },
+  "sg_transit": {
+   "publisher": "Singapore Immigration and Checkpoints Authority",
+   "title": "Transit through Singapore",
+   "url": "https://www.ica.gov.sg/enter-transit-depart/transiting-singapore",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Permission to transit Singapore. Read through search results only",
+   "accessed": "2026-12-16"
+  },
+  "hkg_transfer": {
+   "publisher": "Hong Kong International Airport",
+   "title": "Transfer and transit",
+   "url": "https://www.hongkongairport.com/en/passenger-guide/transfer-transit/",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Hong Kong: transfer rules",
+   "accessed": "2026-12-16"
+  },
+  "hkg_t2": {
+   "publisher": "Hong Kong International Airport",
+   "title": "Terminal 2 departures",
+   "url": "https://www.hongkongairport.com/en/media-centre/news-stories-updates/HKIA_T2_Departure",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Hong Kong: gates and check-in by terminal",
+   "accessed": "2026-12-16"
+  },
+  "hk_visa": {
+   "publisher": "Hong Kong Immigration Department",
+   "title": "Visit and transit visa rules",
+   "url": "https://www.immd.gov.hk/eng/services/visas/visit-transit/visit-visa-entry-permit.html",
+   "kind": "official advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Permission to transit Hong Kong. Read through search results only",
+   "accessed": "2026-12-16"
+  },
+  "hnd_int_int": {
+   "publisher": "Haneda Airport",
+   "title": "International to international transfers",
+   "url": "https://tokyo-haneda.com/en/flight/transit/int_int.html",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Haneda: transfer steps",
+   "accessed": "2026-12-16"
+  },
+  "hnd_int_dms": {
+   "publisher": "Haneda Airport",
+   "title": "International to domestic transfers",
+   "url": "https://tokyo-haneda.com/en/flight/transit/int_dms.html",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Haneda: transfer steps and domestic terminals",
+   "accessed": "2026-12-16"
+  },
+  "hnd_dms_int": {
+   "publisher": "Haneda Airport",
+   "title": "Domestic to international transfers",
+   "url": "https://tokyo-haneda.com/en/flight/transit/dms_int.html",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Haneda: transfer steps",
+   "accessed": "2026-12-16"
+  },
+  "hnd_move": {
+   "publisher": "Haneda Airport",
+   "title": "Travel between terminals",
+   "url": "https://tokyo-haneda.com/en/access/travel_between_terminals/index.html",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Haneda: shuttle, trains and passage",
+   "accessed": "2026-12-16"
+  },
+  "ana_hnd": {
+   "publisher": "ANA",
+   "title": "International terminals at Haneda",
+   "url": "https://www.ana.co.jp/en/gb/travel-information/airport-and-city-info/haneda/terminal-info/",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Haneda: international flights by terminal",
+   "accessed": "2026-12-16"
+  },
+  "muc_connect": {
+   "publisher": "Munich Airport",
+   "title": "Connecting flights",
+   "url": "https://www.munich-airport.com/connecting-flights-260553",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Munich: transfer rules, bus and train",
+   "accessed": "2026-12-16"
+  },
+  "muc_airlines": {
+   "publisher": "Munich Airport",
+   "title": "Airlines",
+   "url": "https://www.munich-airport.com/airlines-260674",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Munich: check-in terminal of each airline",
+   "accessed": "2026-12-16"
+  },
+  "zrh_transfer": {
+   "publisher": "Zurich Airport",
+   "title": "Transfer",
+   "url": "https://www.flughafen-zuerich.ch/en/passengers/fly/all-about-the-flight/transfer",
+   "kind": "airport advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Zurich: transfer rules and gate areas",
+   "accessed": "2026-12-16"
+  },
+  "ba_gate": {
+   "publisher": "British Airways",
+   "title": "Heathrow Terminal 3 guide",
+   "url": "https://www.britishairways.com/en-gb/information/airport-information/london-heathrow-t3",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Gate deadline",
+   "accessed": "2026-12-16"
+  },
+  "iberia_gate": {
+   "publisher": "Iberia",
+   "title": "Time limits",
+   "url": "https://www.iberia.com/gb/time-limit/",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Boarding deadline",
+   "accessed": "2026-12-16"
+  },
+  "af_gate": {
+   "publisher": "Air France",
+   "title": "Boarding deadline",
+   "url": "https://wwws.airfrance.co.uk/information/aeroport/quand-arriver/fin-embarquement",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Boarding deadline",
+   "accessed": "2026-12-16"
+  },
+  "klm_gate": {
+   "publisher": "KLM",
+   "title": "Boarding and gate times",
+   "url": "https://www.klm.co.uk/information/airport/boarding-times",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Boarding deadline",
+   "accessed": "2026-12-16"
+  },
+  "ac_gate": {
+   "publisher": "Air Canada",
+   "title": "Check-in and boarding times",
+   "url": "https://www.aircanada.com/ca/en/aco/home/plan/check-in-information/check-in-and-boarding-times.html",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Gate deadline",
+   "accessed": "2026-12-16"
+  },
+  "ua_gate": {
+   "publisher": "United Airlines",
+   "title": "Airport process",
+   "url": "https://www.united.com/en/us/fly/travel/airport/airport-process.html",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Boarding deadline",
+   "accessed": "2026-12-16"
+  },
+  "tk_gate": {
+   "publisher": "Turkish Airlines",
+   "title": "Conditions of online channels",
+   "url": "https://www.turkishairlines.com/en-us/legal-notice/conditions-of-online-services/",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Boarding deadline",
+   "accessed": "2026-12-16"
+  },
+  "sq_gate": {
+   "publisher": "Singapore Airlines",
+   "title": "Boarding",
+   "url": "https://www.singaporeair.com/en_UK/us/travel-info/check-in/boarding/",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Boarding deadline",
+   "accessed": "2026-12-16"
+  },
+  "cx_gate": {
+   "publisher": "Cathay Pacific",
+   "title": "Group boarding",
+   "url": "https://flights.cathaypacific.com/en_US/travel-information/group-boarding.html",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Boarding deadline",
+   "accessed": "2026-12-16"
+  },
+  "tap_gate": {
+   "publisher": "TAP Air Portugal",
+   "title": "Frequently asked questions",
+   "url": "https://www.flytap.com/en-us/help/frequently-asked-questions",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Gate deadline",
+   "accessed": "2026-12-16"
+  },
+  "ana_gate": {
+   "publisher": "ANA",
+   "title": "Airport procedures, international flights",
+   "url": "https://www.ana.co.jp/en/jp/guide/boarding-procedures/checkin/international/procedure/",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Gate deadline",
+   "accessed": "2026-12-16"
+  },
+  "easyjet_gate": {
+   "publisher": "easyJet",
+   "title": "Boarding",
+   "url": "https://www.easyjet.com/en/help/boarding-and-flying/boarding-and-on-board-services",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Boarding deadline",
+   "accessed": "2026-12-16"
+  },
+  "ryanair_gate": {
+   "publisher": "Ryanair",
+   "title": "When the boarding gate closes",
+   "url": "https://help.ryanair.com/hc/en-us/articles/12890675763089-When-will-the-boarding-gate-for-my-flight-close",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Boarding deadline",
+   "accessed": "2026-12-16"
+  },
+  "vueling_gate": {
+   "publisher": "Vueling",
+   "title": "Airport check-in times",
+   "url": "https://help.vueling.com/hc/en-gb/articles/19798808253201-Airport-Check-in-Open-and-Closing-Times",
+   "kind": "airline advice",
+   "licence": "Facts cited with a link",
+   "used_for": "Boarding deadline",
+   "accessed": "2026-12-16"
   }
  }
 }

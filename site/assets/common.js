@@ -2,11 +2,14 @@
 export const $ = (id) => document.getElementById(id);
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const plain = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-export const int = (n) => n.toLocaleString('en-GB');
+/** The planner page has a Spanish version at ?lang=es. English is the default, and the data page is in English only. */
+export const SPANISH = document.body.classList.contains('home') && new URLSearchParams(location.search).get('lang') === 'es';
+const LOCALE = SPANISH ? 'es-419' : 'en-GB';
+export const int = (n) => n.toLocaleString(LOCALE);
 export const millions = (n) => `${(n / 1e6).toFixed(n >= 1e7 ? 1 : 2)}m`;
 export const signed = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}%`;
 export const asDate = (iso) => new Date(`${iso}T12:00:00Z`);
-export const fmt = (iso, options) => asDate(iso).toLocaleDateString('en-GB', { timeZone: 'UTC', ...options });
+export const fmt = (iso, options) => asDate(iso).toLocaleDateString(LOCALE, { timeZone: 'UTC', ...options });
 export const dayMonth = (iso) => fmt(iso, { day: 'numeric', month: 'short' });
 export const longDay = (iso) => fmt(iso, { weekday: 'short', day: 'numeric', month: 'short' });
 export const monthYear = (ym) => fmt(`${ym}-01`, { month: 'long', year: 'numeric' });
@@ -76,10 +79,10 @@ export function searchIn(pool, text) {
   const q = plain(text.trim());
   if (!q) return [];
   const score = (a) => {
-    const code = a.iata.toLowerCase(), city = plain(a.city), name = plain(a.name);
+    const code = a.iata.toLowerCase(), city = plain(a.city), name = plain(a.name), other = plain(a.other ?? '');
     if (code === q) return 0;
-    if (city === q) return 1;
-    if (city.startsWith(q)) return 2;
+    if (city === q || other === q) return 1;
+    if (city.startsWith(q) || other.startsWith(q)) return 2;
     if (name.startsWith(q) || name.split(/[\s–-]+/).some((w) => w.startsWith(q))) return 3;
     return name.includes(q) || city.includes(q) || plain(a.country).startsWith(q) ? 4 : 9;
   };

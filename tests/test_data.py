@@ -113,8 +113,8 @@ def test_site_paths_are_relative():
         html = (ROOT / "site" / page).read_text(encoding="utf-8")
         for url in re.findall(r'(?<![\w-])(?:src|href)="([^"]+)"', html):
             assert not url.startswith("/"), url
-            if not url.startswith(("http", "#")):
-                assert (ROOT / "site" / url.split("#")[0]).exists(), url
+            if not url.startswith(("http", "#", "__SITE_URL__")):  # the deploy step fills in the address
+                assert (ROOT / "site" / re.split("[?#]", url)[0]).exists(), url
 
 
 PLANNER = json.loads((ROOT / "site/data/planner.json").read_text(encoding="utf-8"))
@@ -190,16 +190,24 @@ def test_every_terminal_row_is_known_sourced_and_dated():
         assert date(2026, 12, 1) <= date.fromisoformat(row["verified"]) <= date(2026, 12, 31)
         assert row["applies"] in ("any", "domestic", "international", "schengen", "non_schengen")
         assert re.fullmatch(r"(\d\d:\d\d-\d\d:\d\d)?", row["hours"]) and re.fullmatch(r"([A-Z]{3}( |$))*", row["routes"])
-        key = (row["iata"], row["airline"], row["applies"], row["routes"], row["hours"])
+        key = (row["iata"], row["airline"], row["applies"], row["routes"], row["hours"], row["valid_from"])
         assert key not in seen, key
         seen.add(key)
 
 
 def test_terminal_coverage_is_stated_honestly():
     covered = {code for code, a in TERMINALS["airports"].items() if "airlines" in a}
-    assert covered == set("JFK LHR LGW MAD BCN CDG FRA DXB DFW ORD LAX PTY".split())
-    assert {c for c, a in TERMINALS["airports"].items() if len(a["terminals"]) == 1} == {"AMS", "DOH", "IST"}
-    assert "GUA" not in TERMINALS["airports"] and "airlines" not in TERMINALS["airports"]["MIA"] and "airlines" not in TERMINALS["airports"]["ATL"]
+    assert covered == set("JFK LHR LGW MAD BCN CDG FRA DXB DFW ORD LAX PTY BOG MEX GRU LIS YYZ SIN HND MUC".split())
+    assert {c for c, a in TERMINALS["airports"].items() if len(a["terminals"]) == 1} == {"AMS", "DOH", "IST", "HKG", "ZRH"}
+    assert not {"GUA", "SAL"} & set(TERMINALS["airports"]) and "airlines" not in TERMINALS["airports"]["MIA"] and "airlines" not in TERMINALS["airports"]["ATL"]
+
+
+def test_gate_rules_are_published_and_dated():
+    names = {r["code"] for r in curated("airlines.csv")}
+    for row in curated("airline_gate_rules.csv"):
+        assert row["airline"] in names and row["kind"] in {"closes", "gate", "aboard"}
+        assert INSIGHTS["sources"][row["source_id"]]["url"].startswith("https://") and date.fromisoformat(row["verified"])
+        assert all(10 <= int(row[k]) <= 60 for k in ("domestic_min", "international_min") if row[k])
 
 
 def test_transit_rules_and_transfers_are_sourced():

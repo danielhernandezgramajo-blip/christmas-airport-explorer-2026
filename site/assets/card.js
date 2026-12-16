@@ -13,7 +13,8 @@ function lines(g, text, width, most) {
   return out;
 }
 
-export async function drawCard(card) {
+export async function drawCard({ tr = (text) => text, ...given }) {
+  const card = { ...given, label: tr(given.label), verdict: tr(given.verdict), note: tr(given.note), tip: tr(given.tip), rows: given.rows.map(([name, value]) => [tr(name), value]) };
   await Promise.all(['400 30px', '600 30px', '800 30px'].map((font) => document.fonts.load(`${font} ${FONT}`)));
   const canvas = document.createElement('canvas'), g = canvas.getContext('2d'), tone = TONE[card.level];
   canvas.width = 1080; canvas.height = 1350;
@@ -66,8 +67,8 @@ export async function drawCard(card) {
   font(400, 30); g.fillStyle = NAVY; g.textAlign = 'left';
   lines(g, card.tip, 870, 2).forEach((line, i) => g.fillText(line, left, 1078 + i * 42));
 
-  write('Flying home for the holidays? Check your trip:', 64, 1222, 400, 30, '#c5d6f2');
+  write(tr('Flying home for the holidays? Check your trip:'), 64, 1222, 400, 30, '#c5d6f2');
   write(card.address, 64, 1264, 600, 30, '#fff', 'left', 952);
-  write('An independent data project by Daniel Hernandez', 64, 1310, 400, 24, '#a9c0e6');
+  write(tr('An independent data project by Daniel Hernandez'), 64, 1310, 400, 24, '#a9c0e6');
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('The image could not be created'))), 'image/png'));
 }

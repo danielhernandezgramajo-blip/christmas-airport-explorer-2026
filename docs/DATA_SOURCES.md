@@ -119,6 +119,55 @@ OAG publishes monthly rankings by scheduled seats, including December 2026. Its 
 | [UAE Government: Transit visa](https://u.ae/en/information-and-services/visa-and-emirates-id/Types-of-visas/transit-visa) | Permission to transit the UAE. Read through search results only | Facts cited with link |
 | [Republic of Türkiye Ministry of Foreign Affairs: Frequently asked questions](https://www.mfa.gov.tr/frequently-asked-questions.en.mfa) | Permission to transit Türkiye. Read through search results only | Facts cited with link |
 | [Delta Air Lines: Seamless Baggage Transfer](https://news.delta.com/delta-gives-customers-back-time-seamless-baggage-transfer-tsa-precheck-touchless-id-and-uber-drop) | Routes where bags are not collected in the US | Facts cited with link |
+| [El Dorado Airport: Connecting flights planner](https://eldorado.aero/en/vuelos/conexiones) | Bogotá: steps, terminals and airlines for each type of connection | Facts cited with link |
+| [OPAIN (El Dorado Airport operator): Security plan, annex 1: access control and inspection](https://www.opain.co/archivos/anexo_1_control_de_acceso_e_inspeccion.pdf) | Bogotá: screening of connecting passengers | Facts cited with link |
+| [Avianca: Connections with Clic flights](https://ayuda.avianca.com/hc/en-us/articles/13002844134811-What-should-I-know-if-I-have-a-Clic-Air-flight) | Bogotá: Terminal 1 and 2, and the bus between them | Facts cited with link |
+| [Avianca: Airport times and steps](https://www.avianca.com/es/experiencia-avianca/en-el-aeropuerto/tiempos-y-procesos) | Boarding deadline; immigration lane for short connections in Bogotá | Facts cited with link |
+| [Colombian Ministry of Foreign Affairs: Statement on transit visas at El Dorado](https://cancilleria.gov.co/sala-de-prensa/noticias/la-congestion-de-pasajeros-en-el-aeropuerto-el-dorado-no-se-relaciona-con-la-exencion-de-visas-de-transito) | Permission to transit Colombia. Read through search results only | Facts cited with link |
+| [Colombian Ministry of Foreign Affairs: Airport transit rules for Cuban nationals](https://www.cancilleria.gov.co/newsroom/news/requisitos-nacionales-cubanos-transito-aeroportuario-colombia) | Permission to transit Colombia. Read through search results only | Facts cited with link |
+| [Mexico City Airport: Official flight board](https://www.aicm.com.mx/pasajeros/vuelos) | Mexico City: terminal of each flight on 16 December 2026 | Facts cited with link |
+| [Mexico City Airport: Frequently asked questions](https://www.aicm.com.mx/aicm_en/faqs) | Mexico City: baggage on connections | Facts cited with link |
+| [Mexico City Airport: Passenger guide](https://www.aicm.com.mx/wp-content/uploads/2023/09/GuiaDelPasajero.pdf) | Mexico City: train between terminals | Facts cited with link |
+| [GRU Airport: Airlines](https://www.gru.com.br/en/passenger/discover-gru/cias-aereas) | São Paulo: airlines by terminal | Facts cited with link |
+| [LATAM Airlines: Collecting bags on a connection](https://www.latamairlines.com/br/pt/central-ajuda/perguntas/bagagem/voos-conexao-escala/retirada-conexao) | São Paulo: baggage on connections. Read through search results only | Facts cited with link |
+| [Presidency of Brazil: Migration Law 13.445/2017, article 13](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13445.htm) | Permission to transit Brazil. Read through search results only | Facts cited with link |
+| [Lisbon Airport: Flight connections](https://www.lisbonairport.pt/en/lis/passenger-guide/what-you-need-to-know/connecting-flights) | Lisbon: steps for each type of connection | Facts cited with link |
+| [Lisbon Airport: Airlines in Terminal 2](https://www.lisbonairport.pt/en/lis/flights-destinations/airlines/airlines-operating-in-t2) | Lisbon: airlines by terminal | Facts cited with link |
+| [Lisbon Airport: Terminal 2](https://www.lisbonairport.pt/en/lis/access-parking/getting-to-and-from-the-airport/terminal-2) | Lisbon: bus between terminals | Facts cited with link |
+| [Toronto Pearson Airport: Airlines](https://www.torontopearson.com/en/airlines) | Toronto: airlines by terminal | Facts cited with link |
+| [Toronto Pearson Airport: Terminal Link train](https://www.torontopearson.com/en/transportation-and-parking/terminal-link-train) | Toronto: train between terminals | Facts cited with link |
+| [Toronto Pearson Airport: Connection guide](https://www.torontopearson.com/en/connections/guide) | Toronto: security and border steps on connections | Facts cited with link |
+| [Air Canada: Toronto: between two international flights](https://www.aircanada.com/ca/en/aco/home/fly/at-the-airport/airport-information/toronto-pearson-international-airport/int-int.html) | Toronto: border control and baggage | Facts cited with link |
+| [Air Canada: Toronto: international flight to Canada](https://www.aircanada.com/ca/en/aco/home/fly/at-the-airport/airport-information/toronto-pearson-international-airport/int-ca.html) | Toronto: border control and baggage | Facts cited with link |
+| [Changi Airport: Airline information](https://www.changiairport.com/en/fly/airline-information.html) | Singapore: airlines by terminal | Facts cited with link |
+| [Changi Airport: Transit guide](https://www.changiairport.com/en/fly/transit-guide.html) | Singapore: transit rules | Facts cited with link |
+| [Changi Airport: Transferring between terminals](https://www.changiairport.com/en/at-changi/transport-and-directions/transferring-between-terminals-jewel.html) | Singapore: train and bus between terminals | Facts cited with link |
+| [Singapore Immigration and Checkpoints Authority: Transit through Singapore](https://www.ica.gov.sg/enter-transit-depart/transiting-singapore) | Permission to transit Singapore. Read through search results only | Facts cited with link |
+| [Hong Kong International Airport: Transfer and transit](https://www.hongkongairport.com/en/passenger-guide/transfer-transit/) | Hong Kong: transfer rules | Facts cited with link |
+| [Hong Kong International Airport: Terminal 2 departures](https://www.hongkongairport.com/en/media-centre/news-stories-updates/HKIA_T2_Departure) | Hong Kong: gates and check-in by terminal | Facts cited with link |
+| [Hong Kong Immigration Department: Visit and transit visa rules](https://www.immd.gov.hk/eng/services/visas/visit-transit/visit-visa-entry-permit.html) | Permission to transit Hong Kong. Read through search results only | Facts cited with link |
+| [Haneda Airport: International to international transfers](https://tokyo-haneda.com/en/flight/transit/int_int.html) | Haneda: transfer steps | Facts cited with link |
+| [Haneda Airport: International to domestic transfers](https://tokyo-haneda.com/en/flight/transit/int_dms.html) | Haneda: transfer steps and domestic terminals | Facts cited with link |
+| [Haneda Airport: Domestic to international transfers](https://tokyo-haneda.com/en/flight/transit/dms_int.html) | Haneda: transfer steps | Facts cited with link |
+| [Haneda Airport: Travel between terminals](https://tokyo-haneda.com/en/access/travel_between_terminals/index.html) | Haneda: shuttle, trains and passage | Facts cited with link |
+| [ANA: International terminals at Haneda](https://www.ana.co.jp/en/gb/travel-information/airport-and-city-info/haneda/terminal-info/) | Haneda: international flights by terminal | Facts cited with link |
+| [Munich Airport: Connecting flights](https://www.munich-airport.com/connecting-flights-260553) | Munich: transfer rules, bus and train | Facts cited with link |
+| [Munich Airport: Airlines](https://www.munich-airport.com/airlines-260674) | Munich: check-in terminal of each airline | Facts cited with link |
+| [Zurich Airport: Transfer](https://www.flughafen-zuerich.ch/en/passengers/fly/all-about-the-flight/transfer) | Zurich: transfer rules and gate areas | Facts cited with link |
+| [British Airways: Heathrow Terminal 3 guide](https://www.britishairways.com/en-gb/information/airport-information/london-heathrow-t3) | Gate deadline | Facts cited with link |
+| [Iberia: Time limits](https://www.iberia.com/gb/time-limit/) | Boarding deadline | Facts cited with link |
+| [Air France: Boarding deadline](https://wwws.airfrance.co.uk/information/aeroport/quand-arriver/fin-embarquement) | Boarding deadline | Facts cited with link |
+| [KLM: Boarding and gate times](https://www.klm.co.uk/information/airport/boarding-times) | Boarding deadline | Facts cited with link |
+| [Air Canada: Check-in and boarding times](https://www.aircanada.com/ca/en/aco/home/plan/check-in-information/check-in-and-boarding-times.html) | Gate deadline | Facts cited with link |
+| [United Airlines: Airport process](https://www.united.com/en/us/fly/travel/airport/airport-process.html) | Boarding deadline | Facts cited with link |
+| [Turkish Airlines: Conditions of online channels](https://www.turkishairlines.com/en-us/legal-notice/conditions-of-online-services/) | Boarding deadline | Facts cited with link |
+| [Singapore Airlines: Boarding](https://www.singaporeair.com/en_UK/us/travel-info/check-in/boarding/) | Boarding deadline | Facts cited with link |
+| [Cathay Pacific: Group boarding](https://flights.cathaypacific.com/en_US/travel-information/group-boarding.html) | Boarding deadline | Facts cited with link |
+| [TAP Air Portugal: Frequently asked questions](https://www.flytap.com/en-us/help/frequently-asked-questions) | Gate deadline | Facts cited with link |
+| [ANA: Airport procedures, international flights](https://www.ana.co.jp/en/jp/guide/boarding-procedures/checkin/international/procedure/) | Gate deadline | Facts cited with link |
+| [easyJet: Boarding](https://www.easyjet.com/en/help/boarding-and-flying/boarding-and-on-board-services) | Boarding deadline | Facts cited with link |
+| [Ryanair: When the boarding gate closes](https://help.ryanair.com/hc/en-us/articles/12890675763089-When-will-the-boarding-gate-for-my-flight-close) | Boarding deadline | Facts cited with link |
+| [Vueling: Airport check-in times](https://help.vueling.com/hc/en-gb/articles/19798808253201-Airport-Check-in-Open-and-Closing-Times) | Boarding deadline | Facts cited with link |
 
 ## Bundled software and fonts
 

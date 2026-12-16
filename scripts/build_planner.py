@@ -116,6 +116,12 @@ def build_deadlines() -> dict:
     return result
 
 
+def build_gates() -> dict:
+    """What each airline itself publishes: when boarding closes, or by when it wants you at the gate or on board."""
+    return {row["airline"]: {key: value for key, value in (("domestic", int(row["domestic_min"] or 0)), ("international", int(row["international_min"] or 0)),
+                                                           ("kind", row["kind"]), ("source", row["source_id"])) if value} for row in rows(CURATED / "airline_gate_rules.csv")}
+
+
 def build_us_arrivals() -> dict:
     table = rows(CURATED / "us_arrival_punctuality_dec2025.csv")
     result = {code: {row["scheduled_arrival"][:2] if row["scheduled_arrival"] != "total" else "all": float(row[code]) for row in table}
@@ -139,6 +145,8 @@ def build_terminals(waits: dict) -> dict:
     for row in rows(CURATED / "terminals.csv"):
         airports[row["iata"]]["terminals"][row["code"]] = row["name"]
         airports[row["iata"]]["source"] = row["source_id"]
+        if row["note"]:
+            airports[row["iata"]]["note"] = row["note"]
     airlines = {row["code"]: row["name"] for row in rows(CURATED / "airlines.csv")}
     for row in rows(CURATED / "airline_terminals.csv"):
         airport, arrive, leave = airports[row["iata"]], row["arrival_terminals"].split(), row["departure_terminals"].split()
@@ -157,6 +165,9 @@ def build_terminals(waits: dict) -> dict:
     return {"airlines": airlines, "airports": {code: tidy(cell) for code, cell in sorted(airports.items())}, "documents": documents, "immigration": waits}
 
 
+SPELLING = {"BOG": "Bogotá"}  # the open list drops the accent here, unlike for other Colombian cities
+
+
 def build_places() -> dict:
     """Airports with scheduled flights, so any origin or destination can be named. Public domain, from OurAirports."""
     countries = {row["code"]: [row["name"], "Europe" if row["continent"] == "EU" or row["code"] in ("TR", "CY") else "Other"] for row in rows(RAW / "countries.csv")}
@@ -166,7 +177,7 @@ def build_places() -> dict:
         code = row["iata_code"]
         if not re.fullmatch("[A-Z]{3}", code) or (code not in covered and (row["scheduled_service"] != "yes" or row["type"] not in ("large_airport", "medium_airport"))):
             continue
-        city = covered[code]["city"] if code in covered else re.sub(r"\s*\(.*", "", row["municipality"]) or row["name"]
+        city = covered[code]["city"] if code in covered else SPELLING.get(code) or re.sub(r"\s*\(.*", "", row["municipality"]) or row["name"]
         name = covered[code]["name"] if code in covered else re.sub(r"\s*(International)?\s*Airport$", "", row["name"]) or row["name"]
         rank = 0 if code in covered else 1 if row["type"] == "large_airport" else 2
         if code not in found or rank < found[code][4]:
@@ -183,10 +194,10 @@ def main() -> None:
     waits, by_terminal = build_cbp()
     terminals = build_terminals(by_terminal)
     data = {"immigration": waits, "uk": build_caa(), "us_arrivals_on_time": build_us_arrivals(), "arrive": arrive, "connect": connect,
-            "deadlines": build_deadlines(), "exceptions": build_exceptions()}
+            "deadlines": build_deadlines(), "gates": build_gates(), "exceptions": build_exceptions()}
     known = {row["id"] for row in rows(CURATED / "sources.csv")}
     used = {cell["source"] for group in arrive.values() for cell in group.values()} | {c["source"] for c in connect.values()}
-    used |= {cell["source"] for group in data["deadlines"].values() for cell in group.values()}
+    used |= {cell["source"] for group in data["deadlines"].values() for cell in group.values()} | {cell["source"] for cell in data["gates"].values()}
     used |= {cell["source"] for group in data["exceptions"].values() for cell in group}
     used |= {source for cell in terminals["documents"].values() for source in cell["sources"]}
     for airport in terminals["airports"].values():
