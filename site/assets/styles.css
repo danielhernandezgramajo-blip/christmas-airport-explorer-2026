@@ -247,3 +247,6 @@ details.extra{margin:0;border-top:1px solid var(--line);border-bottom:1px solid 
   .links,.foot-links,.jump{row-gap:2px}.p-head button,#cal tbody th button,.bars button{min-height:44px}
   .legend .touch{display:flex}
 }
+/* Safari lays a fieldset's legend out as a grid cell, so give it its own row. */
+.seg legend{grid-column:1/-1}
+@media (max-width:480px){#airlines .two-up{grid-template-columns:1fr}}

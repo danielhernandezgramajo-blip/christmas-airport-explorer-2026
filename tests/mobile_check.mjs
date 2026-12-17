@@ -83,6 +83,8 @@ await page.context().close();
 // Language: the journey, the answers that never enter a link, the slider and unsent fields all survive
 page = await phone();
 await open(page, A);
+const halves = await page.locator('.pace label').evaluateAll((all) => all.map((el) => { const b = el.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.width)].join(); }));
+check('the two immigration waits sit side by side', halves.length === 2 && halves[0] === halves[1], halves.join(' / '));
 await page.tap('[data-set=passport][data-value=us]');
 await page.evaluate(() => { const d = document.querySelector('#delay'); d.value = 45; d.dispatchEvent(new Event('input', { bubbles: true })); });
 const numbers = () => page.evaluate(() => [document.querySelector('#parts .p-left dd').textContent, document.querySelector('#delay').value, document.querySelector('[data-set=passport][aria-pressed=true]').dataset.value, document.querySelector('.stub dl').innerText.replace(/[^\d:]+/g, ' ').trim()].join('|'));
