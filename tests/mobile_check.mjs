@@ -94,6 +94,8 @@ check('switching language keeps the result, the answers and the slider', await n
 check('nothing is kept after the switch, and the link has no passport answer', await page.evaluate(() => sessionStorage.length + localStorage.length) === 0 && !page.url().includes('passport'));
 await page.goto(new URL('?lang=es', url).href); await page.waitForSelector('body[data-ready]');
 await page.fill('#c-from', 'LIM'); await page.fill('#c-dep', '09:15');
+const tops = await page.evaluate(() => ['c-arr', 'c-dep'].map((id) => Math.round(document.getElementById(id).getBoundingClientRect().top)));
+check('the two times line up in Spanish', tops[0] === tops[1], tops.join());
 await page.tap('#language'); await page.waitForSelector('html:not([lang=es]) body[data-ready]');
 check('switching language keeps a half-filled form', await page.inputValue('#c-from') === 'Lima (LIM)' && await page.inputValue('#c-dep') === '09:15', await page.inputValue('#c-from'));
 await page.context().close();

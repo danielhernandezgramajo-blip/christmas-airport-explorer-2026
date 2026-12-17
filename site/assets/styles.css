@@ -138,7 +138,7 @@ nav{display:flex;gap:24px}nav a{color:#c5d6f2;text-decoration:none;padding:10px 
 .route-fields{display:grid;gap:12px;position:relative}
 .stop{padding-left:28px}.stop:before{content:"";position:absolute;left:3px;bottom:17px;width:13px;height:13px;border-radius:50%;border:3px solid var(--blue);background:#fff;z-index:1}
 .stop:last-child:before{background:var(--blue)}.stop:not(:last-child):after{content:"";position:absolute;left:8.5px;top:calc(100% - 17px);height:calc(100% - 1px);border-left:2px dashed #a9c4ea}
-.two-up{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two-up{align-items:end;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:0;padding:0;margin:0;min-width:0}.seg legend{padding:0}.seg label{position:relative}
 .seg input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
 .seg span{display:grid;place-items:center;min-height:44px;padding:4px 8px;border:1px solid var(--control);text-align:center;font-size:.95rem;color:var(--muted)}
