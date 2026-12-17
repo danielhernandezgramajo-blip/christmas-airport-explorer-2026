@@ -216,6 +216,12 @@ const journeys = [
   ['MAD-LHR-EDI', 'from=MAD&via=LHR&to=EDI&date=2026-12-22&arr=12:10&dep=15:00&ticket=single&bags=none&inair=BA&outair=BA', ['Passport control', 'may require permission to enter']],
   ['DUB-JFK-MIA precleared', 'from=DUB&via=JFK&to=MIA&date=2026-12-22&arr=12:10&dep=15:00&ticket=single&bags=checked&precleared=1&inair=EI&outair=AA', ['Already done at DUB', 'Terminal 6', 'Terminal 8']],
   ['no terminal data', 'from=MIA&via=GUA&to=LIM&date=2026-12-22&arr=12:10&dep=15:00&ticket=single&bags=none&inair=AA&outair=AV', ['no official list of airlines by terminal', 'Not verified']],
+  ['Test A: LHR-JFK-MIA in full', 'from=LHR&via=JFK&to=MIA&date=2026-12-22&arr=15:10&dep=18:00&ticket=single&bags=checked&inair=BA&outair=AA', ['Terminal 8', 'Same terminal', 'Expected, not confirmed', 'Immigration at JFK Terminal 8', 'They cover Terminal 8 only', '17:45', 'American Airlines closes boarding 15 min before departure', 'The same terminal does not mean a short walk', 'Possible, with steps to confirm']],
+  ['Dubai', 'from=LHR&via=DXB&to=SYD&date=2026-12-23&arr=00:20&dep=02:15&ticket=single&bags=checked&inair=EK&outair=EK', ['Terminal 3', 'Same terminal', 'We found no published rule for connecting passengers in Dubai', 'Possible, with steps to confirm']],
+  ['separate tickets, bag tags not confirmed', 'from=JFK&via=LHR&to=MAD&date=2026-12-23&arr=10:00&dep=14:40&ticket=separate&bags=checked&inair=BA&outair=IB', ['Self-transfer: confirm each step', 'Plan to collect them unless your airline confirms otherwise']],
+  ['airport without detailed data', 'from=LHR&via=ADD&to=NBO&date=2026-12-22&arr=06:10&dep=09:00&ticket=single&bags=checked', ['no official list of airlines by terminal', 'Not verified', 'We found no official waiting times for Addis Ababa']],
+  ['five minutes', 'from=LHR&via=JFK&to=MIA&date=2026-12-22&arr=15:10&dep=15:15&ticket=single', ['Not enough time', 'The gate could close before you leave the first plane']],
+  ['times the wrong way round', 'from=LHR&via=JFK&to=MIA&date=2026-12-22&arr=15:10&dep=15:05&ticket=single', ['23 h 55 min', 'so we count it as the next day. Check both times.']],
   ['layover length only', 'from=LHR&via=BOS&to=DEN&date=2026-12-22&layover=120', ['2 h', '15 min before']],
 ];
 for (const [name, hash, expected] of journeys) {
@@ -278,6 +284,9 @@ check('Spanish city names can be searched', (await bog.locator('#c-from-list li'
 await bog.addScriptTag({ path: axe });
 const spanishAxe = await bog.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }).then((r) => r.violations.map((v) => `${v.id}: ${v.nodes[0].html.slice(0, 120)}`)));
 check('axe WCAG 2.2 AA, Spanish result', !spanishAxe.length, spanishAxe.join(' | '));
+await bog.evaluate(() => { location.hash = 'connection?from=BOG&via=MAD&to=BCN&date=2026-12-23&arr=22:30&dep=07:10&ticket=separate&bags=checked'; });
+await bog.waitForFunction(() => document.querySelector('#connection-result').innerText.includes('Madrid'));
+check('an overnight journey is fully in Spanish', /07:10 del día siguiente/.test(await bogText()) && !/next day|The |Your /.test(await bogText()));
 await bog.click('#language'); await bog.waitForSelector('html:not([lang=es]) #connection-result .verdict');
 check('switching back restores the plain address', !bog.url().includes('lang='), bog.url());
 await bog.close();

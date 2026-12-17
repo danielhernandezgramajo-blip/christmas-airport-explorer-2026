@@ -31,13 +31,14 @@ export async function load(path) {
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
   return response.json();
 }
+const loadAll = (names) => Promise.all(names.map((name) => load(`data/${name}.json`)));
 export async function loadData() {
-  [airports, insights, planner] = await Promise.all(['airports', 'insights', 'planner'].map((name) => load(`data/${name}.json`)));
+  [airports, insights, planner] = await loadAll(['airports', 'insights', 'planner']);
   byCode = Object.fromEntries(airports.map((a) => [a.iata, a]));
 }
-/** The wider airport list, and airlines with their terminals. Used only by the planners. */
+/** The same, with the wider airport list and airlines with their terminals. Used only by the planners. */
 export async function loadPlaces(build) {
-  const [list, halls] = await Promise.all(['places', 'terminals'].map((name) => load(`data/${name}.json`)));
+  const [, [list, halls]] = await Promise.all([loadData(), loadAll(['places', 'terminals'])]);
   places = build(list, airports); terminals = halls;
 }
 

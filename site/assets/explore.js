@@ -25,7 +25,9 @@ function unwrapFeature({ geometry: g }) {
 }
 
 async function buildMap() {
-  map = L.map('map', { minZoom: 1, maxZoom: 9, zoomSnap: 0.5, worldCopyJump: false, maxBounds: [[-75, -200], [86, 200]], maxBoundsViscosity: 0.8 });
+  // On a touch screen one finger scrolls the page and two move the map, so the map never traps the reader.
+  const touch = matchMedia('(pointer:coarse)').matches;
+  map = L.map('map', { dragging: !touch, minZoom: 1, maxZoom: 9, zoomSnap: 0.5, worldCopyJump: false, maxBounds: [[-75, -200], [86, 200]], maxBoundsViscosity: 0.8 });
   map.attributionControl.setPrefix(false).addAttribution('Map: Natural Earth. Coordinates: OurAirports');
   watchZoom();
   fitWorld();

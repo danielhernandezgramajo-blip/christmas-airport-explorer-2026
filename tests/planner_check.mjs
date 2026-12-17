@@ -293,5 +293,25 @@ test('links shared before HolidayFlight still open', () => {
   for (const type of ['DD', 'DI', 'ID', 'II']) for (const via of ['JFK', 'AMS', 'LHR', 'PTY']) P.assessConnection({ via, date: '2026-12-22', arr: '12:00', dep: '14:00', mode: 'time', type }, places, data, T);
   const leave = P.fromHash('#departure?at=GUA&date=2026-12-20&time=01:30&type=long&bags=checked&extra=30').input; assert.equal(P.clock(P.planDeparture(leave, places, data).arrive), '22:00');
 });
+
+/* Found in the launch review */
+test('dates outside the season are refused in both planners', () => {
+  for (const date of ['2026-11-30', '2028-01-01', '0026-12-22']) { assert.match(P.validate({ ...base, date }, places), /Choose a date/, date); assert.match(P.planDeparture({ at: 'LHR', to: 'JFK', date, time: '10:00' }, places, data).error, /Choose a date/); }
+  for (const date of ['2026-12-01', '2027-01-01', '2027-12-31']) assert.equal(P.validate({ ...base, date }, places), null, date);
+  assert.equal(P.validate({ ...base, date: '2026-12-32' }, places), 'Enter a valid travel date.');
+});
+test('where bags are tagged is never stated as a fact the traveller did not give', () => {
+  const trip = { from: 'JFK', via: 'LHR', to: 'MAD', ticket: 'separate', bags: 'checked' };
+  assert.match(go(trip).checks.bags.text, /normally tagged only to this airport/); assert.match(go({ ...trip, recheck: 'yes' }).checks.bags.text, /are not tagged/);
+});
+test('entering the Schengen area is not described as an airside transit', () => {
+  assert.match(go({ from: 'GUA', via: 'MAD', to: 'CDG', ticket: 'single' }).documents.text, /You enter the Schengen area/);
+  assert.match(go({ from: 'GUA', via: 'MAD', to: 'LHR', ticket: 'single', bags: 'none', inair: 'IB', outair: 'IB' }).documents.text, /airport transit visa/);
+});
+const C = await import(module(read('assets/count.js')));
+test('the visit counter can only send a name, the linking site and the screen', () => {
+  const url = new URL(C.counterAddress('demo', 'share', { event: true, referrer: 'https://example.org/page?user=1#x', screen: '390,844,3' }));
+  assert.equal(url.host, 'demo.goatcounter.com'); assert.deepEqual(Object.fromEntries(url.searchParams), { p: 'share', e: 'true', r: 'https://example.org', s: '390,844,3' });
+});
 console.log(`${count} planner checks passed${bad ? `, ${bad} failed` : ''}`);
 process.exit(bad ? 1 : 0);

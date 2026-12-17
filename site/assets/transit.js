@@ -163,7 +163,7 @@ export function transit(T, input, ctx, exceptions = {}) {
     set('bags', status, bagRule.text, bagRule.source);
     set('recheck', status, status === 'required' ? 'After customs, hand your bags back to your airline.' : 'Only if you have to collect your bags.', bagRule.source);
   } else if (selfBags) {
-    set('bags', 'required', 'Your bags are not tagged to your final airport, so you collect them here.', bagRule?.source);
+    set('bags', 'required', input.recheck === 'yes' ? 'Your bags are not tagged to your final airport, so you collect them here.' : 'On separate tickets, bags are normally tagged only to this airport. Plan to collect them unless your airline confirms otherwise.', bagRule?.source);
     set('recheck', 'required', 'Bag drop closes well before departure. Check your airline\'s deadline.');
   } else if (checked && input.recheck === 'no' && !separate) {
     set('bags', 'not', 'You said your bags are tagged to your final airport.', bagRule?.source); set('recheck', 'not', 'You said your bags are tagged to your final airport.');
@@ -180,7 +180,7 @@ export function transit(T, input, ctx, exceptions = {}) {
   else if (list.bags.status === 'required') set('customs', 'required', 'You take your bags through customs when you leave the baggage hall.');
   else if (entry === 'unverified' && b !== 'D') set('customs', 'unverified', `We found no published rule for connecting passengers in ${via.city}.`);
   else if (noBags) set('customs', 'conditional', enters === 'yes' ? 'You may walk through customs on your way out, even with no checked bags.' : 'Only if you enter the country during your connection.');
-  else set('customs', 'conditional', 'It depends on where your bags are checked. Follow the signs at the airport.');
+  else set('customs', 'conditional', 'It depends on where your bags are tagged to. Follow the signs at the airport.');
 
   /* 6. Check-in */
   if (single) set('checkin', 'not', 'One booking normally covers both flights. Have both boarding passes before you travel.');
@@ -220,5 +220,7 @@ function documents(T, { via, a, entry, enters }) {
   const common = entry === 'not' && (!known || known.airside === 'entry' || known.airside === 'always');
   if (common) return known && known.airside === 'entry' ? { tone: 'note', title: 'If you leave the transit area', text: known.text, sources: known.sources } : null;
   const title = enters === 'yes' ? 'Your connection may require permission to enter this country.' : entry === 'not' ? 'Some travellers need an airport transit visa.' : 'You may need permission to enter or transit this country.';
-  return { tone: enters === 'yes' ? 'warn' : 'note', title, sources: known?.sources ?? [], text: known?.text ?? 'We found no official transit page for this country. Ask your airline or its embassy what your passport needs.' };
+  // Entering the Schengen area needs more than the airport transit visa that the general text describes.
+  const entering = region === 'SCHENGEN' && enters === 'yes' ? 'You enter the Schengen area on this route, so some travellers need a visa. An airport transit visa does not cover it.' : null;
+  return { tone: enters === 'yes' ? 'warn' : 'note', title, sources: known?.sources ?? [], text: entering ?? known?.text ?? 'We found no official transit page for this country. Ask your airline or its embassy what your passport needs.' };
 }

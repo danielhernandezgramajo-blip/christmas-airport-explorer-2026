@@ -235,3 +235,15 @@ details.extra{margin:0;border-top:1px solid var(--line);border-bottom:1px solid 
 @media print{.bar,.hero,#airports,.send,.ask,.stub .btn{display:none}}
 .marks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 8px;max-width:none}.marks div{background:var(--soft,#f2f5fa);border-radius:12px;padding:10px 12px}.marks dt{color:var(--muted);font-size:.85rem}.marks dd{margin:0;font-weight:700}
 .q-row p.fine{font-weight:400;font-size:.88rem;margin-top:8px}
+.night{margin-top:10px;font-size:.95rem;color:var(--muted)}.legend .touch{display:none}
+
+/* Touch: targets of at least 44 px, and 16 px fields so that iPhones do not zoom in when one is tapped. */
+@media (pointer:coarse){
+  input,select{font-size:1rem!important}
+  .brand,nav a,.foot-links a,.links a,.jump a,summary,.text{min-height:44px}
+  .brand,nav a,.foot-links a,.links a,.jump a{display:inline-flex;align-items:center}
+  nav a{min-width:44px;justify-content:center;padding:0}
+  summary{padding-top:11px!important;padding-bottom:11px!important}
+  .links,.foot-links,.jump{row-gap:2px}.p-head button,#cal tbody th button,.bars button{min-height:44px}
+  .legend .touch{display:flex}
+}

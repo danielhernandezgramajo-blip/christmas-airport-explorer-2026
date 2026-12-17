@@ -1,5 +1,11 @@
 // Analytics page: rankings, comparisons, charts and sources.
 import { $, esc, int, millions, signed, asDate, fmt, dayMonth, longDay, token, SERIES, link, cite, loadData, airports, insights, byCode } from './common.js';
+import { countPage } from './count.js';
+
+// Readers who came from the Spanish planner go back to it. This page itself is in English only.
+const home = new URLSearchParams(location.search).get('lang') === 'es' ? './?lang=es' : './';
+for (const link of document.querySelectorAll('.bar a[href^="./"]')) link.setAttribute('href', link.getAttribute('href').replace('./', home));
+countPage('/data');
 
 /* ---------- Findings ---------- */
 function drawFindings() {
@@ -151,7 +157,7 @@ async function start() {
   await document.fonts.ready;
   drawUS();
   setupCompare();
-  document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) location.href = `./#airport=${b.dataset.go}`; });
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) location.href = `${home}#airport=${b.dataset.go}`; });
 }
 start().catch((error) => {
   console.error(error);

@@ -224,3 +224,15 @@ def test_terminal_waits_add_up_to_the_airport_where_every_hall_is_listed():
     for code in ("ATL", "MIA", "DFW", "ORD"):
         assert sum(hall["all"]["n"] for hall in TERMINALS["immigration"][code].values()) == pytest.approx(PLANNER["immigration"][code]["all"]["n"], abs=3)
     assert set(TERMINALS["immigration"]["JFK"]) == {"4", "8"}
+
+
+def test_link_previews_are_complete():
+    SITE = Path(__file__).resolve().parents[1] / "site"
+    png = (SITE / "assets/social-preview.png").read_bytes()
+    assert png[1:4] == b"PNG" and (int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")) == (1200, 630) and len(png) < 300_000
+    for page in ("index.html", "analytics.html"):
+        html = (SITE / page).read_text()
+        for name in ("og:title", "og:description", "og:image", "og:url", "twitter:card", "twitter:title", "twitter:description", "twitter:image"):
+            assert html.count(f'="{name}"') == 1, (page, name)
+        # GitHub Actions replaces __SITE_URL__ with the public address, so every one of these is absolute.
+        assert html.count("__SITE_URL__/assets/social-preview.png") == 2 and 'rel="canonical" href="__SITE_URL__/' in html

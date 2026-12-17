@@ -17,7 +17,7 @@ Holiday Season 2026–27, with a focus on 15 December 2026 to 5 January 2027.
 - **When to arrive.** One time to be at the airport, from published airport or airline advice.
 - **Look up an airport.** Busy days, advice and official links for 60 airports.
 - **Read it in Spanish.** English is the default. Add `?lang=es`, or use the link in the header.
-- **Share a trip.** Copy a link or save a card. Links hold only airports, dates, times and trip choices, and that part of the address is never sent to a server. Passport answers are never included.
+- **Share a trip.** Copy a link or save a card. Links hold only airports, dates, times and trip choices, and that part of the address is never sent to a server. Passport answers are never included. The link keeps your language.
 
 | | |
 |---|---|
@@ -47,11 +47,15 @@ hand-checked figures ───────────────────�
 
 The site is plain HTML, CSS and JavaScript with no build step. It uses Leaflet for the map and Chart.js for two charts. Libraries, fonts and map outlines are bundled, so the page makes no third-party requests and needs no API keys.
 
+### Visit counter
+
+`site/assets/count.js` can count visits with [GoatCounter](https://www.goatcounter.com/), which is free and uses no cookies. It is **off** until a site code is added to that file, and then the footer says so. It sends a fixed page or button name, the site that linked here and the screen size. GoatCounter works out the country from the IP address and does not store the address. Airports, dates, answers and the part of the address after `#` are never sent.
+
 | Path | Contents |
 |---|---|
 | `data/curated/` | Figures copied from published sources, each with a source ID |
 | `scripts/` | Download, build and publishing scripts |
-| `site/` | The published website. `assets/planner.js` holds the connection and departure logic, `assets/transit.js` the terminal and transit rules, and `assets/es.js` the Spanish text |
+| `site/` | The published website. `assets/planner.js` holds the connection and departure logic, `assets/transit.js` the terminal and transit rules, `assets/es.js` the Spanish text, and `assets/count.js` the optional visit counter |
 | `tests/` | Data validation and browser checks |
 | `docs/` | Methodology, data sources and licences |
 
@@ -71,7 +75,7 @@ The main sources are US Customs and Border Protection, the UK Civil Aviation Aut
 - Airline terminals cover 20 airports: New York JFK, Heathrow, Gatwick, Madrid, Barcelona, Paris CDG, Frankfurt, Munich, Lisbon, Dubai, Singapore, Tokyo Haneda, Dallas Fort Worth, Chicago O'Hare, Los Angeles, Toronto, Mexico City, Bogotá, São Paulo Guarulhos and Tocumen (Copa only). Amsterdam, Doha, Istanbul, Zurich and Hong Kong have one set of gates. Atlanta and Miami let you choose a terminal, but have no airline list. La Aurora and San Salvador have none, because no official list or transit rules were found. Elsewhere the site says it cannot verify the terminal.
 - Mexico City's airlines were read from one day of the airport's flight board, so airlines that did not fly that day may be missing. Singapore, Munich and São Paulo list where you check in, which may not be where you land.
 - Colombian and airport pages differ on who needs a transit visa in Bogotá. The site says so and sends you to your airline.
-- The Spanish version covers the planner page. The data page and source titles are in English.
+- The Spanish version covers the planner page. The data page, source titles and link previews are in English.
 - Terminals change without notice. They are shown as expected, never as confirmed flight information.
 - No open source gives past security waits or walking times, so none are estimated.
 - Bag and security exceptions in the US are pilots and can change.
@@ -102,7 +106,10 @@ The browser checks need Node.js and Google Chrome, with the site running:
 ```bash
 npm install --no-save playwright-core@1 axe-core@4
 node tests/browser_check.mjs http://localhost:8000/
+node tests/mobile_check.mjs http://localhost:8000/
 ```
+
+GitHub Actions also runs the phone checks in WebKit, the engine behind Safari.
 
 Each push to `main` runs all tests and then deploys to GitHub Pages.
 

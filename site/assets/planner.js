@@ -8,6 +8,7 @@ export const LEVELS = {
   self: 'Self-transfer: confirm each step', depends: 'Possible, with steps to confirm', roomy: 'Room for delays, with steps to confirm',
 };
 export const MAX_DELAY = 120;
+const FIRST_DAY = '2026-12-01', LAST_DAY = '2027-12-31'; // the dates the forms offer
 const DAY = 1440;
 
 export const clock = (minutes) => {
@@ -27,6 +28,7 @@ export function validDate(text) {
   const date = new Date(`${text}T12:00:00Z`);
   return !Number.isNaN(+date) && date.toISOString().slice(0, 10) === text;
 }
+const dateProblem = (text) => (!validDate(text) ? 'Enter a valid travel date.' : text < FIRST_DAY || text > LAST_DAY ? 'Choose a date from 1 December 2026 to 31 December 2027.' : null);
 export const addDays = (iso, days) => new Date(+new Date(`${iso}T12:00:00Z`) + days * 864e5).toISOString().slice(0, 10);
 export const band = ([low, high]) => (high === null ? `over ${low - 1} min` : high === 0 ? 'on time or early' : low === 0 ? `up to ${high} min` : `${low}\u2013${high} min`);
 export const listed = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
@@ -99,7 +101,7 @@ export function validate(input, places) {
   const cross = crossings(input, places);
   if (cross.in === null) return 'Enter the airport you start from.';
   if (cross.out === null) return 'Enter the airport you are flying to.';
-  if (!validDate(input.date)) return 'Enter a valid travel date.';
+  if (dateProblem(input.date)) return dateProblem(input.date);
   return layover(input).error ?? null;
 }
 
@@ -252,7 +254,7 @@ export function planDeparture(input, places, data) {
   if (to === airport) return { error: 'Your departure and destination airports are the same.' };
   const kind = to ? flightKind(airport, to) : input.type;
   if (!['domestic', 'short', 'long'].includes(kind)) return { error: 'Enter the airport you are flying to.' };
-  if (!validDate(input.date)) return { error: 'Enter a valid travel date.' };
+  if (dateProblem(input.date)) return { error: dateProblem(input.date) };
   const depart = parseClock(input.time);
   if (depart === null) return { error: 'Enter the time your flight leaves.' };
   const advice = arrivalAdvice(data, airport, kind), rule = deadlines(data, airport, kind);

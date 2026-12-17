@@ -139,7 +139,7 @@ The Spanish version translates finished English sentences in the browser (`site/
 
 ## Validation
 
-`scripts/build_data.py` stops if coordinates are out of range, a source is missing, or published ranks disagree with passenger totals. `tests/test_data.py` then checks coordinates against reference positions, recalculates derived figures, confirms that missing values are stored as null, and confirms that no OAG figures are present. `tests/browser_check.mjs` checks twenty sample journeys, the delay slider, older shared links, search, filters, all 60 panels, keyboard use, WCAG 2.2 AA rules that can be tested automatically, and narrow screens.
+`scripts/build_data.py` stops if coordinates are out of range, a source is missing, or published ranks disagree with passenger totals. `tests/test_data.py` then checks coordinates against reference positions, recalculates derived figures, confirms that missing values are stored as null, and confirms that no OAG figures are present. `tests/browser_check.mjs` checks twenty sample journeys, the delay slider, older shared links, search, filters, all 60 panels, keyboard use, WCAG 2.2 AA rules that can be tested automatically, and narrow screens. `tests/mobile_check.mjs` repeats the main journeys by touch at 375, 390 and 430 px, in Chrome and in WebKit, and checks target sizes, layout shifts, sharing and the language switch.
 
 `tests/planner_check.mjs` checks the planner: overnight and invalid layovers, domestic and international rules, single and separate tickets, deadlines, missing data, links, and that a shorter layover never gets a better result.
 

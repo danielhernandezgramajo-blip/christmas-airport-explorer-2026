@@ -16,15 +16,32 @@
 <meta property="og:image" content="__SITE_URL__/assets/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="HolidayFlight. Flying home for the holidays? A boarding pass from London to Miami through New York.">
+<meta property="og:image:alt" content="HolidayFlight. Flying home for the holidays? Less airport stress. More time with the people who matter. Built by a traveller. Powered by data.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Flying home for the holidays? HolidayFlight">
+<meta name="twitter:description" content="Less airport stress. More time with the people who matter. Check your connection and see when to arrive.">
+<meta name="twitter:image" content="__SITE_URL__/assets/social-preview.png">
+<meta name="twitter:image:alt" content="HolidayFlight. Flying home for the holidays? Less airport stress. More time with the people who matter.">
+<link rel="canonical" href="__SITE_URL__/">
+<link rel="alternate" hreflang="x-default" href="__SITE_URL__/">
 <link rel="alternate" hreflang="en" href="__SITE_URL__/">
 <link rel="alternate" hreflang="es" href="__SITE_URL__/?lang=es">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="assets/common.js">
+<link rel="modulepreload" href="assets/planner.js">
+<link rel="modulepreload" href="assets/transit.js">
+<link rel="modulepreload" href="assets/explore.js">
+<link rel="modulepreload" href="assets/es.js">
 <link rel="stylesheet" href="assets/vendor/leaflet.css">
 <link rel="stylesheet" href="assets/vendor/MarkerCluster.css">
 <link rel="stylesheet" href="assets/styles.css">
+<link rel="preload" href="data/airports.json" as="fetch" crossorigin fetchpriority="low">
+<link rel="preload" href="data/insights.json" as="fetch" crossorigin fetchpriority="low">
+<link rel="preload" href="data/planner.json" as="fetch" crossorigin fetchpriority="low">
+<link rel="preload" href="data/places.json" as="fetch" crossorigin fetchpriority="low">
+<link rel="preload" href="data/terminals.json" as="fetch" crossorigin fetchpriority="low">
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -48,7 +65,7 @@
       </div>
 
       <section id="connection" role="tabpanel" aria-labelledby="tab-connection">
-        <form id="connection-form" novalidate>
+        <form id="connection-form" novalidate onsubmit="return false">
           <div class="route-fields">
             <div class="field stop"><label for="c-from">From</label><input id="c-from" class="place" placeholder="City or airport"></div>
             <div class="field stop"><label for="c-via">Change planes in</label><input id="c-via" class="place" placeholder="City or airport"></div>
@@ -78,7 +95,7 @@
       </section>
 
       <section id="departure" role="tabpanel" aria-labelledby="tab-departure" hidden>
-        <form id="departure-form" novalidate>
+        <form id="departure-form" novalidate onsubmit="return false">
           <div class="route-fields pair">
             <div class="field stop"><label for="d-at">Leaving from</label><input id="d-at" class="place" placeholder="City or airport"></div>
             <div class="field stop"><label for="d-to">Flying to</label><input id="d-to" class="place" placeholder="City or airport"></div>
@@ -115,7 +132,7 @@
   </div>
   <div class="stage">
     <div id="map" role="application" aria-label="Interactive world map of airports"></div>
-    <div class="legend"><span><i class="dot gold"></i>Has a 2026 holiday forecast</span><span><i class="dot blue"></i>No forecast found</span></div>
+    <div class="legend"><span><i class="dot gold"></i>Has a 2026 holiday forecast</span><span><i class="dot blue"></i>No forecast found</span><span class="touch">Use two fingers to move the map</span></div>
     <aside id="panel" aria-label="Airport details" tabindex="-1"></aside>
   </div>
 </section>
@@ -124,13 +141,14 @@
 <footer class="wrap">
   <p><strong>An independent data project by Daniel Hernandez</strong>, MSc Applied Artificial Intelligence, University of Westminster. Not sponsored or endorsed by the university, or by any airport or airline.</p>
   <p>Past waits are records, not forecasts, and nothing here is live. Always follow your airline.</p>
+  <p class="counting" hidden>We count visits and button use with GoatCounter, without cookies. Your airports, dates and answers are never sent.</p>
   <p class="foot-links"><a href="analytics.html#methodology">How it works</a><a href="analytics.html#sources">Sources and licences</a><a href="https://github.com/danielhernandezgramajo-blip/christmas-airport-explorer-2026" target="_blank" rel="noopener">GitHub</a></p>
   <p>© 2026 Daniel Hernandez. Code under the MIT licence. Data stays under each source's terms, including EUROCONTROL, the UK Civil Aviation Authority, US government agencies, Hopper, OurAirports and Wikipedia (CC BY-SA 4.0).</p>
 </footer>
 <noscript><p class="wrap">HolidayFlight needs JavaScript.</p></noscript>
-<script src="assets/vendor/leaflet.js"></script>
-<script src="assets/vendor/leaflet.markercluster.js"></script>
-<script src="assets/vendor/topojson-client.min.js"></script>
+<script defer src="assets/vendor/leaflet.js"></script>
+<script defer src="assets/vendor/leaflet.markercluster.js"></script>
+<script defer src="assets/vendor/topojson-client.min.js"></script>
 <script src="assets/app.js" type="module"></script>
 </body>
 </html>

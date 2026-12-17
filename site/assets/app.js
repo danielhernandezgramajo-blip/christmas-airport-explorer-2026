@@ -1,10 +1,11 @@
 // HolidayFlight home page. Connects the two planners, the map and the journey cards.
-import { $, SPANISH, esc, int, fmt, longDay, link, loadData, loadPlaces, combobox, searchIn, airports, insights, planner, places, terminals } from './common.js';
+import { $, SPANISH, esc, int, fmt, longDay, link, loadPlaces, combobox, searchIn, airports, insights, planner, places, terminals } from './common.js';
 import { LEVELS, MAX_DELAY, arrivalRecord, assessConnection, band, buildPlaces, clock, delayAdvice, duration, fromHash, gateLabel, gateText, planDeparture, simulate, toHash, validate } from './planner.js';
 import { STATUS, terminalName } from './transit.js';
 import { select, setupExplorer } from './explore.js';
 import { drawCard } from './card.js';
 import { CITIES, startSpanish, tr } from './es.js';
+import { countEvent, countPage } from './count.js';
 
 const ICONS = {
   leave: '<path d="M4 20h16M6 20V5h8v15M14 8l5 3v9M10 12h.01"/>',
@@ -22,7 +23,9 @@ const source = (id) => (id ? link(insights.sources[id].url, insights.sources[id]
 const placeLabel = (a) => `${a.city} (${a.iata})`;
 /** The card has room for two lines, so a tip is cut at a full stop, not mid-sentence. */
 const firstSentence = (text) => /^.*?[.?!](?= [A-Z]|$)/.exec(text)?.[0] ?? text;
-const shareBase = () => location.href.split('#')[0];
+// Only the language travels with a link. Anything else in the address, such as a social network's tracking code, is dropped.
+const shareBase = () => `${location.origin}${location.pathname.replace(/index\.html$/, '')}${SPANISH ? '?lang=es' : ''}`;
+const dataPage = (part = '') => `analytics.html${SPANISH ? '?lang=es' : ''}${part}`;
 const current = { connection: null, departure: null };
 // Follow-up answers. They start unknown, refine the result, and the passport one is never put in a link.
 const UNKNOWN = { ticket: 'unknown', bags: 'unknown', passport: 'unknown', terminals: 'unknown', recheck: 'unknown', precleared: 'unknown', gate: null, type: null, interm: null, outterm: null };
@@ -142,7 +145,7 @@ function terminalBlock(r) {
     <div class="term-flow">${terminalBox(r, 'interm', m.arr, 'You land', r.inair)}<p class="hop ${m.relation}">${icon(m.relation === 'same' ? 'walk' : 'transfer')}<span>${hop}</span></p>${terminalBox(r, 'outterm', m.dep, 'You leave', r.outair)}</div>
     ${addAirlines ? `<p class="t-add">${addAirlines}</p>` : ''}
     ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}
-    <p class="fine">${checked ? `Expected terminals come from official pages, checked ${fmt(checked, { day: 'numeric', month: 'long', year: 'numeric' })}. They are not confirmed flight information. ${source(from)} ` : ''}Your boarding pass decides.</p>
+    <p class="fine">${checked ? `Expected terminals come from official pages, checked ${fmt(checked, { day: 'numeric', month: 'long', year: 'numeric' })}. They are not confirmed flight information. Source: ${source(from)}. ` : ''}Your boarding pass decides.</p>
     <p class="links">${[...guide, ...links].join('')}</p></section>`;
 }
 function documentAlert(r) {
@@ -230,7 +233,7 @@ function details(r) {
   ].filter(Boolean);
   return `<details><summary>How we worked this out</summary><dl class="method">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
     <form id="gate-form" class="gate-form"><label for="c-gate">Gate closes this many minutes before departure</label><input id="c-gate" type="number" min="0" max="120" inputmode="numeric" value="${r.gate}"><button class="btn alt" type="submit">Update</button></form>
-    <p class="links">${links.join('')}${link('analytics.html#methodology', 'Full method and sources')}</p></details>`;
+    <p class="links">${links.join('')}${link(dataPage('#methodology'), 'Full method and sources')}</p></details>`;
 }
 function renderConnection(input) {
   const r = assessConnection(input, places, planner, terminals), stops = [r.from, r.via, r.to].filter(Boolean);
@@ -244,6 +247,7 @@ function renderConnection(input) {
         <p class="pass-top"><span>${longDay(input.date)} ${input.date.slice(0, 4)}</span>${r.peak ? `<span class="busy">Published busy day at ${r.via.iata}</span>` : ''}</p>
         ${legs(stops, r.via)}
         <p class="lay"><strong>${duration(r.minutes)}</strong> layover in ${esc(r.via.city)}</p>
+        ${r.overnight && input.mode === 'time' ? `<p class="night">Your next flight leaves at ${clock(r.depart)}, before ${clock(r.arrive)}, so we count it as the next day. Check both times.</p>` : ''}
         <div class="verdict"><h2 tabindex="-1" id="connection-verdict">${title}</h2><p>${esc(r.reason)}</p></div>
       </div>
       <div class="stub"><dl>${r.arrive === null ? '' : `<div><dt>Lands</dt><dd>${clock(r.arrive)}</dd></div>`}
@@ -282,6 +286,7 @@ function runConnection({ fresh = true } = {}) {
   if (fresh) sim = { delay: 0, pace: 'typical' };
   renderConnection(input);
   finish('connection', input, fresh);
+  if (fresh) countEvent('connection-result');
 }
 function finish(view, input, focus) {
   showTab(view);
@@ -351,13 +356,14 @@ function runDeparture({ fresh = true } = {}) {
     </div>
     ${shareBlock('departure', 'Send it to whoever is driving you')}`;
   finish('departure', input, fresh);
+  if (fresh) countEvent('departure-result');
 }
 
 /* ---------- Sharing ---------- */
 const say = (view, text) => { $(`${view}-said`).textContent = text; };
 async function imageFile(view) {
   const { card, file } = current[view];
-  const blob = await drawCard({ ...card, tr: SPANISH ? tr : (text) => text, date: fmt(card.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), address: shareBase().replace(/^https?:\/\//, '').replace(/(index\.html)?$/, '').replace(/\/$/, '') });
+  const blob = await drawCard({ ...card, tr: SPANISH ? tr : (text) => text, date: fmt(card.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), address: shareBase().replace(/^https?:\/\//, '').replace(/\/$/, '') });
   return new File([blob], `${file}.png`, { type: 'image/png' });
 }
 async function copyLink(view) {
@@ -365,15 +371,18 @@ async function copyLink(view) {
   try { await navigator.clipboard.writeText(url); say(view, 'Link copied'); } catch { say(view, ''); prompt(SPANISH ? tr('Copy this link:') : 'Copy this link:', url); }
 }
 async function share(view) {
+  countEvent('share');
   if (!navigator.share) return copyLink(view);
-  const data = { title: 'HolidayFlight', url: current[view].url() };
-  try {
-    const files = [await imageFile(view)];
-    await navigator.share(navigator.canShare?.({ ...data, files }) ? { ...data, files } : data);
-  } catch (error) { if (error.name !== 'AbortError') copyLink(view); }
+  // The link alone: apps such as WhatsApp can drop it when an image comes with it. The image has its own button.
+  try { await navigator.share({ title: 'HolidayFlight', url: current[view].url() }); } catch (error) { if (error.name !== 'AbortError') copyLink(view); }
 }
 async function saveImage(view) {
   const file = await imageFile(view), a = document.createElement('a');
+  countEvent('save-image');
+  // On a phone the share sheet can save to Photos, and browsers inside other apps often block downloads.
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (error) { if (error.name === 'AbortError') return; }
+  }
   a.href = URL.createObjectURL(file);
   a.download = file.name;
   a.click();
@@ -414,14 +423,39 @@ function nameCities() {
 function languageLink() {
   const a = $('language');
   if (SPANISH) { a.textContent = 'English'; a.lang = 'en'; a.hreflang = 'en'; }
-  a.addEventListener('click', (e) => { e.preventDefault(); location.href = `${location.pathname}${SPANISH ? '' : '?lang=es'}${location.hash}`; });
+  a.addEventListener('click', (e) => { e.preventDefault(); countEvent(SPANISH ? 'language-en' : 'language-es'); keepForSwitch(); location.href = `${location.pathname}${SPANISH ? '' : '?lang=es'}${location.hash}`; });
+  for (const link of document.querySelectorAll('a[href^="analytics.html"]')) link.href = dataPage(link.hash);
+  for (const alternate of document.querySelectorAll('link[rel=canonical]')) if (SPANISH) alternate.href += '?lang=es';
+}
+/* Changing language reloads the page. What is on screen waits in this tab's own storage and is removed as soon as it is read. */
+const SWITCH = 'holidayflight-switch';
+function keepForSwitch() {
+  if (!document.body.dataset.ready) return;
+  const view = $('tab-departure').getAttribute('aria-selected') === 'true' ? 'departure' : 'connection';
+  const state = { view, connection: readConnection(), departure: readDeparture(), sim, shown: Object.keys(current).filter((k) => current[k]) };
+  try { sessionStorage.setItem(SWITCH, JSON.stringify(state)); } catch { /* the address still holds the journey */ }
+}
+function afterSwitch() {
+  let state = null;
+  try { state = JSON.parse(sessionStorage.getItem(SWITCH)); sessionStorage.removeItem(SWITCH); } catch { /* start as usual */ }
+  if (!state) return false;
+  const airport = /^#airport=([A-Z]{3})$/.exec(location.hash)?.[1], other = state.view === 'connection' ? 'departure' : 'connection';
+  writeConnection(state.connection); writeDeparture(state.departure); sim = state.sim;
+  document.querySelector(`input[name=mode][value=${state.connection.mode}]`).checked = true;
+  for (const view of [other, state.view]) if (state.shown.includes(view)) run[view]({ fresh: false });
+  showTab(state.view);
+  if (airport) select(airport, { focus: true }); else if (state.shown.includes(state.view)) $(`${state.view}-result`).scrollIntoView({ block: 'start' });
+  return true;
 }
 async function start() {
   languageLink();
   if (SPANISH) startSpanish();
+  countPage(SPANISH ? '/planner-es' : '/planner');
+  // On a slow connection the button can be pressed before the data arrives. Remember it instead of losing it.
+  let early = null;
+  for (const view of ['connection', 'departure']) $(`${view}-form`).addEventListener('submit', (e) => { e.preventDefault(); if (!document.body.dataset.ready) early = view; });
   const today = new Date(), iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   for (const id of ['c-date', 'd-date']) $(id).value ||= iso > '2026-12-22' ? iso : '2026-12-22';
-  await loadData();
   await loadPlaces(buildPlaces);
   nameCities();
   pool = [...airports.map((a) => places[a.iata]), ...Object.values(places).filter((a) => !a.covered)];
@@ -483,11 +517,11 @@ async function start() {
     } else if (b.dataset.set) setAnswer(b);
     else if (example) { write[example](EXAMPLES[example]); run[example](); }
     else if (b.dataset.airlines !== undefined) { $('airlines').open = true; $('airlines').scrollIntoView({ block: 'center' }); $($('c-inair').value ? 'c-outair' : 'c-inair').focus({ preventScroll: true }); }
-    else if (s) share(s); else if (copy) copyLink(copy); else if (image) saveImage(image);
+    else if (s) share(s); else if (copy) { countEvent('copy-link'); copyLink(copy); } else if (image) saveImage(image);
   });
   addEventListener('hashchange', openFromAddress);
   document.body.dataset.ready = 'yes';
-  openFromAddress();
+  if (early) run[early](); else if (!afterSwitch()) openFromAddress();
 }
 start().catch((error) => {
   console.error(error);
