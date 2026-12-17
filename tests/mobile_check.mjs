@@ -123,6 +123,22 @@ await page.waitForSelector('body[data-ready]');
 check('a press before the data arrives is answered, not lost', await page.locator('#connection-error').isVisible() && !page.url().includes('?'), page.url());
 await page.context().close();
 
+// Visit counter, on a pretend public address and with the sending replaced, so nothing is really counted
+page = await phone(390, () => { window.beacons = []; Object.defineProperty(navigator, 'webdriver', { get: () => false }); navigator.sendBeacon = (to) => { window.beacons.push(to); return true; }; navigator.share = async () => {}; });
+await page.route('https://holidayflight.test/**', async (route) => {
+  const answer = await fetch(new URL(route.request().url().replace('https://holidayflight.test/', ''), url));
+  await route.fulfill({ status: answer.status, contentType: answer.headers.get('content-type') ?? '', body: Buffer.from(await answer.arrayBuffer()) });
+});
+await page.goto(`https://holidayflight.test/?lang=es&fbclid=abc${B}`); await page.waitForSelector('#connection-verdict');
+await page.tap('[data-set=ticket][data-value=single]'); await page.tap('.stub [data-share=connection]');
+await page.waitForFunction(() => window.beacons.length >= 3);
+const beacons = (await page.evaluate(() => window.beacons)).map((b) => new URL(b));
+check('the visit counter sends names only, never the journey', beacons.map((b) => b.searchParams.get('p')).join() === '/planner-es,connection-result,share'
+  && beacons.every((b) => b.origin === 'https://holidayflight.goatcounter.com' && [...b.searchParams.keys()].every((k) => ['p', 'e', 'r', 's'].includes(k)) && !/BCN|BOG|GUA|2026|20:25|fbclid|AV\b|%23/.test(b.href)), beacons.join(' '));
+check('the footer says that visits are counted', await page.locator('.counting').isVisible());
+await page.context().close();
+for (const address of [...outside]) if (address.startsWith('https://holidayflight.test/')) outside.delete(address);
+
 check('no request leaves the site', !outside.size, [...outside].join());
 check('no console errors', !errors.length, errors.join(' | '));
 await browser.close();

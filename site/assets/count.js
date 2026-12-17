@@ -1,7 +1,7 @@
-// Optional visit counter. Off while CODE is empty: no request is made and nothing is stored.
-// To turn it on, create a free site at goatcounter.com and put its code here, e.g. 'holidayflight' for holidayflight.goatcounter.com.
+// Visit counter, without cookies. Results: holidayflight.goatcounter.com. Empty CODE to turn it off: then no request is made.
+// Test browsers, local copies and readers who send the Global Privacy Control signal are not counted.
 // Sends fixed page and event names, the site that linked here and the screen size. Never an address, a # part, an airport, a date or an answer.
-const CODE = '';
+const CODE = 'holidayflight';
 const EVENTS = new Set(['connection-result', 'departure-result', 'language-es', 'language-en', 'share', 'copy-link', 'save-image']);
 
 export function counterAddress(code, name, { event = false, referrer = '', screen = '' } = {}) {

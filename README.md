@@ -45,17 +45,17 @@ hand-checked figures ───────────────────�
                                                   site/data/*.json ──> site/ ──> GitHub Pages
 ```
 
-The site is plain HTML, CSS and JavaScript with no build step. It uses Leaflet for the map and Chart.js for two charts. Libraries, fonts and map outlines are bundled, so the page makes no third-party requests and needs no API keys.
+The site is plain HTML, CSS and JavaScript with no build step. It uses Leaflet for the map and Chart.js for two charts. Libraries, fonts and map outlines are bundled, so the only request to another service is the visit counter below. No API keys are needed.
 
 ### Visit counter
 
-`site/assets/count.js` can count visits with [GoatCounter](https://www.goatcounter.com/), which is free and uses no cookies. It is **off** until a site code is added to that file, and then the footer says so. It sends a fixed page or button name, the site that linked here and the screen size. GoatCounter works out the country from the IP address and does not store the address. Airports, dates, answers and the part of the address after `#` are never sent.
+`site/assets/count.js` counts visits with [GoatCounter](https://www.goatcounter.com/), which is free and uses no cookies. The footer says so. It sends a fixed page or button name, the site that linked here and the screen size. GoatCounter works out the country from the IP address and does not store the address. Airports, dates, answers and the part of the address after `#` are never sent.
 
 | Path | Contents |
 |---|---|
 | `data/curated/` | Figures copied from published sources, each with a source ID |
 | `scripts/` | Download, build and publishing scripts |
-| `site/` | The published website. `assets/planner.js` holds the connection and departure logic, `assets/transit.js` the terminal and transit rules, `assets/es.js` the Spanish text, and `assets/count.js` the optional visit counter |
+| `site/` | The published website. `assets/planner.js` holds the connection and departure logic, `assets/transit.js` the terminal and transit rules, `assets/es.js` the Spanish text, and `assets/count.js` the visit counter |
 | `tests/` | Data validation and browser checks |
 | `docs/` | Methodology, data sources and licences |
 
