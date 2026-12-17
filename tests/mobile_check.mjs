@@ -29,7 +29,7 @@ for (const width of [375, 390, 430]) {
     });
     await page.goto(new URL(path, url).href);
     await page.waitForTimeout(900);
-    if (shots) await page.screenshot({ path: `${shots}/${engine}-${width}-${name.replace(/\W+/g, '-')}.png`, fullPage: true });
+    if (shots) await page.screenshot({ path: `${shots}/${engine}-${width}-${name.replace(/\W+/g, '-')}.png`, fullPage: name !== 'data page' }); // the data page is longer than WebKit can capture
     const found = await page.evaluate(() => {
       for (const d of document.querySelectorAll('details')) d.open = true;
       const edge = document.documentElement.clientWidth, wide = [], low = [], small = [];
